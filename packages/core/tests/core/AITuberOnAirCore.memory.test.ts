@@ -25,18 +25,15 @@ const mockChatService = vi.hoisted(() => ({
 }));
 
 // Mock ChatServiceFactory from chat package
-vi.mock('@aituber-onair/chat', () => {
+vi.mock('@aituber-onair/chat', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aituber-onair/chat')>();
   return {
+    ...actual,
     ChatServiceFactory: {
       createChatService: vi.fn().mockReturnValue(mockChatService),
       getAvailableProviders: vi.fn().mockReturnValue(['openai']),
       getSupportedModels: vi.fn().mockReturnValue(['gpt-4o-mini']),
     },
-    // Mock other potential exports from chat package
-    ChatService: vi.fn(),
-    Message: {},
-    ChatServiceOptions: {},
-    textsToScreenplay: vi.fn(),
   };
 });
 
@@ -53,15 +50,6 @@ vi.mock('@aituber-onair/voice', () => {
     VoiceService: vi.fn(),
     VoiceServiceOptions: {},
     AudioPlayOptions: {},
-  };
-});
-
-// OpenAI Summarizer mock (still in core package)
-vi.mock('../../src/services/chat/providers/openai/OpenAISummarizer', () => {
-  return {
-    OpenAISummarizer: vi.fn().mockImplementation(() => ({
-      summarize: vi.fn().mockResolvedValue('要約テスト'),
-    })),
   };
 });
 

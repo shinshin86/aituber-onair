@@ -1,5 +1,20 @@
 # @aituber-onair/core
 
+## Unreleased
+
+### Patch Changes
+
+- Route memory summarization through the selected chat service for every
+  API-based provider. Summaries use the same provider, model, endpoint, and API
+  key as normal chat, including custom endpoints configured for `openai`.
+  Previously, providers other than Gemini and Claude sent conversations and
+  the selected provider's API key (when present) to the OpenAI API for
+  summarization. The three existing summarizer classes remain available as
+  public exports. Agent SDK providers reject memory summarization at
+  initialization with the existing error message; `cursor-sdk` was missing
+  from that guard and now raises the same error instead of sending summaries
+  to the OpenAI API.
+
 ## 0.26.33
 
 ### Patch Changes

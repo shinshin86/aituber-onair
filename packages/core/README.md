@@ -1835,6 +1835,9 @@ runtime with the underlying SDK error details.
 
 **AITuberOnAirCore** includes a memory feature that maintains the context of long-running conversations. The AI summarizes older messages, preserving short-, mid-, and long-term context for more coherent responses.
 
+For API-based providers, memory summaries use the same chat provider, model,
+endpoint, and API key as normal chat.
+
 ### Memory Types
 
 There are three types of memory:

@@ -110,22 +110,32 @@ describe.sequential('Core Agent SDK entry', () => {
     expect(call.prompt).toContain('User: What is new?');
   });
 
-  it('rejects memory summarization with agent providers clearly', async () => {
-    const { AITuberOnAirCore } = await import('../src/agent');
+  it.each([
+    'codex-sdk',
+    'claude-agent-sdk',
+    'copilot-sdk',
+    'cursor-sdk',
+  ] as const)(
+    'rejects memory summarization with %s clearly',
+    async (chatProvider) => {
+      const { AITuberOnAirCore } = await import('../src/agent');
 
-    expect(
-      () =>
-        new AITuberOnAirCore({
-          chatProvider: 'codex-sdk',
-          chatOptions: { systemPrompt: 'system' },
-          memoryOptions: {
-            enableSummarization: true,
-            shortTermDuration: 60_000,
-            midTermDuration: 240_000,
-            longTermDuration: 540_000,
-            maxMessagesBeforeSummarization: 20,
-          },
-        }),
-    ).toThrow('Memory summarization is not supported with Agent SDK providers');
-  });
+      expect(
+        () =>
+          new AITuberOnAirCore({
+            chatProvider,
+            chatOptions: { systemPrompt: 'system' },
+            memoryOptions: {
+              enableSummarization: true,
+              shortTermDuration: 60_000,
+              midTermDuration: 240_000,
+              longTermDuration: 540_000,
+              maxMessagesBeforeSummarization: 20,
+            },
+          }),
+      ).toThrow(
+        'Memory summarization is not supported with Agent SDK providers',
+      );
+    },
+  );
 });
