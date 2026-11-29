@@ -1,6 +1,7 @@
 import { EventEmitter } from './EventEmitter.js';
 import { ChatProcessor, ChatProcessorOptions } from './ChatProcessor.js';
-import { MemoryManager, MemoryOptions, Summarizer } from './MemoryManager.js';
+import { ChatServiceSummarizer } from './ChatServiceSummarizer.js';
+import { MemoryManager, MemoryOptions } from './MemoryManager.js';
 import {
   ChatService,
   ChatServiceFactory,
@@ -26,9 +27,6 @@ import type {
   AgentChatProviderName,
   AgentChatServiceOptionsByProvider,
 } from '@aituber-onair/chat/agent';
-import { OpenAISummarizer } from '../services/chat/providers/openai/OpenAISummarizer.js';
-import { GeminiSummarizer } from '../services/chat/providers/gemini/GeminiSummarizer.js';
-import { ClaudeSummarizer } from '../services/chat/providers/claude/ClaudeSummarizer.js';
 import {
   VoiceService,
   VoiceServiceOptions,
@@ -144,7 +142,8 @@ function isAgentChatProviderName(
   return (
     providerName === 'codex-sdk' ||
     providerName === 'claude-agent-sdk' ||
-    providerName === 'copilot-sdk'
+    providerName === 'copilot-sdk' ||
+    providerName === 'cursor-sdk'
   );
 }
 
@@ -282,28 +281,10 @@ export class AITuberOnAirCore extends EventEmitter {
 
     // Initialize MemoryManager (optional)
     if (options.memoryOptions?.enableSummarization) {
-      let summarizer: Summarizer;
-
-      if (providerName === 'gemini') {
-        summarizer = new GeminiSummarizer(
-          options.apiKey ?? '',
-          options.model,
-          options.memoryOptions.summaryPromptTemplate,
-        );
-      } else if (providerName === 'claude') {
-        summarizer = new ClaudeSummarizer(
-          options.apiKey ?? '',
-          options.model,
-          options.memoryOptions.summaryPromptTemplate,
-        );
-      } else {
-        summarizer = new OpenAISummarizer(
-          options.apiKey ?? '',
-          options.model,
-          options.memoryOptions.summaryPromptTemplate,
-        );
-      }
-
+      const summarizer = new ChatServiceSummarizer(
+        () => this.chatService,
+        options.memoryOptions.summaryPromptTemplate,
+      );
       this.memoryManager = new MemoryManager(
         options.memoryOptions,
         summarizer,

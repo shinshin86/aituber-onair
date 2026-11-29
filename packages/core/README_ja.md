@@ -2,7 +2,7 @@
 
 ### Chat 0.73.0・Voice 0.31.0
 
-Core 0.26.33は公開済みのChat 0.73.0とVoice 0.31.0を利用します。
+Core 0.26.34は公開済みのChat 0.73.0とVoice 0.31.0を利用します。
 Gemini 4 Neonは画像入力・ストリーミング・ツールに対応する有料の明示選択肢で、2つの経路で使えます。
 Gemini公式（`gemini-4-neon`、`MODEL_GEMINI_4_NEON`）は`low`（パッケージの初期値）・`medium`・`high`、
 OpenRouter（`google/gemini-4-neon`、`MODEL_GOOGLE_GEMINI_4_NEON`）はこれに加えて`xhigh`を選べます。
@@ -1715,6 +1715,8 @@ SDKパッケージが未インストール、またはローカル認証が利�
 
 AITuberOnAirCoreには、長時間の会話文脈を維持するためのメモリ機能が組み込まれています。このメモリ機能を使うことで、AIはユーザとの会話履歴を要約して記憶し、一貫性のある応答を生成できます。
 
+APIベースのプロバイダーでは、メモリ要約にも通常のチャットと同じプロバイダー、モデル、エンドポイント、APIキーを使います。
+
 ### メモリの種類
 
 メモリには3つの種類があります：
@@ -2206,7 +2208,7 @@ Deepgramの日本語音声は`flux-ayumi-ja`、`flux-hayato-ja`、`flux-nozomi-j
 
 ### Sarashina and reasoning defaults
 
-Core 0.26.33、Chat 0.73.0、Voice 0.31.0 を使用します。Sarashina は Sakana AI と同様、
+Core 0.26.34、Chat 0.73.0、Voice 0.31.0 を使用します。Sarashina は Sakana AI と同様、
 ブラウザで新しく選べない状態で表示します。アバター例の保存済みプロバイダー、モデル、キーは維持します。Basic はカタログ設定だけを保存します。
 バックエンドではテキスト専用の `sarashina3-nano`（既定）、`sarashina3-mini`、
 `sarashina3.2-mini-thinking` を利用できます。Guard はモデレーション専用なので含めません。
