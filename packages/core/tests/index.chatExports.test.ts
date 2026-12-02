@@ -248,8 +248,8 @@ describe('Core index chat re-exports', () => {
       ['max', 'high', 'medium', 'low', 'minimal'],
       'minimal',
     ],
-    [MODEL_NEX_AGI_NEX_N2_6, ['high', 'medium'], 'medium'],
-    [MODEL_INCLUSIONAI_LING_3_2_FLASH_FREE, [], undefined],
+    [MODEL_NEX_AGI_NEX_N2_6, ['high', 'medium'], 'medium', false],
+    [MODEL_INCLUSIONAI_LING_3_2_FLASH_FREE, [], undefined, false],
     [MODEL_GOOGLE_GEMINI_4_NEON, ['xhigh', 'high', 'medium', 'low'], 'low'],
     [MODEL_TENCENT_HY4_FLASH, [], undefined],
     [MODEL_QWEN_QWEN_4_MAX, ['xhigh', 'high', 'low', 'none'], 'none'],
@@ -270,10 +270,10 @@ describe('Core index chat re-exports', () => {
     ],
   ] as const)(
     'exposes %s image and reasoning capabilities through Core',
-    (model, efforts, defaultEffort) => {
-      expect(AITuberOnAirCore.getSupportedModels('openrouter')).toContain(
-        model,
-      );
+    (model, efforts, defaultEffort, listed: boolean = true) => {
+      expect(
+        AITuberOnAirCore.getSupportedModels('openrouter').includes(model),
+      ).toBe(listed);
       expect(
         AITuberOnAirCore.getVisionSupportLevelForModel('openrouter', model),
       ).toBe('supported');

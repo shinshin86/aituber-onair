@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { ChatServiceHttpClient } from '../../src/utils/chatServiceHttpClient';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { OpenRouterChatServiceProvider } from '../../src/services/providers/openrouter/OpenRouterChatServiceProvider';
 import { OpenRouterChatService } from '../../src/services/providers/openrouter/OpenRouterChatService';
 import {
@@ -32,6 +33,7 @@ import {
   MODEL_INCLUSIONAI_LING_3_1_FLASH,
   MODEL_UPSTAGE_SOLAR_PRO4,
   MODEL_UPSTAGE_SOLAR_MINI4,
+  MODEL_UPSTAGE_SOLAR_MINI_4_5,
   MODEL_XIAOMI_MIMO_V2_6_FLASH,
   MODEL_APODEX_1_1_MINI_FREE,
   MODEL_OPENAI_GPT_6_1_SOL,
@@ -121,6 +123,7 @@ import {
   MODEL_GOOGLE_GEMMA_4_31B_IT_FREE,
   MODEL_NVIDIA_NEMOTRON_3_5_SUPER_VL_FREE,
   OPENROUTER_DEPRECATED_MODELS,
+  ENDPOINT_OPENROUTER_API,
 } from '../../src/constants/openrouter';
 
 const recentOpenRouterVisionModels = [
@@ -150,6 +153,7 @@ const recentOpenRouterVisionModels = [
 ];
 
 const recentOpenRouterTextOnlyModels = [
+  MODEL_UPSTAGE_SOLAR_MINI_4_5,
   MODEL_INCLUSIONAI_LING_3_1_FLASH,
   MODEL_OPENROUTER_DEEPSEEK_V4_FLASH,
   MODEL_OPENROUTER_DEEPSEEK_V4_FLASH_0731,
@@ -185,7 +189,6 @@ describe('OpenRouterChatServiceProvider', () => {
       expect(models).toEqual([
         MODEL_INCLUSIONAI_LING_3_1_FLASH,
         MODEL_UPSTAGE_SOLAR_PRO4,
-        MODEL_UPSTAGE_SOLAR_MINI4,
         MODEL_XIAOMI_MIMO_V2_6_FLASH,
         MODEL_OPENAI_GPT_6_1_SOL,
         MODEL_OPENAI_GPT_6_SOL,
@@ -208,8 +211,6 @@ describe('OpenRouterChatServiceProvider', () => {
         MODEL_META_MUSE_SPARK_1_3,
         MODEL_META_MUSE_EMBER,
         MODEL_THINKINGMACHINES_INKLING_2_SMALL,
-        MODEL_NEX_AGI_NEX_N2_6,
-        MODEL_INCLUSIONAI_LING_3_2_FLASH_FREE,
 
         MODEL_NVIDIA_NEMOTRON_3_5_LIGHTNING,
         MODEL_QWEN_QWEN_3_8_27B,
@@ -225,8 +226,6 @@ describe('OpenRouterChatServiceProvider', () => {
         MODEL_OPENAI_GPT_5_5_PRO,
         MODEL_OPENAI_GPT_5_5,
         MODEL_OPENAI_GPT_5_1_CODEX,
-        MODEL_OPENAI_GPT_5_MINI,
-        MODEL_OPENAI_GPT_5_NANO,
         MODEL_OPENAI_GPT_4O,
         MODEL_OPENAI_GPT_4_1_MINI,
         MODEL_OPENAI_GPT_4_1_NANO,
@@ -242,8 +241,6 @@ describe('OpenRouterChatServiceProvider', () => {
         MODEL_GOOGLE_GEMINI_3_7_FLASH,
         MODEL_GOOGLE_GEMINI_3_6_FLASH,
         MODEL_GOOGLE_GEMINI_3_5_FLASH_LITE,
-        MODEL_GOOGLE_GEMINI_2_5_PRO,
-        MODEL_GOOGLE_GEMINI_2_5_FLASH,
         MODEL_ZAI_GLM_5_3,
         MODEL_ZAI_GLM_5_3_FLASH,
         MODEL_ZAI_GLM_5_3_FLASHX,
@@ -263,16 +260,13 @@ describe('OpenRouterChatServiceProvider', () => {
         MODEL_MOONSHOTAI_KIMI_K2_7_CODE,
         MODEL_MOONSHOTAI_KIMI_K2_6,
         MODEL_OPENROUTER_MISTRAL_LARGE_4_0,
-        MODEL_UNBIASED_PARETO_26_9,
         MODEL_GOOGLE_GEMMA_4_31B_IT_FREE,
         MODEL_NVIDIA_NEMOTRON_3_5_SUPER_VL_FREE,
         MODEL_ANTHROPIC_CLAUDE_HAIKU_5_5,
         MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1017,
         MODEL_MOONSHOTAI_KIMI_K3_1_PRO,
         MODEL_MINIMAX_M3_1_FLASH,
-        MODEL_UNBIASED_PARETO_26_10,
         MODEL_INCLUSIONAI_LING_3_0_FLASH_VL,
-        MODEL_NEX_AGI_NEX_N2_5_PRO,
         MODEL_OPENAI_GPT_6_1_TERRA,
         MODEL_OPENAI_GPT_LUNA_LATEST,
         MODEL_OPENAI_GPT_TERRA_LATEST,
@@ -289,8 +283,52 @@ describe('OpenRouterChatServiceProvider', () => {
         MODEL_OPENAI_GPT_6_2_SOL,
         MODEL_OPENAI_GPT_6_2_ASTRA,
         MODEL_THINKINGMACHINES_INKLING_2_MINI,
+        MODEL_UPSTAGE_SOLAR_MINI_4_5,
       ]);
     });
+
+    it.each([
+      [MODEL_UPSTAGE_SOLAR_MINI4, 'upstage/solar-mini4'],
+      [MODEL_OPENAI_GPT_5_MINI, 'openai/gpt-5-mini'],
+      [MODEL_OPENAI_GPT_5_NANO, 'openai/gpt-5-nano'],
+      [MODEL_GOOGLE_GEMINI_2_5_PRO, 'google/gemini-2.5-pro'],
+      [MODEL_GOOGLE_GEMINI_2_5_FLASH, 'google/gemini-2.5-flash'],
+      [MODEL_UNBIASED_PARETO_26_9, 'unbiased/pareto-26.9'],
+      [MODEL_UNBIASED_PARETO_26_10, 'unbiased/pareto-26.10'],
+      [MODEL_NEX_AGI_NEX_N2_6, 'nex-agi/nex-n2.6'],
+      [MODEL_NEX_AGI_NEX_N2_5_PRO, 'nex-agi/nex-n2.5-pro'],
+      [
+        MODEL_INCLUSIONAI_LING_3_2_FLASH_FREE,
+        'inclusionai/ling-3.2-flash:free',
+      ],
+    ])(
+      'keeps %s available by its original ID for explicit requests',
+      async (constant, id) => {
+        expect(constant).toBe(id);
+        expect(OPENROUTER_DEPRECATED_MODELS).toContain(id);
+        const post = vi
+          .spyOn(ChatServiceHttpClient, 'post')
+          .mockResolvedValue(
+            new Response(
+              JSON.stringify({ choices: [{ message: { content: 'OK' } }] }),
+            ),
+          );
+        try {
+          const service = provider.createChatService({
+            apiKey: 'test-key',
+            model: constant,
+          });
+          await service.chatOnce!([{ role: 'user', content: 'Hello' }], false);
+          expect(post).toHaveBeenCalledWith(
+            ENDPOINT_OPENROUTER_API,
+            expect.objectContaining({ model: id }),
+            expect.anything(),
+          );
+        } finally {
+          post.mockRestore();
+        }
+      },
+    );
 
     it('omits ids removed from the OpenRouter catalog', () => {
       const models = provider.getSupportedModels();
@@ -359,7 +397,6 @@ describe('OpenRouterChatServiceProvider', () => {
       const freeModels = provider.getFreeModels();
       expect(Array.isArray(freeModels)).toBe(true);
       expect(freeModels).toEqual([
-        MODEL_INCLUSIONAI_LING_3_2_FLASH_FREE,
         MODEL_GOOGLE_GEMMA_4_31B_IT_FREE,
         MODEL_NVIDIA_NEMOTRON_3_5_SUPER_VL_FREE,
       ]);

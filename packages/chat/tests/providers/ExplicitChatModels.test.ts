@@ -18,10 +18,10 @@ import {
   MODEL_UNBIASED_PARETO_26_10_PREVIEW,
   MODEL_OPENROUTER_MISTRAL_LARGE_4_0,
   MODEL_GOOGLE_GEMMA_4_31B_IT_FREE,
-  MODEL_NVIDIA_NEMOTRON_3_5_SUPER_VL_FREE,
   MODEL_INCLUSIONAI_LING_3_1_FLASH,
   MODEL_UPSTAGE_SOLAR_PRO4,
   MODEL_UPSTAGE_SOLAR_MINI4,
+  MODEL_UPSTAGE_SOLAR_MINI_4_5,
   MODEL_XIAOMI_MIMO_V2_6_FLASH,
   MODEL_APODEX_1_1_MINI_FREE,
   MODEL_NVIDIA_NEMOTRON_3_5_LIGHTNING,
@@ -122,6 +122,12 @@ const candidates = [
   {
     provider: 'openrouter',
     model: MODEL_UPSTAGE_SOLAR_MINI4,
+    endpoint: ENDPOINT_OPENROUTER_API,
+    vision: false,
+  },
+  {
+    provider: 'openrouter',
+    model: MODEL_UPSTAGE_SOLAR_MINI_4_5,
     endpoint: ENDPOINT_OPENROUTER_API,
     vision: false,
   },
@@ -245,6 +251,7 @@ describe.each(candidates)(
         model === MODEL_UPSTAGE_SOLAR_PRO4
           ? 'none'
           : model === MODEL_UPSTAGE_SOLAR_MINI4 ||
+              model === MODEL_UPSTAGE_SOLAR_MINI_4_5 ||
               model === MODEL_OPENROUTER_MISTRAL_LARGE_4_0 ||
               [
                 MODEL_ANTHROPIC_CLAUDE_HAIKU_5_5,
@@ -384,6 +391,7 @@ describe.each(candidates)(
             MODEL_NEX_AGI_NEX_N2_5_PRO,
             MODEL_OPENAI_GPT_6_1_TERRA,
             MODEL_UPSTAGE_SOLAR_MINI4,
+            MODEL_UPSTAGE_SOLAR_MINI_4_5,
             MODEL_UPSTAGE_SOLAR_PRO4,
             MODEL_OPENROUTER_MISTRAL_LARGE_4_0,
           ].includes(model)
@@ -637,7 +645,7 @@ it('keeps Mistral Large 4 explicit and exposes only documented effort values', (
   const model = MODEL_OPENROUTER_MISTRAL_LARGE_4_0;
   expect(model).toBe('mistralai/mistral-large-4-0');
   const models = ChatServiceFactory.getSupportedModels('openrouter');
-  expect(models.indexOf(MODEL_UNBIASED_PARETO_26_9)).toBe(
+  expect(models.indexOf(MODEL_GOOGLE_GEMMA_4_31B_IT_FREE)).toBe(
     models.indexOf(model) + 1,
   );
   expect(
@@ -687,22 +695,7 @@ it.each([
   },
 );
 
-it('appends stable Pareto without changing prior model order or defaults', () => {
-  const models = ChatServiceFactory.getSupportedModels('openrouter');
-  expect(
-    models.slice(
-      models.indexOf(MODEL_OPENROUTER_MISTRAL_LARGE_4_0),
-      models.indexOf(MODEL_OPENROUTER_MISTRAL_LARGE_4_0) + 4,
-    ),
-  ).toEqual([
-    MODEL_OPENROUTER_MISTRAL_LARGE_4_0,
-    MODEL_UNBIASED_PARETO_26_9,
-    MODEL_GOOGLE_GEMMA_4_31B_IT_FREE,
-    MODEL_NVIDIA_NEMOTRON_3_5_SUPER_VL_FREE,
-  ]);
-  expect(
-    models.filter((model) => model === MODEL_UNBIASED_PARETO_26_9),
-  ).toHaveLength(1);
+it('preserves the retired Pareto reasoning profile', () => {
   expect(
     getOpenRouterSupportedReasoningEfforts(MODEL_UNBIASED_PARETO_26_9),
   ).toEqual([]);

@@ -36,8 +36,6 @@ describe('Released Chat and Voice model exports', () => {
     'MODEL_THINKINGMACHINES_INKLING_2_MINI',
     'MODEL_META_MUSE_EMBER',
     'MODEL_THINKINGMACHINES_INKLING_2_SMALL',
-    'MODEL_NEX_AGI_NEX_N2_6',
-    'MODEL_INCLUSIONAI_LING_3_2_FLASH_FREE',
     'MODEL_OPENAI_GPT_LUNA_LATEST',
     'MODEL_OPENAI_GPT_TERRA_LATEST',
     'MODEL_OPENROUTER_DEEPSEEK_FLASH_LATEST',
@@ -54,7 +52,6 @@ describe('Released Chat and Voice model exports', () => {
     'MODEL_KIMI_K3_1_PRO_HIGHSPEED',
     'KIMI_DEPRECATED_MODELS',
     'GEMINI_DEPRECATED_MODELS',
-    'MODEL_UNBIASED_PARETO_26_9',
     'MODEL_OPENAI_GPT_6_1_TERRA',
     'MODEL_GOOGLE_GEMMA_4_31B_IT_FREE',
     'MODEL_NVIDIA_NEMOTRON_3_5_SUPER_VL_FREE',
@@ -63,9 +60,7 @@ describe('Released Chat and Voice model exports', () => {
     'MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1017',
     'MODEL_MOONSHOTAI_KIMI_K3_1_PRO',
     'MODEL_MINIMAX_M3_1_FLASH',
-    'MODEL_UNBIASED_PARETO_26_10',
     'MODEL_INCLUSIONAI_LING_3_0_FLASH_VL',
-    'MODEL_NEX_AGI_NEX_N2_5_PRO',
     'MODEL_GPT_6_1_SOL',
     'MODEL_GLM_5_3_FLASHX',
     'MODEL_MISTRAL_ZAI_GLM_5_3',
@@ -101,7 +96,6 @@ describe('Released Chat and Voice model exports', () => {
     'MODEL_META_MUSE_SPARK_1_3',
     'MODEL_INCLUSIONAI_LING_3_1_FLASH',
     'MODEL_UPSTAGE_SOLAR_PRO4',
-    'MODEL_UPSTAGE_SOLAR_MINI4',
     'MODEL_XIAOMI_MIMO_V2_6_FLASH',
     'MODEL_APODEX_1_1_MINI_FREE',
     'MODEL_UNBIASED_PARETO_26_10_PREVIEW',
@@ -111,6 +105,40 @@ describe('Released Chat and Voice model exports', () => {
     'getDefaultReasoningEffortForOpenAIModel',
   ] as const)('re-exports %s from Chat', (name) => {
     expect(core[name]).toBe(chat[name]);
+  });
+
+  it.each([
+    'MODEL_UPSTAGE_SOLAR_MINI4',
+    'MODEL_OPENAI_GPT_5_MINI',
+    'MODEL_OPENAI_GPT_5_NANO',
+    'MODEL_GOOGLE_GEMINI_2_5_PRO',
+    'MODEL_GOOGLE_GEMINI_2_5_FLASH',
+    'MODEL_UNBIASED_PARETO_26_9',
+    'MODEL_UNBIASED_PARETO_26_10',
+    'MODEL_NEX_AGI_NEX_N2_6',
+    'MODEL_NEX_AGI_NEX_N2_5_PRO',
+    'MODEL_INCLUSIONAI_LING_3_2_FLASH_FREE',
+  ] as const)('re-exports retired %s with its Chat capabilities', (name) => {
+    const model = core[name];
+    expect(model).toBe(chat[name]);
+    expect(core.OPENROUTER_DEPRECATED_MODELS).toContain(model);
+    expect(
+      core.AITuberOnAirCore.getSupportedModels('openrouter'),
+    ).not.toContain(model);
+    expect(core.getOpenRouterSupportedReasoningEfforts(model)).toEqual(
+      chat.getOpenRouterSupportedReasoningEfforts(model),
+    );
+    expect(core.getDefaultOpenRouterReasoningEffort(model)).toBe(
+      chat.getDefaultOpenRouterReasoningEffort(model),
+    );
+    expect(
+      core.AITuberOnAirCore.getVisionSupportLevelForModel('openrouter', model),
+    ).toBe(
+      chat.ChatServiceFactory.getVisionSupportLevelForModel(
+        'openrouter',
+        model,
+      ),
+    );
   });
 
   it('accepts Flash and custom Inworld model strings through Core options', () => {
@@ -182,7 +210,6 @@ describe('Published provider defaults through Core', () => {
   );
   it('exposes the current free OpenRouter models', () => {
     expect(new core.OpenRouterChatServiceProvider().getFreeModels()).toEqual([
-      'inclusionai/ling-3.2-flash:free',
       'google/gemma-4-31b-it:free',
       'nvidia/nemotron-3.5-super-vl:free',
     ]);
