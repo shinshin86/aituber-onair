@@ -22,6 +22,7 @@ export type {
   DeepgramVoiceServiceOptionsUpdate,
   InworldVoiceServiceOptions,
   GradiumVoiceServiceOptions,
+  AniwaffleVoiceServiceOptions,
   VoiceVoxQueryParameterOverrides,
   AivisSpeechQueryParameterOverrides,
 } from './services/VoiceService.js';

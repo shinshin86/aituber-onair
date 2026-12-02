@@ -53,6 +53,17 @@ describe('voice engine capabilities', () => {
     );
   });
 
+  it('describes Aniwaffle as a cloud engine with emotion and voices', () => {
+    expect(getVoiceEngineCapabilities('aniwaffle')).toEqual({
+      engineType: 'aniwaffle',
+      requiresApiKey: true,
+      supportsEmotion: true,
+      supportsVoiceList: true,
+      supportsCustomEndpoint: true,
+      runtimes: ['browser', 'node', 'server'],
+    });
+  });
+
   it('marks MiniMax as emotion-capable', () => {
     expect(getVoiceEngineCapabilities('minimax').supportsEmotion).toBe(true);
   });

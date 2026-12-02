@@ -1,4 +1,5 @@
 import type {
+  AniwaffleModel,
   CartesiaLanguage,
   CartesiaOutputContainer,
   FishAudioFormat,
@@ -15,6 +16,7 @@ import type {
   XaiSampleRate,
 } from '@aituber-onair/voice';
 import {
+  ANIWAFFLE_MODELS,
   CARTESIA_LANGUAGES,
   CARTESIA_MODELS,
   CARTESIA_OUTPUT_CONTAINERS,
@@ -123,6 +125,10 @@ interface EngineParametersProps {
     deliveryMode: SelectField<InworldDeliveryModeOption>;
     deliveryModes: typeof INWORLD_DELIVERY_MODES;
     temperature: StringField;
+  };
+  aniwaffle: {
+    model: SelectField<AniwaffleModel>;
+    models: typeof ANIWAFFLE_MODELS;
   };
   gradium: {
     model: SelectField<GradiumModel>;
@@ -239,6 +245,7 @@ export function EngineParameters({
   cartesia,
   inworld,
   gradium,
+  aniwaffle,
   geminiTts,
   openaiCompatible,
   voicevox,
@@ -990,6 +997,38 @@ export function EngineParameters({
                   Delivery Mode は TTS-2 専用です。Flash では使用しません。
                 </small>
               </div>
+            </div>
+          </div>
+        </CollapsibleCard>
+      )}
+
+      {engine === 'aniwaffle' && (
+        <CollapsibleCard
+          className="parameter-card openai-card"
+          title="Aniwaffle パラメータ"
+          description="Waffle のモデルを選びます。voice は上部の Speaker で選択します。"
+        >
+          <div className="parameter-section">
+            <div className="form-group">
+              <label htmlFor="aniwaffleModel">Aniwaffle Model</label>
+              <select
+                id="aniwaffleModel"
+                value={aniwaffle.model.value}
+                onChange={(e) =>
+                  aniwaffle.model.onChange(e.target.value as AniwaffleModel)
+                }
+                aria-describedby="aniwaffleModelNote"
+              >
+                {Object.entries(aniwaffle.models).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <small id="aniwaffleModelNote">
+                Stereo では &lt;left:near&gt;
+                などの位置タグで声の位置を指定できます。
+              </small>
             </div>
           </div>
         </CollapsibleCard>

@@ -59,6 +59,7 @@ export {
   type GradiumOutputFormat,
   type GradiumVoice,
 } from './GradiumEngine.js';
+export { AniwaffleEngine, type AniwaffleModel } from './AniwaffleEngine.js';
 export { OpenAiCompatibleEngine } from './OpenAiCompatibleEngine.js';
 export {
   MinimaxEngine,

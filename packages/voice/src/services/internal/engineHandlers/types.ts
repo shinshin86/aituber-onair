@@ -2,6 +2,7 @@ import type { VoiceEngine } from '../../../engines/VoiceEngine.js';
 import type { PiperPlusAssets } from '../../../engines/PiperPlusEngine.js';
 import type {
   AivisCloudVoiceServiceOptions,
+  AniwaffleVoiceServiceOptions,
   AivisSpeechVoiceServiceOptions,
   CartesiaVoiceServiceOptions,
   ElevenLabsVoiceServiceOptions,
@@ -180,6 +181,11 @@ export interface GradiumConfigurableEngine extends VoiceEngine {
   setVoiceSimilarity?(value?: number): void;
   setPaddingBonus?(value?: number): void;
   setRewriteRules?(value?: string): void;
+}
+
+export interface AniwaffleConfigurableEngine extends VoiceEngine {
+  setApiEndpoint?(value: string): void;
+  setModel?(value?: AniwaffleVoiceServiceOptions['aniwaffleModel']): void;
 }
 
 export interface GeminiTtsConfigurableEngine extends VoiceEngine {

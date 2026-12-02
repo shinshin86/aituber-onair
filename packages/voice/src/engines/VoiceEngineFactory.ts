@@ -6,6 +6,7 @@ import { DeepgramEngine } from './DeepgramEngine.js';
 import { ElevenLabsEngine } from './ElevenLabsEngine.js';
 import { FishAudioEngine } from './FishAudioEngine.js';
 import { GeminiTtsEngine } from './GeminiTtsEngine.js';
+import { AniwaffleEngine } from './AniwaffleEngine.js';
 import { GradiumEngine } from './GradiumEngine.js';
 import { InworldEngine } from './InworldEngine.js';
 import { MinimaxEngine } from './MinimaxEngine.js';
@@ -36,6 +37,7 @@ const ENGINE_CONSTRUCTORS = {
   deepgram: DeepgramEngine,
   inworld: InworldEngine,
   gradium: GradiumEngine,
+  aniwaffle: AniwaffleEngine,
   geminiTts: GeminiTtsEngine,
   openaiCompatible: OpenAiCompatibleEngine,
   minimax: MinimaxEngine,

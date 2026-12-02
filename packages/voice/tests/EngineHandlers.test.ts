@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { aivisCloudEngineHandler } from '../src/services/internal/engineHandlers/aivisCloud';
 import { aivisSpeechEngineHandler } from '../src/services/internal/engineHandlers/aivisSpeech';
+import { aniwaffleEngineHandler } from '../src/services/internal/engineHandlers/aniwaffle';
 import { geminiTtsEngineHandler } from '../src/services/internal/engineHandlers/geminiTts';
 import { gradiumEngineHandler } from '../src/services/internal/engineHandlers/gradium';
 import { inworldEngineHandler } from '../src/services/internal/engineHandlers/inworld';
@@ -229,6 +230,21 @@ const cases: HandlerCase[] = [
       setLanguage: ['ja-JP'],
       setDeliveryMode: ['streaming'],
       setTemperature: [0.7],
+    },
+  },
+  {
+    name: 'aniwaffle',
+    handler: aniwaffleEngineHandler,
+    options: {
+      engineType: 'aniwaffle',
+      speaker: 'builtin_voice_051',
+      aniwaffleApiUrl: 'https://example.com/v1/tts',
+      aniwaffleModel: 'waffle:0.1-stereo-beta',
+    },
+    allowedUpdateKeys: ['aniwaffleApiUrl', 'aniwaffleModel'],
+    expectedCalls: {
+      setApiEndpoint: ['https://example.com/v1/tts'],
+      setModel: ['waffle:0.1-stereo-beta'],
     },
   },
   {

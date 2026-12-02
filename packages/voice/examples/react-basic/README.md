@@ -58,6 +58,7 @@ The app will open at `http://localhost:3000` with hot reload enabled.
 - **OpenAI-Compatible TTS** - Self-hosted OpenAI-style endpoints such as Kokoro FastAPI
 - **Inworld TTS** - Non-streaming Inworld REST API with Basic authentication
 - **Gradium TTS** - One-shot Gradium REST API with flagship voice presets
+- **Aniwaffle** - Waffle Mono or Waffle Stereo with built-in voice presets and voice-list lookup
 - **Fish Audio** - S2 Pro one-shot TTS with model/reference selection and explicit Drama 3 released/preview choices
 - **Cartesia** - Sonic 3.6 alias/snapshot options with voice-list selection; Sonic 3.5 remains the default
 - **ElevenLabs** - Explicit Eleven v4 option with model-aware voice settings; Flash v2.5 remains the default
@@ -318,6 +319,21 @@ The selection is passed as `gradiumModel` on the next **Speak** request; select
 production. Beta behavior may change.
 See Gradium's [model selection guide](https://docs.gradium.ai/guides/text-to-speech#model-selection)
 and [REST request documentation](https://docs.gradium.ai/guides/text-to-speech-rest).
+
+#### Aniwaffle
+```bash
+# Default endpoint: https://aniwaffle.com/v1/tts
+# Enter an Aniwaffle API key (awp_...), then pick a built-in voice or fetch
+# the voice list, which also includes the workspace's cloned voices.
+# Speech and voice-list requests go directly from the browser.
+```
+
+Open **Aniwaffle パラメータ** to choose **Aniwaffle Model**. Waffle Mono is
+selected initially. Waffle Stereo returns two-channel audio; wrap text in a
+position tag such as `<left:near>…</left:near>` to place the voice. If you
+change the endpoint, the voice list is fetched from `voices` next to it.
+See [models](https://aniwaffle.com/docs/models) and
+[emotion and sound tags](https://aniwaffle.com/docs/emotion-tags).
 
 #### Aivis Cloud
 ```bash

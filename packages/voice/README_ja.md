@@ -59,7 +59,7 @@ pnpm install @aituber-onair/voice
 ## 主な機能
 
 - **複数のTTSエンジン対応**  
-  VOICEVOX、VoicePeak、OpenAI TTS、OpenRouter TTS（明示選択）、xAI TTS、Unreal Speech、ElevenLabs、Fish Audio、Cartesia、Deepgram Flux、Inworld、Gradium、Gemini TTS、MiniMax、AivisSpeech、Aivis Cloud、Web Speech APIなどに対応
+  VOICEVOX、VoicePeak、OpenAI TTS、OpenRouter TTS（明示選択）、xAI TTS、Unreal Speech、ElevenLabs、Fish Audio、Cartesia、Deepgram Flux、Inworld、Gradium、Aniwaffle、Gemini TTS、MiniMax、AivisSpeech、Aivis Cloud、Web Speech APIなどに対応
 - **統一インターフェース**  
   すべての対応TTSエンジンに単一のAPI
 - **感情表現対応の合成**  
@@ -549,6 +549,41 @@ fallback として表示し、API キーがある場合は `getVoiceEngineVoiceL
 browser UI で動的な Gradium voice 選択を行う場合は backend proxy を
 使用してください。
 
+### Aniwaffle
+[Aniwaffle](https://aniwaffle.com) の TTS（Waffle モデル）を、one-shot REST
+エンドポイント `POST https://aniwaffle.com/v1/tts` に直接 `fetch` して利用します。
+48 kHz・16-bit の PCM を取得して WAV に包むため、ブラウザでも Node.js でも
+追加のデコーダーなしで再生できます。
+
+```typescript
+const voiceService = new VoiceService({
+  engineType: 'aniwaffle',
+  speaker: 'builtin_voice_051',
+  apiKey: process.env.ANIWAFFLE_API_KEY,
+  // 任意: 既定の Waffle Mono の代わりに Waffle Stereo を使う
+  aniwaffleModel: 'waffle:0.1-stereo-beta',
+});
+```
+
+- `speaker` は `voice_id` として送信されます。`builtin_voice_051` などの
+  内蔵ボイスはすべてのワークスペースで使えます。
+  `getVoiceEngineVoiceList('aniwaffle', { apiKey })` は内蔵ボイスと、
+  ワークスペースでクローンしたボイスを返します。
+- `aniwaffleModel` を省略すると Waffle Mono です。`waffle:0.1-stereo-beta`
+  は 2 チャンネルの音声を返し、`<left:near>` などの位置タグに対応します。
+  [モデル](https://aniwaffle.com/docs/models)と
+  [ステレオ](https://aniwaffle.com/docs/stereo)を参照してください。
+- 感情: `happy`、`sad`、`angry`、`surprised` は対応する Waffle タグで文を
+  囲みます。たとえば `[happy] こんにちは！` は `<happy>こんにちは！</happy>`
+  として送信されます。`talk` と `neutral` はそのまま送信します。
+  `<whispering>` や `<left:near>` などの Waffle タグをすでに含む文は変更しません。
+  [感情・サウンドタグ](https://aniwaffle.com/docs/emotion-tags)を参照してください。
+- `[laughing]` などの角括弧のサウンドタグは、エンジンに届く前にパッケージの
+  感情パーサーが取り除くため、読み上げには反映されません。
+- API はクロスオリジンのリクエストを受け付けるため、エンジンとボイス一覧は
+  ユーザー自身の API キーでブラウザから直接利用できます。
+- 既定のエンドポイントを変える場合は `aniwaffleApiUrl` を指定します。
+
 ### OpenAI互換 TTS
 Kokoro FastAPI などの OpenAI 互換エンドポイントを利用するための TTS プロバイダーです。
 
@@ -971,6 +1006,11 @@ const voiceService = new VoiceService({
   - 音声調整: `gradiumTemperature`, `gradiumPaddingBonus`, `gradiumRewriteRules`
   - 互換用の非推奨オプション: `gradiumVoiceSimilarity`（`cfg_coef`）。現在の TTS モデルでは無視されます
 
+- **Aniwaffle**
+  - エンドポイント: `aniwaffleApiUrl`
+  - 識別子・モデル: `speaker`, `aniwaffleModel`
+  - 出力: 48 kHz の WAV（モノラル・ステレオはモデルで決まります）
+
 - **VOICEVOX**
   - エンドポイント: `voicevoxApiUrl`
   - スカラー: `voicevoxSpeedScale`, `voicevoxPitchScale`, `voicevoxIntonationScale`, `voicevoxVolumeScale`
@@ -1081,6 +1121,12 @@ try {
 - flagship voice プリセットの読みやすい音声名を Speaker セレクターに表示
 - provider が直接 CORS アクセスをブロックする場合、browser app での動的な voice list 取得には backend proxy が必要
 
+### Aniwaffle の機能
+- Bearer API キー認証のクラウド TTS エンドポイント
+- `happy`、`sad`、`angry`、`surprised` を Waffle の感情タグに変換
+- `aniwaffleModel` で Waffle Mono と Waffle Stereo を切り替え
+- ボイス一覧は内蔵ボイスとワークスペースのボイスを含み、ブラウザから取得可能
+
 ### MiniMaxの機能
 - 自動検出付き24言語サポート
 - HD品質のオーディオ出力
@@ -1187,7 +1233,7 @@ const voices = await getVoiceEngineVoiceList('elevenLabs', {
 `getVoiceEngineVoiceList()` は、一覧 API を持つ engine について
 正規化済みの `{ id, label }` を返します。対象は VOICEVOX、AivisSpeech、
 Aivis Cloud、xAI、ElevenLabs、Fish Audio、Cartesia、Deepgram Flux、Inworld、Gradium、
-Web Speech API です。
+Aniwaffle、Web Speech API です。
 VOICEVOX 互換サーバーには local `apiUrl`、API key が必要な cloud engine には
 `apiKey`、Fish Audio、Cartesia、Inworld の絞り込みには `language` を渡します。
 
