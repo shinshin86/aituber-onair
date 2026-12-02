@@ -1409,14 +1409,14 @@ thinking 中に上限へ達し、回答が得られない場合があります�
 ```typescript
 const plamoService = ChatServiceFactory.createChatService('plamo', {
   apiKey: process.env.PLAMO_API_KEY,
-  model: 'plamo-3.0-prime',
+  model: 'plamo-3.1-prime',
 });
 ```
 
 注意:
 - PLaMoは`https://api.platform.preferredai.jp/v1/chat/completions`のOpenAI互換Chat Completionsを利用します。
-- 対応モデル: `plamo-3.0-prime`（デフォルト）, `plamo-3.1-prime`
-- PLaMo 3.1 Prime（`plamo-3.1-prime`）は3.0 Primeと同じendpoint、コンテキスト長（262,144トークン）、`reasoning_effort`の値で利用できます。PLaMoのWeb検索オプション（`web_search_options`）と、Responses APIで提供される別モデルのDeep Researchはこのproviderには組み込んでいません。
+- 既定のモデルは `plamo-3.1-prime` です。`plamo-3.0-prime` も指定できます。PLaMo 公式 API は2027年1月31日に 3.0 Prime の提供を終了し、その後は旧 ID 宛てのリクエストを 3.1 Prime に切り替えます。SDK は公式・カスタムどちらのエンドポイントにも指定された ID をそのまま送信します。[PLaMo API リファレンス](https://docs.plamo.preferredai.jp/en/api)
+- 両モデルは同じエンドポイントを使い、コンテキスト長は262,144トークン、最大出力は20,480トークンです。PLaMoのWeb検索オプション（`web_search_options`）と、Responses APIで提供される別モデルのDeep Researchはこのproviderには組み込んでいません。
 - `plamo-2.2-prime`はソース互換用にexportを残しますが、PLaMO公式docsで2026-09-30の提供終了と`plamo-3.0-prime`への移行が案内されているため、対応一覧には表示しません。
 - reasoning対応モデルでは`reasoning_effort`に`none`または`medium`を指定できます。応答速度を優先し、省略時は`none`を明示送信します。`PlamoChatService`を直接生成する場合も同じです。推論を有効にする場合は`medium`を指定してください。
 - このproviderではvision対応はサポート対象として扱いません。
@@ -1849,7 +1849,7 @@ vision、JSON mode、reasoning 設定を使うべきかを provider 固有ロジ
 - **Mistral**: Ministral 3系（`ministral-3b-2512`, `ministral-8b-2512`, `ministral-14b-2512`）と現行generalist modelをサポートし、streamingとvisionにも対応。adjustable `reasoning_effort`は対応モデルにだけ送信します。GLM-5.3 (`zai-glm-5-3`) はテキスト専用の明示選択モデルです。GLM-5.3 Flash（`zai-glm-5-3-flash`）は画像入力にも対応し、推論レベルは`low`（初期値）・`high`・`max`です。Mistral Large 4（`mistral-large-4-0`）は一般提供（GA）の明示選択モデルで、非推奨の`mistral-large-2512`は対応一覧に表示しません。
 - **Sakana AI**: Fugu、Fugu Ultra、日本語特化・ビジョン対応のSakana Namazu（`sakana-namazu`）をOpenAI互換Chat Completions経由でサポート。Namazuのthinkingはデフォルト無効です
 - **Sarashina**: ベータのバックエンド専用 API。テキスト、streaming、tools、暗号化 reasoning の再送に対応します。既定モデルは Nano で、Mini と Mini Thinking は明示選択です。認証、データ利用規約、出力上限は Sarashina の節を参照してください。
-- **PLaMo**: PLaMo 3.0 Prime（`plamo-3.0-prime`, デフォルト）とPLaMo 3.1 Prime（`plamo-3.1-prime`）をOpenAI互換Chat Completions経由でサポートし、廃止予定の2.2定数は互換用にexportを残します
+- **PLaMo**: OpenAI 互換の Chat Completions で PLaMo 3.1 Prime（`plamo-3.1-prime`、既定）と PLaMo 3.0 Prime（`plamo-3.0-prime`）を利用できます。提供終了済みの 2.2 の定数は互換性のため引き続き公開しています。
 - **Gemini Nano**: Chromeブラウザ内蔵AI（LanguageModel API）。デバイス上で動作し、APIキー不要。Webページでは対応するデスクトップ端末上のChrome 148以降が必要で、Chromeフラグの設定は不要。`promptStreaming()` が利用できる場合はストリーミングし、ビジョン非対応
 
 ## ライセンス
