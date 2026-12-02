@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add Step 5 (`stepfun/step-5`) as an explicit OpenRouter model for text and image input, streaming, and tools. The SDK defaults its mandatory reasoning effort to `low`. [OpenRouter model details](https://openrouter.ai/stepfun/step-5).
 - Update the documented replacements for deprecated GPT-5 models to match [OpenAI's deprecation schedule](https://developers.openai.com/api/docs/deprecations).
 - Change the PLaMo default to `plamo-3.1-prime` in the SDK and React sample. Explicit `plamo-3.0-prime` requests keep their original model ID. The PLaMo API will discontinue 3.0 Prime on January 31, 2027. [PLaMo API reference](https://docs.plamo.preferredai.jp/en/api).
 - Add Solar Mini 4.5 (`upstage/solar-mini-4-5`) as an explicit OpenRouter text model with streaming and tools. Its reasoning effort defaults to `none`.

@@ -172,6 +172,12 @@ const modelCases = [
     ],
     ['Qwen4 Max', 'qwen/qwen4-max', ['xhigh', 'high', 'low', 'none'], 'none'],
     [
+      'Step 5',
+      'stepfun/step-5',
+      ['max', 'xhigh', 'high', 'medium', 'low'],
+      'low',
+    ],
+    [
       'GPT-6.2 Sol (OpenRouter)',
       'openai/gpt-6.2-sol',
       ['max', 'xhigh', 'high', 'medium', 'low'],

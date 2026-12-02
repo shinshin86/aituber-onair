@@ -16,6 +16,7 @@ import {
   MODEL_XIAOMI_MIMO_V2_6_PRO,
   MODEL_TENCENT_HY4,
   MODEL_TENCENT_HY4_FLASH,
+  MODEL_STEPFUN_STEP_5,
   MODEL_COHERE_COMMAND_A_PLUS,
   MODEL_BYTEDANCE_SEED_2_1_TURBO,
   MODEL_NVIDIA_NEMOTRON_3_5_SUPER_VL,
@@ -1537,6 +1538,12 @@ export const allModels: ProviderModel[] = [
   {
     id: MODEL_OPENROUTER_SAKANA_NAMAZU,
     name: 'Sakana Namazu (OpenRouter)',
+    provider: 'openrouter',
+    default: false,
+  },
+  {
+    id: MODEL_STEPFUN_STEP_5,
+    name: 'Step 5',
     provider: 'openrouter',
     default: false,
   },

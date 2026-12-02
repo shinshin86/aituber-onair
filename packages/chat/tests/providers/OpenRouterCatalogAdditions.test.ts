@@ -110,6 +110,8 @@ describe.each(openRouterCatalogAdditions)(
             tools: [{ type: 'function', function: { name: 'lookup' } }],
           });
           expect(body.reasoning?.effort).toBe(entry.defaultEffort);
+          if (entry.model === 'stepfun/step-5')
+            expect(body).not.toHaveProperty('tool_choice');
           expect(body).not.toHaveProperty('provider');
           if (entry.model === 'sakana/sakana-namazu')
             expect(body).not.toHaveProperty('max_tokens');
@@ -145,6 +147,25 @@ describe.each(openRouterCatalogAdditions)(
         else expect(body.max_tokens).toBe(1234);
       }
     });
+  },
+);
+
+it.each(['none', 'minimal'] as const)(
+  'sends low when Step 5 is given unsupported effort %s',
+  async (effort) => {
+    const post = vi
+      .spyOn(ChatServiceHttpClient, 'post')
+      .mockImplementation(async () => reply(false));
+    const chat = ChatServiceFactory.createChatService('openrouter', {
+      apiKey: 'test-key',
+      model: 'stepfun/step-5',
+      reasoning_effort: effort,
+      reasoningMaxTokens: 1024,
+    });
+    await chat.chatOnce!([...messages], false);
+    const body = post.mock.calls[0][1];
+    expect(body.reasoning).toEqual({ effort: 'low', exclude: true });
+    expect(body).not.toHaveProperty('reasoning_effort');
   },
 );
 

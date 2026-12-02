@@ -240,6 +240,9 @@ streaming. The default stays Gemma 4 31B IT (Free).
 | `bytedance-seed/seed-2-1-turbo` | Visibility only; no effort or token budget |
 | `nvidia/nemotron-3.5-super-vl` | Visibility only; no effort or token budget |
 | `sakana/sakana-namazu` | none, high (none) |
+| `stepfun/step-5` | max, xhigh, high, medium, low (low) |
+
+Select Step 5 (`stepfun/step-5`) for text or image input, streaming, and tools. The sample starts at `low` for responsive chat. OpenRouter defaults to `max`. Step 5 requires reasoning and has no reasoning token budget control. [OpenRouter model details](https://openrouter.ai/stepfun/step-5).
 
 This group uses the existing OpenRouter API key and Chat Completions endpoint.
 GPT-6.2 Sol and Astra require reasoning; the package starts at `low` instead
