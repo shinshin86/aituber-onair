@@ -107,4 +107,12 @@ export const openRouterCatalogAdditions = [
     defaultEffort: 'none',
     withoutBudget: true,
   },
+  // Official OpenRouter Chat Completions catalog checked on 2026-12-03.
+  {
+    model: 'stepfun/step-5',
+    label: 'Step 5',
+    efforts: ['max', 'xhigh', 'high', 'medium', 'low'],
+    defaultEffort: 'low',
+    withoutBudget: true,
+  },
 ] as const;

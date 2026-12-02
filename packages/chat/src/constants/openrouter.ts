@@ -84,6 +84,7 @@ export const MODEL_BYTEDANCE_SEED_2_1_TURBO = 'bytedance-seed/seed-2-1-turbo';
 export const MODEL_NVIDIA_NEMOTRON_3_5_SUPER_VL =
   'nvidia/nemotron-3.5-super-vl';
 export const MODEL_OPENROUTER_SAKANA_NAMAZU = 'sakana/sakana-namazu';
+export const MODEL_STEPFUN_STEP_5 = 'stepfun/step-5';
 
 export const MODEL_META_MUSE_EMBER = 'meta/muse-ember';
 export const MODEL_THINKINGMACHINES_INKLING_2_SMALL =
@@ -98,6 +99,7 @@ export const MODEL_INCLUSIONAI_LING_3_2_FLASH_FREE =
 
 // These catalog entries do not document a reasoning token-budget control.
 export const OPENROUTER_MODELS_WITHOUT_REASONING_BUDGET: readonly string[] = [
+  MODEL_STEPFUN_STEP_5,
   MODEL_THINKINGMACHINES_INKLING_2_MINI,
   MODEL_OPENAI_GPT_6_2_SOL,
   MODEL_OPENAI_GPT_6_2_ASTRA,
@@ -310,6 +312,10 @@ const OPENROUTER_MODEL_REASONING: Record<
     defaultEffort?: OpenRouterReasoningEffort;
   }
 > = {
+  [MODEL_STEPFUN_STEP_5]: {
+    efforts: ['max', 'xhigh', 'high', 'medium', 'low'],
+    defaultEffort: 'low',
+  },
   [MODEL_META_MUSE_EMBER]: {
     efforts: ['max', 'xhigh', 'high', 'medium', 'low', 'minimal'],
     defaultEffort: 'minimal',
@@ -747,6 +753,7 @@ export const OPENROUTER_VISION_SUPPORTED_MODELS = [
   MODEL_GOOGLE_GEMMA_4_31B_IT_FREE,
   MODEL_NVIDIA_NEMOTRON_3_5_SUPER_VL_FREE,
   MODEL_OPENAI_GPT_6_1_TERRA,
+  MODEL_STEPFUN_STEP_5,
 ];
 
 // Rate limits for free tier

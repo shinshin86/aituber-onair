@@ -9,6 +9,7 @@ import {
   MODEL_UNBIASED_PARETO_26_10_PREVIEW,
   MODEL_ANTHROPIC_CLAUDE_FABLE_5_1,
   MODEL_ANTHROPIC_CLAUDE_FABLE_5_2,
+  MODEL_STEPFUN_STEP_5,
   ENDPOINT_OPENROUTER_API,
   OPENROUTER_MODELS_WITHOUT_REASONING_BUDGET,
   MODEL_GPT_OSS_20B_FREE,
@@ -496,7 +497,8 @@ export class OpenRouterChatService implements ChatService {
       body.tools = buildOpenAICompatibleTools(this.tools, 'chat-completions');
       if (
         model !== MODEL_ANTHROPIC_CLAUDE_FABLE_5_1 &&
-        model !== MODEL_ANTHROPIC_CLAUDE_FABLE_5_2
+        model !== MODEL_ANTHROPIC_CLAUDE_FABLE_5_2 &&
+        model !== MODEL_STEPFUN_STEP_5
       ) {
         body.tool_choice = 'auto';
       }
