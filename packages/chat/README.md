@@ -659,8 +659,8 @@ Caveats:
 - `gpt-5.4` – Previous GPT-5 generation model optimized for stronger coding, instruction following, and long-context agentic work.
 - `gpt-5.4-mini` – Faster GPT-5.4-class small model for coding, tool use, and multimodal workloads.
 
-The provider default is `gpt-5.6-luna`, which OpenAI names as the replacement
-for `gpt-5-nano`. It defaults to `reasoning_effort: 'none'` for responsive chat.
+The provider default is `gpt-5.6-luna`.
+It defaults to `reasoning_effort: 'none'` for responsive chat.
 
 Models that OpenAI has deprecated or shut down remain exported for source
 compatibility (`OPENAI_DEPRECATED_MODELS`), but are no longer in the supported
@@ -672,8 +672,11 @@ model list. Requests to shut-down models fail at the OpenAI API.
 | `gpt-4.1-nano` | Shut down on 2026-10-23 | `gpt-5.6-luna` |
 | `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini` | Dated snapshots deprecated on 2026-10-14; scheduled shutdown on 2027-01-14 | `gpt-6-luna` |
 | `o1-mini` | Shut down in 2025 | `gpt-5.6-sol` |
-| `gpt-5`, `gpt-5-mini`, `gpt-5-nano` | Scheduled shutdown on 2026-12-11 | `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna` |
-| `gpt-5.1`, `gpt-5.4-nano` | Scheduled shutdown on 2027-04-01 | `gpt-6-sol`, `gpt-6-luna` |
+| `gpt-5` | Scheduled shutdown on 2026-12-11 | `gpt-6.2-sol` |
+| `gpt-5-mini` | Scheduled shutdown on 2026-12-11 | `gpt-6.1-terra` |
+| `gpt-5-nano` | Scheduled shutdown on 2026-12-11 | `gpt-6-luna` |
+| `gpt-5.1` | Scheduled shutdown on 2027-04-01 | `gpt-6.2-sol` |
+| `gpt-5.4-nano` | Scheduled shutdown on 2027-04-01 | `gpt-6-luna` |
 
 See [OpenAI deprecations](https://developers.openai.com/api/docs/deprecations).
 

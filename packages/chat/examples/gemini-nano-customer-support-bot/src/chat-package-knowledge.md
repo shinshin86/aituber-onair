@@ -109,13 +109,14 @@ Representative exported OpenAI constants include:
 - `MODEL_GPT_5_4_PRO` = `gpt-5.4-pro`
 - `MODEL_GPT_5_4` = `gpt-5.4`
 - `MODEL_GPT_5_4_MINI` = `gpt-5.4-mini`
-- `MODEL_GPT_5_4_NANO` = `gpt-5.4-nano`
-- `MODEL_GPT_5_1` = `gpt-5.1`
-- `MODEL_GPT_5` = `gpt-5`
-- `MODEL_GPT_5_MINI` = `gpt-5-mini`
-- `MODEL_GPT_5_NANO` = `gpt-5-nano`
+- `MODEL_GPT_5_4_NANO` = `gpt-5.4-nano` (deprecated in favor of `gpt-6-luna`)
+- `MODEL_GPT_5_1` = `gpt-5.1` (deprecated in favor of `gpt-6.2-sol`)
+- `MODEL_GPT_5` = `gpt-5` (deprecated in favor of `gpt-6.2-sol`)
+- `MODEL_GPT_5_MINI` = `gpt-5-mini` (deprecated in favor of `gpt-6.1-terra`)
+- `MODEL_GPT_5_NANO` = `gpt-5-nano` (deprecated in favor of `gpt-6-luna`)
 - `MODEL_GPT_4_1` = `gpt-4.1` (deprecated compatibility export; use `gpt-6-luna`)
 - `MODEL_GPT_4O_MINI` = `gpt-4o-mini` (deprecated compatibility export; use `gpt-6-luna`)
+See [OpenAI's deprecation schedule](https://developers.openai.com/api/docs/deprecations) for shutdown dates and recommended replacements.
 `gpt-5.6` is an alias that routes to the Sol tier.
 Terra balances GPT-5.6 intelligence and cost.
 Luna is intended for cost-sensitive, high-volume workloads.

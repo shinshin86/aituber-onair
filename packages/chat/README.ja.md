@@ -640,8 +640,7 @@ const aituberChatService = ChatServiceFactory.createChatService('openai', {
 - `gpt-5.4` – コーディング、指示追従、長い文脈を伴うエージェント用途を強化した一世代前の GPT-5 系モデル。
 - `gpt-5.4-mini` – コーディング、ツール利用、マルチモーダル用途向けの高速な GPT-5.4 系小型モデル。
 
-プロバイダーのデフォルトは `gpt-5.6-luna` です。OpenAI が `gpt-5-nano` の
-後継として案内しているモデルで、応答速度を優先して
+プロバイダーのデフォルトは `gpt-5.6-luna` です。応答速度を優先して
 `reasoning_effort: 'none'` をデフォルトにしています。
 
 OpenAI が非推奨にした、または提供を終了したモデルは、既存コードがコンパイル
@@ -655,8 +654,11 @@ OpenAI API 側でエラーになります。
 | `gpt-4.1-nano` | 2026-10-23 に提供終了 | `gpt-5.6-luna` |
 | `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini` | 日付付きスナップショットは2026-10-14に非推奨化、2027-01-14に提供終了予定 | `gpt-6-luna` |
 | `o1-mini` | 2025 年に提供終了 | `gpt-5.6-sol` |
-| `gpt-5`, `gpt-5-mini`, `gpt-5-nano` | 2026-12-11 に提供終了予定 | `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna` |
-| `gpt-5.1`, `gpt-5.4-nano` | 2027-04-01 に提供終了予定 | `gpt-6-sol`, `gpt-6-luna` |
+| `gpt-5` | 2026-12-11 に提供終了予定 | `gpt-6.2-sol` |
+| `gpt-5-mini` | 2026-12-11 に提供終了予定 | `gpt-6.1-terra` |
+| `gpt-5-nano` | 2026-12-11 に提供終了予定 | `gpt-6-luna` |
+| `gpt-5.1` | 2027-04-01 に提供終了予定 | `gpt-6.2-sol` |
+| `gpt-5.4-nano` | 2027-04-01 に提供終了予定 | `gpt-6-luna` |
 
 詳しくは [OpenAI deprecations](https://developers.openai.com/api/docs/deprecations) を参照してください。
 
