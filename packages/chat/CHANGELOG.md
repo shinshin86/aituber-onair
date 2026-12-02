@@ -1,8 +1,13 @@
 # @aituber-onair/chat
 
-## Unreleased
+## 0.74.0
+
+### Minor Changes
 
 - Add Solar Mini 4.5 (`upstage/solar-mini-4-5`) as an explicit OpenRouter text model with streaming and tools. Its reasoning effort defaults to `none`.
+
+### Behavior Changes
+
 - Retire ten OpenRouter IDs from the supported list and React model picker. OpenRouter lists Solar Mini 4 as expiring on December 3, 2026 and GPT-5 Mini and Nano on December 11, 2026. On December 2, 2026 it listed no endpoints for Gemini 2.5 Pro and Flash, Pareto 26.9 and 26.10, Nex N2.6 and N2.5 Pro, or Ling 3.2 Flash Free. The SDK still exports their constants and sends explicitly configured IDs unchanged. See the [migration table](./README.md#retired-openrouter-models).
 
 ## 0.73.1
