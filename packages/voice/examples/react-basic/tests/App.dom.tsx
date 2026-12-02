@@ -390,6 +390,47 @@ describe('Voice sample DOM flow with fake network and audio', () => {
     expect(audio.played).toHaveBeenCalledTimes(2);
   });
 
+  it('speaks with a built-in Aniwaffle voice, then a listed voice on the stereo model', async () => {
+    await change('engine', 'aniwaffle');
+    expect(field('speaker').value).toBe('builtin_voice_051');
+    await change('apiKey', 'awp_fixture');
+    await change('text', 'こんにちは');
+    const bodies: Record<string, unknown>[] = [];
+    routes.set('POST https://aniwaffle.com/v1/tts', (init) => {
+      expect(init.headers).toEqual({
+        Authorization: 'Bearer awp_fixture',
+        'Content-Type': 'application/json',
+      });
+      bodies.push(JSON.parse(init.body as string));
+      return audioResponse(new Uint8Array([1, 0, 2, 0]).buffer, 'audio/pcm');
+    });
+
+    await click(speakButton);
+    expect(bodies[0]).toEqual({
+      text: 'こんにちは',
+      voice_id: 'builtin_voice_051',
+      output_format: 'pcm_48000',
+      model: 'waffle:0.1-1111-beta',
+    });
+    const played = audio.played.mock.lastCall?.[0] as ArrayBuffer;
+    expect(new TextDecoder().decode(played.slice(0, 4))).toBe('RIFF');
+
+    routes.set('GET https://aniwaffle.com/v1/voices', (init) => {
+      expect(init.headers).toEqual({ Authorization: 'Bearer awp_fixture' });
+      return jsonResponse({
+        voices: [{ id: 'variant_fixture', name: 'Fixture voice' }],
+      });
+    });
+    await click(listButton('Aniwaffle'));
+    expect(field('speaker').value).toBe('variant_fixture');
+    await change('aniwaffleModel', 'waffle:0.1-stereo-beta');
+    await click(speakButton);
+    expect(bodies[1]).toMatchObject({
+      voice_id: 'variant_fixture',
+      model: 'waffle:0.1-stereo-beta',
+    });
+  });
+
   it('sends both Cartesia 3.6 selectors with their chosen voice, format and pinned API version', async () => {
     await change('engine', 'cartesia');
     await change('apiKey', 'fake-cartesia-key');

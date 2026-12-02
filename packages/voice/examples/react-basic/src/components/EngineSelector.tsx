@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { OpenRouterTtsModel } from '@aituber-onair/voice';
 import {
+  ANIWAFFLE_VOICE_OPTIONS,
   DEEPGRAM_PRESET_VOICE_OPTIONS,
   ENGINE_DEFAULTS,
   GEMINI_TTS_VOICES,
@@ -94,6 +95,7 @@ export function EngineSelector({
     engine === 'deepgram' ||
     engine === 'inworld' ||
     engine === 'gradium' ||
+    engine === 'aniwaffle' ||
     engine === 'geminiTts' ||
     engine === 'openaiCompatible' ||
     engine === 'aivisCloud' ||
@@ -107,6 +109,7 @@ export function EngineSelector({
     engine === 'cartesia' ||
     engine === 'deepgram' ||
     engine === 'gradium' ||
+    engine === 'aniwaffle' ||
     engine === 'voicevox' ||
     engine === 'aivisSpeech' ||
     engine === 'voicepeak';
@@ -317,11 +320,13 @@ export function EngineSelector({
       );
     }
 
-    if (engine === 'xai') {
+    if (engine === 'xai' || engine === 'aniwaffle') {
       const hasFetchedSpeakerOptions = speakerOptions.length > 0;
-      const xaiSpeakerOptions = hasFetchedSpeakerOptions
+      const listedSpeakerOptions = hasFetchedSpeakerOptions
         ? speakerOptions
-        : XAI_VOICE_OPTIONS;
+        : engine === 'aniwaffle'
+          ? ANIWAFFLE_VOICE_OPTIONS
+          : XAI_VOICE_OPTIONS;
 
       return (
         <div className="form-group">
@@ -331,7 +336,7 @@ export function EngineSelector({
             value={speaker}
             onChange={(e) => onSpeakerChange(e.target.value)}
           >
-            {xaiSpeakerOptions.map((option) => (
+            {listedSpeakerOptions.map((option) => (
               <option key={option.id} value={option.id}>
                 {option.label}
               </option>
@@ -344,6 +349,7 @@ export function EngineSelector({
               onClick={onFetchSpeakers}
               disabled={isFetchingSpeakers || !apiKey.trim()}
               title={!apiKey.trim() ? 'API Keyを入力してください' : undefined}
+              aria-label={`${engine === 'aniwaffle' ? 'Aniwaffle' : 'xAI'} の話者一覧を取得`}
             >
               {isFetchingSpeakers
                 ? '取得中...'
@@ -741,6 +747,7 @@ export function EngineSelector({
           <option value="deepgram">Deepgram Flux (English / Japanese)</option>
           <option value="inworld">Inworld</option>
           <option value="gradium">Gradium</option>
+          <option value="aniwaffle">Aniwaffle</option>
           <option value="openaiCompatible">OpenAI-Compatible TTS</option>
           <option value="piperPlus">Piper Plus (Browser WASM)</option>
           <option value="webSpeech">Web Speech API (Browser)</option>
