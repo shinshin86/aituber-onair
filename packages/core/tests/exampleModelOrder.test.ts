@@ -114,19 +114,19 @@ describe.each(examples)('$name OpenRouter model ordering', (example) => {
     vi.unstubAllGlobals();
   });
 
-  it('keeps Ling first and preserves Mistral before the appended Pareto and free options', async () => {
+  it('keeps Ling first and lists the free options immediately after Mistral', async () => {
     await renderSettings();
     expect(current.settings.llm.provider).toBe('openai');
 
     await switchToOpenRouter();
     const models = AITuberOnAirCore.getSupportedModels('openrouter');
     expect(listedModels()).toEqual(models);
+    expect(listedModels()).not.toContain(MODEL_UNBIASED_PARETO_26_9);
     expect(listedModels()[0]).toBe(MODEL_INCLUSIONAI_LING_3_1_FLASH);
     const mistralIndex = models.indexOf(MODEL_OPENROUTER_MISTRAL_LARGE_4_0);
     expect(mistralIndex).toBeGreaterThanOrEqual(0);
-    expect(listedModels().slice(mistralIndex, mistralIndex + 4)).toEqual([
+    expect(listedModels().slice(mistralIndex, mistralIndex + 3)).toEqual([
       MODEL_OPENROUTER_MISTRAL_LARGE_4_0,
-      MODEL_UNBIASED_PARETO_26_9,
       MODEL_GOOGLE_GEMMA_4_31B_IT_FREE,
       MODEL_NVIDIA_NEMOTRON_3_5_SUPER_VL_FREE,
     ]);
@@ -145,7 +145,7 @@ describe.each(examples)('$name OpenRouter model ordering', (example) => {
     expect(current.settings.llm.model).toBe(example.firstClaudeModel);
   });
 
-  it('preserves an explicitly selected Pareto model after saving and remounting', async () => {
+  it('preserves the retired Pareto ID after saving and remounting', async () => {
     await renderSettings();
     await switchToOpenRouter();
     await act(async () => current.updateLLMModel(MODEL_UNBIASED_PARETO_26_9));
@@ -200,9 +200,8 @@ describe.each(examples)('$name OpenRouter model ordering', (example) => {
     expect(current.settings.llm.model).toBe(MODEL_INCLUSIONAI_LING_3_1_FLASH);
     const mistralIndex = models.indexOf(MODEL_OPENROUTER_MISTRAL_LARGE_4_0);
     expect(mistralIndex).toBeGreaterThanOrEqual(0);
-    expect(listedModels().slice(mistralIndex, mistralIndex + 4)).toEqual([
+    expect(listedModels().slice(mistralIndex, mistralIndex + 3)).toEqual([
       MODEL_OPENROUTER_MISTRAL_LARGE_4_0,
-      MODEL_UNBIASED_PARETO_26_9,
       MODEL_GOOGLE_GEMMA_4_31B_IT_FREE,
       MODEL_NVIDIA_NEMOTRON_3_5_SUPER_VL_FREE,
     ]);

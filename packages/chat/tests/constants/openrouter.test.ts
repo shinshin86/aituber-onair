@@ -229,11 +229,11 @@ describe('New explicit OpenRouter reasoning profiles', () => {
     },
   );
 
-  it('lists only the exact free Ling 3.2 ID', () => {
+  it('recognizes the retired free Ling 3.2 ID without listing it', () => {
     expect(MODEL_INCLUSIONAI_LING_3_2_FLASH_FREE).toBe(
       'inclusionai/ling-3.2-flash:free',
     );
-    expect(OPENROUTER_FREE_MODELS).toContain(
+    expect(OPENROUTER_FREE_MODELS).not.toContain(
       MODEL_INCLUSIONAI_LING_3_2_FLASH_FREE,
     );
     expect(isOpenRouterFreeModel(MODEL_INCLUSIONAI_LING_3_2_FLASH_FREE)).toBe(

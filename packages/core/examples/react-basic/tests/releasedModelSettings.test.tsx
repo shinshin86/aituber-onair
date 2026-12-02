@@ -76,8 +76,6 @@ describe('released model settings', () => {
       ['max', 'high', 'medium', 'low', 'minimal'],
       'minimal',
     ],
-    ['nex-agi/nex-n2.6', ['high', 'medium'], 'medium'],
-    ['inclusionai/ling-3.2-flash:free', [], undefined],
     ['google/gemini-4-neon', ['xhigh', 'high', 'medium', 'low'], 'low'],
     ['tencent/hy4-flash', [], undefined],
     ['qwen/qwen4-max', ['xhigh', 'high', 'low', 'none'], 'none'],
@@ -145,6 +143,36 @@ describe('released model settings', () => {
       }
     },
   );
+
+  it('hides retired OpenRouter models that the catalog still returns', async () => {
+    const listed = 'tencent/hy4-flash';
+    const retired = ['nex-agi/nex-n2.6', 'inclusionai/ling-3.2-flash:free'];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          data: [listed, ...retired].map((id) => ({
+            id,
+            architecture: {
+              input_modalities: ['text'],
+              output_modalities: ['text'],
+            },
+            supported_parameters: ['tools'],
+          })),
+        }),
+      }),
+    );
+    await refreshCatalog(true);
+    await act(async () => root.render(<App />));
+    await button('設定');
+    await choose('chatProvider', 'openrouter');
+    const ids = [...container.querySelectorAll('.model-item .model-id')].map(
+      (entry) => entry.textContent,
+    );
+    expect(ids).toContain(listed);
+    for (const model of retired) expect(ids).not.toContain(model);
+  });
 
   it('propagates released selectors and model-specific effort choices', async () => {
     vi.stubGlobal(

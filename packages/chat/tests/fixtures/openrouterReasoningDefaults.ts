@@ -1,7 +1,13 @@
 // Official catalog: https://openrouter.ai/api/v1/models.
 // Original profiles checked 2026-11-01; new family aliases/Hy4/Namazu checked 2026-11-09.
+// Solar Mini 4.5 checked 2026-12-02.
 // Expected values are independent of the implementation profiles.
 export const remainingOpenRouterReasoningProfiles = [
+  {
+    model: 'upstage/solar-mini-4-5',
+    efforts: ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
+    defaultEffort: 'none',
+  },
   {
     model: '~openai/gpt-mini-latest',
     efforts: ['none', 'low', 'medium', 'high', 'xhigh'],
@@ -36,16 +42,6 @@ export const remainingOpenRouterReasoningProfiles = [
     model: 'openai/gpt-5.1-codex',
     efforts: ['low', 'medium', 'high'],
     defaultEffort: 'low',
-  },
-  {
-    model: 'openai/gpt-5-mini',
-    efforts: ['minimal', 'low', 'medium', 'high'],
-    defaultEffort: 'minimal',
-  },
-  {
-    model: 'openai/gpt-5-nano',
-    efforts: ['minimal', 'low', 'medium', 'high'],
-    defaultEffort: 'minimal',
   },
   {
     model: '~anthropic/claude-sonnet-latest',

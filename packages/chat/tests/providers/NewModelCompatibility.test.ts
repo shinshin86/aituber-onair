@@ -749,10 +749,12 @@ describe('New model endpoint compatibility', () => {
         models.MODEL_INCEPTION_MERCURY_2_5,
         models.MODEL_INCEPTION_MERCURY_3,
       ].includes(model);
-      expect(provider.getSupportedModels()).toContain(model);
+      const listed = !models.OPENROUTER_DEPRECATED_MODELS.includes(model);
+      expect(provider.getSupportedModels().includes(model)).toBe(listed);
+      expect(provider.getFreeModels().includes(model)).toBe(
+        listed && model.endsWith(':free'),
+      );
       expect(provider.supportsVisionForModel(model)).toBe(vision);
-      if (model.endsWith(':free'))
-        expect(provider.getFreeModels()).toContain(model);
       const service = provider.createChatService({
         apiKey: 'test-key',
         model,
@@ -794,6 +796,17 @@ describe('October explicit OpenRouter reasoning profiles', () => {
 
   const profiles = [
     ...remainingOpenRouterReasoningProfiles,
+    // Retired routes retain their original reasoning profiles for saved configurations.
+    {
+      model: 'openai/gpt-5-mini',
+      efforts: ['minimal', 'low', 'medium', 'high'],
+      defaultEffort: 'minimal',
+    },
+    {
+      model: 'openai/gpt-5-nano',
+      efforts: ['minimal', 'low', 'medium', 'high'],
+      defaultEffort: 'minimal',
+    },
     {
       model: models.MODEL_OPENAI_GPT_6_1_TERRA,
       efforts: ['none', 'low', 'medium', 'high', 'xhigh', 'max'],

@@ -6,7 +6,6 @@ import { act, createElement } from 'react';
 import { type Root, createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  MODEL_UNBIASED_PARETO_26_10,
   MODEL_INCLUSIONAI_LING_3_0_FLASH_VL,
   ChatServiceFactory,
   OPENAI_DEPRECATED_MODELS,
@@ -20,7 +19,6 @@ import {
   MODEL_MISTRAL_ZAI_GLM_5_3,
   MODEL_MISTRAL_DEEPSEEK_V4_1_FLASH_1017,
   MODEL_XIAOMI_MIMO_V2_6_FLASH,
-  MODEL_UNBIASED_PARETO_26_9,
   MODEL_INCLUSIONAI_LING_3_1_FLASH,
   MODEL_NVIDIA_NEMOTRON_3_5_LIGHTNING,
   MODEL_QWEN_QWEN_3_8_27B,
@@ -90,24 +88,11 @@ const additions = [
     vision: true,
   },
 
-  ...[
-    [MODEL_UNBIASED_PARETO_26_10, 'Pareto 26.10'],
-    [MODEL_INCLUSIONAI_LING_3_0_FLASH_VL, 'Ling 3.0 Flash VL'],
-  ].map(([model, label]) => ({
-    provider: 'openrouter' as const,
-    providerLabel: 'OpenRouter',
-    model,
-    label,
-    defaultModel: MODEL_GOOGLE_GEMMA_4_31B_IT_FREE,
-    defaultLabel: 'Gemma 4 31B IT (Free)',
-    endpoint: ENDPOINT_OPENROUTER_API,
-    vision: true,
-  })),
   {
     provider: 'openrouter',
     providerLabel: 'OpenRouter',
-    model: MODEL_UNBIASED_PARETO_26_9,
-    label: 'Pareto 26.9',
+    model: MODEL_INCLUSIONAI_LING_3_0_FLASH_VL,
+    label: 'Ling 3.0 Flash VL',
     defaultModel: MODEL_GOOGLE_GEMMA_4_31B_IT_FREE,
     defaultLabel: 'Gemma 4 31B IT (Free)',
     endpoint: ENDPOINT_OPENROUTER_API,
@@ -338,7 +323,7 @@ afterEach(async () => {
 });
 
 describe('ProviderSelector rendered configuration for recent models', () => {
-  it('keeps stable Pareto last in the offline curated fallback without changing the default', async () => {
+  it('offers Solar Mini 4.5 in the offline fallback and keeps Gemma selected by default', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockRejectedValue(new Error('Mock offline')),
@@ -348,87 +333,12 @@ describe('ProviderSelector rendered configuration for recent models', () => {
     expect(container.textContent).toContain(
       'Using unverified curated fallback IDs',
     );
-    const labels = Array.from(
-      container.querySelectorAll('.model-item .model-name'),
-      (node) => node.textContent?.trim(),
-    );
-    expect(
-      labels
-        .filter(
-          (label) =>
-            ![
-              'GPT Luna Latest',
-              'GPT Terra Latest',
-              'DeepSeek Flash Latest (OpenRouter)',
-              'GLM Flash Latest (OpenRouter)',
-              'MiMo V2.6 Pro',
-              'Hy4',
-              'Command A+',
-              'Seed 2.1 Turbo',
-              'Nemotron 3.5 Super VL (Paid)',
-              'Sakana Namazu (OpenRouter)',
-              'Claude Haiku 5.5 (OpenRouter)',
-              'DeepSeek V4.1 Flash 1017 (OpenRouter)',
-              'Kimi K3.1 Pro (OpenRouter)',
-              'MiniMax M3.1 Flash',
-              'Pareto 26.10',
-              'Ling 3.0 Flash VL',
-              'Nex N2.5 Pro',
-              'GPT-6.1 Terra (OpenRouter)',
-              'Hy4 Flash',
-              'Qwen4 Max',
-              'GPT-6.2 Sol (OpenRouter)',
-              'GPT-6.2 Astra (OpenRouter)',
-              'Inkling 2 Mini (OpenRouter)',
-            ].includes(label ?? ''),
-        )
-        .slice(-2),
-    ).toEqual(['Mistral Large 4', 'Pareto 26.9']);
     expect(
       button('Gemma 4 31B IT (Free)', 'model').getAttribute('aria-pressed'),
     ).toBe('true');
-    await click(button('Pareto 26.9', 'model'));
-    expect(button('Pareto 26.9', 'model').getAttribute('aria-pressed')).toBe(
-      'true',
-    );
-    expectNoEffortControls();
-  });
-
-  it('appends Pareto after the existing OpenRouter choices without changing selection', async () => {
-    // The curated fallback keeps every old choice in order before the appended model.
-    // A fetched catalog is listed by model ID, so only its presence is checked.
-    const curatedLabels = allModels
-      .filter((model) => model.provider === 'openrouter')
-      .map((model) => model.name);
-    expect(
-      curatedLabels.slice(
-        curatedLabels.indexOf('Mistral Large 4'),
-        curatedLabels.indexOf('Mistral Large 4') + 2,
-      ),
-    ).toEqual(['Mistral Large 4', 'Pareto 26.9']);
-
-    await renderApp();
-    await click(button('OpenRouter', 'provider'));
-
-    const labels = Array.from(
-      container.querySelectorAll('.model-item .model-name'),
-      (element) => element.textContent?.trim(),
-    );
-    expect(labels.filter((label) => label === 'Pareto 26.9')).toHaveLength(1);
-    expect(
-      button('Gemma 4 31B IT (Free)', 'model').getAttribute('aria-pressed'),
-    ).toBe('true');
-    expect(button('Pareto 26.9', 'model').getAttribute('aria-pressed')).toBe(
-      'false',
-    );
-
-    expect(
-      button('Mistral Large 4', 'model').getAttribute('aria-pressed'),
-    ).toBe('false');
-
-    await click(button('Pareto 26.9', 'model'));
-    expect(button('Pareto 26.9', 'model').getAttribute('aria-pressed')).toBe(
-      'true',
+    await click(button('Solar Mini 4.5', 'model'));
+    expect(element('.openrouter-catalog-selected-model code').textContent).toBe(
+      'upstage/solar-mini-4-5',
     );
   });
 
@@ -633,17 +543,10 @@ describe('ProviderSelector rendered configuration for recent models', () => {
         element<HTMLInputElement>('#openrouter-include-reasoning').checked,
       ).toBe(true);
       await sendMessage();
-      if (
-        [MODEL_UNBIASED_PARETO_26_9, MODEL_UNBIASED_PARETO_26_10].includes(
-          addition.model,
-        )
-      ) {
-        expect(requestBody().reasoning).toBeUndefined();
-      } else {
-        expect(requestBody().reasoning).not.toHaveProperty('effort');
-        expect(requestBody().reasoning).not.toHaveProperty('max_tokens');
-        expect(requestBody().reasoning).not.toHaveProperty('exclude');
-      }
+      const reasoning = requestBody().reasoning;
+      expect(reasoning).not.toHaveProperty('effort');
+      expect(reasoning).not.toHaveProperty('max_tokens');
+      expect(reasoning).not.toHaveProperty('exclude');
     },
   );
 });
@@ -676,11 +579,7 @@ describe('Retired model choices', () => {
 });
 
 it('hides retired OpenRouter choices even when a fetched catalog still lists them', async () => {
-  const retired = [
-    'inception/mercury-2.5',
-    'inception/mercury-3',
-    'moonshotai/kimi-k2.5',
-  ];
+  const retired = OPENROUTER_DEPRECATED_MODELS;
   vi.stubGlobal(
     'fetch',
     async () =>

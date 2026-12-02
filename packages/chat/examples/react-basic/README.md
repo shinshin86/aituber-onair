@@ -276,8 +276,8 @@ resolved by the catalog):
 
 | Package effort | Model IDs |
 | --- | --- |
-| `none` | `~openai/gpt-mini-latest`, `openai/gpt-5.6-sol`, `openai/gpt-5.6-terra`, `openai/gpt-5.6-luna`, `openai/gpt-5.5`, `~anthropic/claude-haiku-latest`, `anthropic/claude-opus-5`, `anthropic/claude-opus-4.8`, `~moonshotai/kimi-latest`, `moonshotai/kimi-k3` |
-| `minimal` | `openai/gpt-5-mini`, `openai/gpt-5-nano`, `google/gemini-3.6-flash`, `google/gemini-3.5-flash-lite` |
+| `none` | `upstage/solar-mini-4-5`, `~openai/gpt-mini-latest`, `openai/gpt-5.6-sol`, `openai/gpt-5.6-terra`, `openai/gpt-5.6-luna`, `openai/gpt-5.5`, `~anthropic/claude-haiku-latest`, `anthropic/claude-opus-5`, `anthropic/claude-opus-4.8`, `~moonshotai/kimi-latest`, `moonshotai/kimi-k3` |
+| `minimal` | `google/gemini-3.6-flash`, `google/gemini-3.5-flash-lite` |
 | `low` | `openai/gpt-5.1-codex`, `~anthropic/claude-sonnet-latest`, `anthropic/claude-fable-5`, `~google/gemini-pro-latest`, `~google/gemini-flash-latest`, `google/gemini-3.7-flash`, `~x-ai/grok-latest`, `x-ai/grok-4.6`, `x-ai/grok-4.5` |
 | `medium` | `openai/gpt-5.5-pro` |
 
@@ -285,7 +285,7 @@ Models whose minimum effort is `medium` or higher are explicit options, not
 provider defaults; currently `openai/gpt-5.5-pro` requires at least `medium`.
 Dynamic routers, non-reasoning models, and models without documented effort
 selection do not gain an automatic effort setting. In particular, OpenRouter's
-Gemini 2.5, Claude Haiku 4.5, GLM-4.x, and Kimi K2.5/K2.7 Code routes do not
+Claude Haiku 4.5, GLM-4.x, and Kimi K2.7 Code routes do not
 publish effort levels in the catalog; their upstream thinking defaults remain
 in effect. [Model catalog](https://openrouter.ai/api/v1/models),
 [reasoning controls](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens#discovering-per-model-reasoning-options).
@@ -294,15 +294,8 @@ Additional explicit options (provider default unchanged):
 
 - `meta/muse-ember`: Muse Ember; image input, tools, streaming; mandatory max/xhigh/high/medium/low/minimal reasoning (default `minimal`).
 - `thinkingmachines/inkling-2-small`: Inkling 2 Small; image input, tools, streaming; mandatory max/high/medium/low/minimal reasoning (default `minimal`).
-- `nex-agi/nex-n2.6`: Nex N2.6; image input, tools, streaming; mandatory high/medium reasoning (default `medium`, unlike optional Nex N2.5 reasoning).
-- `inclusionai/ling-3.2-flash:free`: Ling 3.2 Flash Free; image input, tools, streaming; no effort selector or reasoning token budget. Only the exact `:free` ID is listed.
 
-These four routes expose no reasoning token budget. Ling retains the provider's
-reasoning defaults; `includeReasoning` remains available. This package supports
-text and image inputs only. Official API examples: [Muse Ember](https://openrouter.ai/meta/muse-ember?view=api),
-[Inkling 2 Small](https://openrouter.ai/thinkingmachines/inkling-2-small?view=api),
-[Nex N2.6](https://openrouter.ai/nex-agi/nex-n2.6?view=api),
-[Ling 3.2 Flash Free](https://openrouter.ai/inclusionai/ling-3.2-flash:free?view=api).
+Both models omit the reasoning token budget. [Muse Ember](https://openrouter.ai/meta/muse-ember?view=api), [Inkling 2 Small](https://openrouter.ai/thinkingmachines/inkling-2-small?view=api).
 
 - `openai/gpt-6.1-terra`: GPT-6.1 Terra; image input, tools and streaming; none/low/medium/high/xhigh/max reasoning (package default `none`).
 
@@ -310,18 +303,16 @@ text and image inputs only. Official API examples: [Muse Ember](https://openrout
 - `deepseek/deepseek-v4.1-flash-1017`: DeepSeek V4.1 Flash 1017 (OpenRouter); image input; none, low, high, max (default `none`).
 - `moonshotai/kimi-k3.1-pro`: Kimi K3.1 Pro (OpenRouter); image input; none, low, high, max (default `none`).
 - `minimax/minimax-m3.1-flash`: MiniMax M3.1 Flash; image input; low, medium, high, xhigh, max (default `low`).
-- `unbiased/pareto-26.10`: Pareto 26.10; image input; no reasoning effort or token budget.
 - `inclusionai/ling-3.0-flash-vl`: Ling 3.0 Flash VL; image input; no reasoning effort or token budget.
-- `nex-agi/nex-n2.5-pro`: Nex N2.5 Pro; image input; none, medium, high (default `none`).
 
-These additions support tools and streaming. MiniMax reasoning cannot be disabled; Pareto sends no reasoning fields. Ling and Nex Pro are paid IDs.
+These additions support tools and streaming. MiniMax requires reasoning. Ling 3.0 Flash VL uses a paid ID.
 
 - Models: Current text-chat candidates from the public catalog, with unverified curated fallback IDs when discovery is unavailable
 - Vision: Requires both catalog image-input metadata and exact SDK model support
 - Reasoning Effort: The intersection of catalog-advertised and SDK-supported values. Controls stay disabled when the catalog does not publish the required metadata.
 - Best for: Flexible model routing and unified API usage
 - Auto Beta: Selects a model per request and charges the selected model's rate
-- Default: Gemma 4 31B IT (Free) (`google/gemma-4-31b-it:free`). Nemotron 3.5 Super VL (Free) and Ling 3.2 Flash Free are also listed. IDs removed from the OpenRouter catalog, such as GPT OSS 20B (Free), Apodex 1.1 Mini (Free), Pareto 26.10 Preview, and KAT-Coder V2.5, are no longer in the curated fallback list.
+- Default: Gemma 4 31B IT (Free) (`google/gemma-4-31b-it:free`). Nemotron 3.5 Super VL (Free) is also listed. IDs removed from the OpenRouter catalog, such as GPT OSS 20B (Free), Apodex 1.1 Mini (Free), Pareto 26.10 Preview, and KAT-Coder V2.5, are no longer in the curated fallback list.
 - Fusion Cost: `openrouter/fusion` bills the combined underlying model calls and any enabled web search/fetch usage
 - Catalog discovery: Automatic anonymous GET, with search and published-price filters; refreshing never generates a completion
 - Persistence: A separate versioned catalog cache retains last-good metadata. Legacy dynamic-model IDs remain unverified fallback choices. API keys are not stored in the catalog cache.
@@ -566,11 +557,11 @@ OpenRouter includes Nemotron 3.5 Lightning (`nvidia/nemotron-3.5-lightning`, tex
 
 ### Additional OpenRouter chat options
 
-Select OpenRouter, enter your API key, and choose Solar Mini4
-(`upstage/solar-mini4`) or MiMo V2.6 Flash (`xiaomi/mimo-v2.6-flash`).
+Select OpenRouter, enter your API key, and choose Solar Mini 4.5
+(`upstage/solar-mini-4-5`) or MiMo V2.6 Flash (`xiaomi/mimo-v2.6-flash`).
 Existing defaults stay unchanged. Only MiMo in this group accepts image input.
-Solar provides effort levels from `none` through `max`, including `minimal`, and
-starts at `none`. Both omit reasoning token budgets; MiMo also omits effort
+Solar starts at `none`. Its other effort settings are `low`, `medium`, `high`,
+`xhigh`, and `max`. Both omit reasoning token budgets. MiMo also omits effort
 fields and uses the provider's reasoning defaults. These choices use the direct `https://openrouter.ai/api/v1/chat/completions`
 endpoint without a provider proxy.
 
@@ -593,25 +584,9 @@ inference or browser CORS. The provider can parse tool calls, but does not retai
 See the [model API example](https://openrouter.ai/inclusionai/ling-3.1-flash?view=api)
 and the [package limitations](../../README.md#openrouter).
 
-### Pareto 26.9 on OpenRouter
+### Retired OpenRouter models
 
-Pareto 26.9 (`unbiased/pareto-26.9`) is a stable, explicit option for text/image
-input, streaming, and automatic tool selection. Select **OpenRouter → Pareto 26.9**
-and enter your OpenRouter API key, or pass this model ID to `ChatServiceFactory`
-with the `openrouter` provider. Existing defaults and model order are unchanged.
-Requests use Bearer-authenticated JSON at
-`https://openrouter.ai/api/v1/chat/completions`, with `choices[].message` responses
-or SSE `choices[].delta` events. Output token limits are supported. No reasoning
-controls are documented, so effort, token budgets, and `includeReasoning` are
-ignored and no reasoning object is sent. The example hides effort/budget inputs.
-The package supports tools; the example chat UI does not configure tools.
-Structured-output enforcement and file/audio/video input are outside this path.
-The [model page](https://openrouter.ai/unbiased/pareto-26.9) and
-[Chat Completions quickstart](https://openrouter.ai/docs/quickstart) document the
-model and API route. The [browser authentication guide](https://openrouter.ai/docs/guides/overview/auth/oauth)
-documents direct browser requests; no proxy is added. Mock transport and DOM
-integration tests cover package behavior, not live inference or authenticated CORS.
-No rendered-browser verification, live generation, or CORS probe was run.
+The picker hides retired IDs in both the fetched catalog and the offline list. OpenRouter lists December 3, 2026 as the expiration date for Solar Mini 4 and December 11, 2026 for GPT-5 Mini and Nano. To change an existing configuration, select a replacement explicitly. See the [OpenRouter model catalog](https://openrouter.ai/api/v1/models) and the [package migration table](../../README.md#retired-openrouter-models).
 
 ### Solar Pro 4 on OpenRouter
 
@@ -649,8 +624,7 @@ example directory for its offline regression suite.
 ### Mistral Large 4 on OpenRouter
 
 Select **OpenRouter → Mistral Large 4** (`mistralai/mistral-large-4-0`), an
-explicit public-preview option appended after Pareto. Existing model defaults
-and curated ordering stay unchanged. Text and image input are supported when
+explicit public-preview option. Text and image input are supported when
 the catalog confirms image support. The sample and package start reasoning at
 `none` for responsive chat; the vendor default is `high`. The selector offers
 only `none` and `high` when confirmed by catalog metadata, and hides reasoning
