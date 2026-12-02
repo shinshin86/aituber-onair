@@ -112,7 +112,7 @@ describe('PlamoChatService', () => {
       await service.chatOnce(messages, false);
 
       const body = postSpy.mock.calls[0][1] as Record<string, unknown>;
-      expect(body.model).toBe(model ?? MODEL_PLAMO_3_0_PRIME);
+      expect(body.model).toBe(model ?? MODEL_PLAMO_3_1_PRIME);
       expect(body.reasoning).toBeUndefined();
       expect(body.reasoning_effort).toBe('none');
     },

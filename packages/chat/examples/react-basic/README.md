@@ -357,7 +357,7 @@ as well. Search/Fetch APIs are not exposed by this example.
 - Best for: Mistral Chat Completions with streaming and optional adjustable reasoning
 
 **PLaMo**
-- Models: PLaMo 3.0 Prime. The retiring 2.2 constant remains exported for source compatibility but is not shown in the selector.
+- The selector starts on PLaMo 3.1 Prime. You can also choose PLaMo 3.0 Prime. The PLaMo API will discontinue 3.0 on January 31, 2027 and route later requests for its ID to 3.1. [PLaMo API reference](https://docs.plamo.preferredai.jp/en/api).
 - Vision: Not supported by this provider
 - Best for: Japanese-focused chat through PLaMo's OpenAI-compatible API
 

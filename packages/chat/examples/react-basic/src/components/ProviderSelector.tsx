@@ -240,8 +240,8 @@ import {
   MODEL_FUGU_ULTRA_V1_1,
   MODEL_SAKANA_NAMAZU,
   // PLaMo models
-  MODEL_PLAMO_3_0_PRIME,
   MODEL_PLAMO_3_1_PRIME,
+  MODEL_PLAMO_3_0_PRIME,
   // Gemini Nano models
   MODEL_GEMINI_NANO,
   isKimiReasoningEffortModel,
@@ -1401,14 +1401,14 @@ export const allModels: ProviderModel[] = [
 
   // PLaMo models
   {
-    id: MODEL_PLAMO_3_0_PRIME,
-    name: 'PLaMo 3.0 Prime',
+    id: MODEL_PLAMO_3_1_PRIME,
+    name: 'PLaMo 3.1 Prime',
     provider: 'plamo',
     default: true,
   },
   {
-    id: MODEL_PLAMO_3_1_PRIME,
-    name: 'PLaMo 3.1 Prime',
+    id: MODEL_PLAMO_3_0_PRIME,
+    name: 'PLaMo 3.0 Prime',
     provider: 'plamo',
     default: false,
   },

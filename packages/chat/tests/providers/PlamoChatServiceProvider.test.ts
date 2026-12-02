@@ -35,7 +35,10 @@ describe('PlamoChatServiceProvider', () => {
           expect(post.mock.calls[0][0]).toBe(
             ENDPOINT_PLAMO_CHAT_COMPLETIONS_API,
           );
-          expect(post.mock.calls[0][1].reasoning_effort).toBe(effort ?? 'none');
+          expect(post.mock.calls[0][1]).toMatchObject({
+            model,
+            reasoning_effort: effort ?? 'none',
+          });
           expect(post.mock.calls[0][1].reasoning).toBeUndefined();
         },
       );
@@ -48,13 +51,13 @@ describe('PlamoChatServiceProvider', () => {
 
   it('returns supported PLaMo models', () => {
     expect(provider.getSupportedModels()).toEqual([
-      MODEL_PLAMO_3_0_PRIME,
       MODEL_PLAMO_3_1_PRIME,
+      MODEL_PLAMO_3_0_PRIME,
     ]);
   });
 
-  it('returns PLaMo 3.0 Prime as the default model', () => {
-    expect(provider.getDefaultModel()).toBe(MODEL_PLAMO_3_0_PRIME);
+  it('returns PLaMo 3.1 Prime as the default model', () => {
+    expect(provider.getDefaultModel()).toBe(MODEL_PLAMO_3_1_PRIME);
   });
 
   it('reports vision as unsupported', () => {
@@ -77,8 +80,8 @@ describe('PlamoChatServiceProvider', () => {
     const service = provider.createChatService({ apiKey: 'test-key' });
 
     expect(service).toBeInstanceOf(PlamoChatService);
-    expect(service.getModel()).toBe(MODEL_PLAMO_3_0_PRIME);
-    expect(service.getVisionModel()).toBe(MODEL_PLAMO_3_0_PRIME);
+    expect(service.getModel()).toBe(MODEL_PLAMO_3_1_PRIME);
+    expect(service.getVisionModel()).toBe(MODEL_PLAMO_3_1_PRIME);
     expect((service as any).endpoint).toBe(ENDPOINT_PLAMO_CHAT_COMPLETIONS_API);
     expect((service as any).provider).toBe('plamo');
   });
@@ -94,14 +97,23 @@ describe('PlamoChatServiceProvider', () => {
     );
   });
 
-  it('allows explicit endpoint override', () => {
+  it('sends an explicitly selected 3.0 model unchanged to a custom endpoint', async () => {
+    const endpoint = 'https://proxy.example.test/v1/chat/completions';
+    const post = vi
+      .spyOn(ChatServiceHttpClient, 'post')
+      .mockResolvedValue(
+        new Response(
+          JSON.stringify({ choices: [{ message: { content: 'Hello' } }] }),
+        ),
+      );
     const service = provider.createChatService({
       apiKey: 'test-key',
-      endpoint: 'https://proxy.example.test/v1/chat/completions',
+      endpoint,
+      model: MODEL_PLAMO_3_0_PRIME,
     });
 
-    expect((service as any).endpoint).toBe(
-      'https://proxy.example.test/v1/chat/completions',
-    );
+    await service.chatOnce!([{ role: 'user', content: 'Hello' }], false);
+    expect(post.mock.calls[0][0]).toBe(endpoint);
+    expect(post.mock.calls[0][1].model).toBe(MODEL_PLAMO_3_0_PRIME);
   });
 });

@@ -1456,14 +1456,14 @@ sample, including optional state-preserving continuation.
 ```typescript
 const plamoService = ChatServiceFactory.createChatService('plamo', {
   apiKey: process.env.PLAMO_API_KEY,
-  model: 'plamo-3.0-prime',
+  model: 'plamo-3.1-prime',
 });
 ```
 
 Notes:
 - PLaMo uses OpenAI-compatible Chat Completions at `https://api.platform.preferredai.jp/v1/chat/completions`.
-- Supported models: `plamo-3.0-prime` (default), `plamo-3.1-prime`.
-- PLaMo 3.1 Prime (`plamo-3.1-prime`) uses the same endpoint, context window (262,144 tokens), and `reasoning_effort` values as 3.0 Prime. PLaMo's web search option (`web_search_options`) and the separate Deep Research model on the Responses API are not wired into this provider.
+- The default is `plamo-3.1-prime`. You can still select `plamo-3.0-prime` explicitly. The PLaMo API will discontinue 3.0 Prime on January 31, 2027 and route subsequent requests for that ID to 3.1 Prime. The SDK sends the selected ID unchanged to both official and custom endpoints. [PLaMo API reference](https://docs.plamo.preferredai.jp/en/api).
+- Both models use the same endpoint and reasoning levels, with a 262,144-token context window and a 20,480-token output limit. PLaMo's web search option (`web_search_options`) and the separate Deep Research model on the Responses API are not wired into this provider.
 - `plamo-2.2-prime` remains exported for source compatibility, but is no longer advertised because PLaMo documents its 2026-09-30 retirement and replacement by `plamo-3.0-prime`.
 - `reasoning_effort` can be set to `none` or `medium` for reasoning-capable PLaMo models. The package explicitly sends `none` by default for responsive chat, including direct `PlamoChatService` construction. Set `medium` to opt into reasoning.
 - Vision is not advertised as supported by this provider.
@@ -1902,7 +1902,7 @@ Currently, the following AI providers are built-in:
 - **Mistral**: Supports the Ministral 3 family (`ministral-3b-2512`, `ministral-8b-2512`, `ministral-14b-2512`) and current Mistral generalist models, with streaming and vision support. Adjustable `reasoning_effort` is only sent for supported models. GLM-5.3 (`zai-glm-5-3`) is an explicit text-only option; GLM-5.3 Flash (`zai-glm-5-3-flash`) is an explicit image-capable option with `low`/`high`/`max` reasoning and package default `low`. Mistral Large 4 (`mistral-large-4-0`) is an explicit generally available option; deprecated `mistral-large-2512` is no longer advertised.
 - **Sakana AI**: Supports Fugu (`fugu`), Fugu Ultra (`fugu-ultra-v1.1`), and vision-capable Sakana Namazu (`sakana-namazu`) via OpenAI-compatible Chat Completions. Namazu thinking defaults to disabled for responsive chat.
 - **Sarashina**: Beta backend-only text, streaming, tools and encrypted reasoning replay. Nano is the lightweight chat default; Mini and Mini Thinking are explicit choices. See the Sarashina section for credentials, data-use terms and output limits.
-- **PLaMo**: Supports PLaMo 3.0 Prime (`plamo-3.0-prime`, default) and PLaMo 3.1 Prime (`plamo-3.1-prime`) via OpenAI-compatible Chat Completions; the retiring 2.2 constant remains exported for compatibility.
+- **PLaMo**: Supports PLaMo 3.1 Prime (`plamo-3.1-prime`, default) and PLaMo 3.0 Prime (`plamo-3.0-prime`) via OpenAI-compatible Chat Completions. The retired 2.2 constant remains exported for compatibility.
 - **Gemini Nano**: Chrome built-in AI (LanguageModel API). Runs on-device with no API key required. Web pages require Chrome 148+ on a supported desktop device; no Chrome flags are required. Streams when Chrome exposes `promptStreaming()`; no vision support.
 
 ## License

@@ -178,7 +178,8 @@ Mistral uses provider name `mistral` and supports current Mistral and Ministral
 models.
 Sakana AI uses provider name `sakana` with Fugu models, but direct browser use
 may fail because of CORS.
-PLaMo uses provider name `plamo` with PLaMo 3.0 Prime as its package default.
+PLaMo uses provider name `plamo` and defaults to `plamo-3.1-prime`.
+Explicit `plamo-3.0-prime` requests retain that ID. The PLaMo API will discontinue 3.0 on January 31, 2027 and route later requests for it to 3.1. [PLaMo API reference](https://docs.plamo.preferredai.jp/en/api).
 Gemini Nano uses provider name `gemini-nano`, needs no API key, and depends on
 Chrome's built-in LanguageModel API.
 Gemini Nano supports streaming when Chrome exposes `promptStreaming()` and

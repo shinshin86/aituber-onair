@@ -1,6 +1,6 @@
 import {
   ENDPOINT_PLAMO_CHAT_COMPLETIONS_API,
-  MODEL_PLAMO_3_0_PRIME,
+  MODEL_PLAMO_3_1_PRIME,
   type PlamoReasoningEffort,
 } from '../../../constants/plamo.js';
 import { ChatResponseLength } from '../../../constants/chat.js';
@@ -10,7 +10,7 @@ import { OpenAIChatService } from '../openai/OpenAIChatService.js';
 export class PlamoChatService extends OpenAIChatService {
   constructor(
     apiKey: string,
-    model: string = MODEL_PLAMO_3_0_PRIME,
+    model: string = MODEL_PLAMO_3_1_PRIME,
     visionModel: string = model,
     tools?: ToolDefinition[],
     endpoint: string = ENDPOINT_PLAMO_CHAT_COMPLETIONS_API,

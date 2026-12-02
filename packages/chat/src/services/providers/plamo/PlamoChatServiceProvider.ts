@@ -1,6 +1,6 @@
 import {
   ENDPOINT_PLAMO_CHAT_COMPLETIONS_API,
-  MODEL_PLAMO_3_0_PRIME,
+  MODEL_PLAMO_3_1_PRIME,
   PLAMO_SUPPORTED_MODELS,
 } from '../../../constants/plamo.js';
 import { ChatService } from '../../ChatService.js';
@@ -41,7 +41,7 @@ export class PlamoChatServiceProvider
   }
 
   getDefaultModel(): string {
-    return MODEL_PLAMO_3_0_PRIME;
+    return MODEL_PLAMO_3_1_PRIME;
   }
 
   supportsVision(): boolean {

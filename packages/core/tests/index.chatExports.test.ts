@@ -613,8 +613,8 @@ describe('Core index chat re-exports', () => {
     expect(MODEL_PLAMO_3_0_PRIME).toBe('plamo-3.0-prime');
     expect(MODEL_PLAMO_2_2_PRIME).toBe('plamo-2.2-prime');
     expect(PLAMO_SUPPORTED_MODELS).toEqual([
-      MODEL_PLAMO_3_0_PRIME,
       MODEL_PLAMO_3_1_PRIME,
+      MODEL_PLAMO_3_0_PRIME,
     ]);
     expect(ENDPOINT_PLAMO_CHAT_COMPLETIONS_API).toBe(
       'https://api.platform.preferredai.jp/v1/chat/completions',
