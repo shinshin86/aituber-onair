@@ -1,8 +1,15 @@
 # PNGTuber Chat
 
-### Chat 0.73.0・Voice 0.31.0
+### Chat 0.74.0・Voice 0.32.0
 
-Core 0.26.34は公開済みのChat 0.73.0とVoice 0.31.0を利用します。
+Core 0.26.35 は Chat 0.74.0 と Voice 0.32.0 を使います。OpenRouter では、ストリーミングとツール呼び出しに対応するモデルが3つ増えました。
+Solar Mini 4.5（`upstage/solar-mini-4-5`）はテキスト入力に、Step 5（`stepfun/step-5`）と MiMo V2.6 Flash MOPD（`xiaomi/mimo-v2.6-flash-mopd`）は画像入力にも対応します。
+PLaMo の既定モデルは `plamo-3.1-prime` です。保存済みの OpenRouter モデルの移行先は[移行表](https://github.com/shinshin86/aituber-onair/blob/main/packages/chat/README.ja.md#openrouter-の廃止モデル)で確認できます。
+
+OpenRouter の音声設定で Voxtral TTS 3（`mistralai/voxtral-mini-tts-3-0`）を選ぶと、モデル別の音声一覧から日本語音声の Haruto（`voice_3133`）を選べます。出力形式は MP3 です。
+
+### Gemini 4 Neon までのモデル更新
+
 Gemini 4 Neonは画像入力・ストリーミング・ツールに対応する有料の明示選択肢で、2つの経路で使えます。
 Gemini公式（`gemini-4-neon`、`MODEL_GEMINI_4_NEON`）は`low`（パッケージの初期値）・`medium`・`high`、
 OpenRouter（`google/gemini-4-neon`、`MODEL_GOOGLE_GEMINI_4_NEON`）はこれに加えて`xhigh`を選べます。
@@ -47,11 +54,8 @@ long decodeと自動継続生成は実装していません。
 | --- | --- |
 | `meta/muse-ember` | max, xhigh, high, medium, low, minimal（`minimal`） |
 | `thinkingmachines/inkling-2-small` | max, high, medium, low, minimal（`minimal`） |
-| `nex-agi/nex-n2.6` | high, medium（`medium`）。思考は無効化できません |
-| `inclusionai/ling-3.2-flash:free` | 推論レベルの選択なし。プロバイダー既定を使用 |
 
-これらのモデルに推論トークン予算は設定できません。Lingは`:free`付きの正確なIDを使い、
-`includeReasoning`による表示設定は維持します。音声・動画・ファイル入力は追加していません。
+これらのモデルに推論トークン予算は設定できません。音声・動画・ファイル入力は追加していません。
 詳しくは[Chatのドキュメント](../../../chat/README.ja.md)を参照してください。
 
 Claude Fable 5.2（`claude-fable-5-2`、OpenRouterでは`anthropic/claude-fable-5.2`）、
@@ -80,7 +84,7 @@ Mistral Medium 3.5、OpenRouter Mercury 2.5/3・Kimi K2.5・GPT Latestは新規�
 現在は Sakana AI と Sarashina が該当します。Sarashina の API キーは保護された
 バックエンドで管理し、Node.js などのサーバー環境から利用してください。
 
-Core 0.26.34は、公開済みのChat 0.73.0とVoice 0.31.0を利用します。
+Core 0.26.35は、公開済みのChat 0.74.0とVoice 0.32.0を利用します。
 DeepSeek-V4.1-Flash-1017には`deepseek-flash`を指定してください。
 同じIDのまま、提供元の更新によって利用するモデルが変わる場合があります。
 Fish AudioのModel欄では、単一話者・一括生成向けの`drama-3`と
@@ -396,7 +400,7 @@ Settings からアップロードした画像は、そのセッション中の�
 
 新規設定の OpenAI チャットは `gpt-5.6-luna`、Gemini TTS は
 `gemini-3.8-flash-tts`、Cartesia は `sonic-3.6` を使います。保存済みの
-Gemini 3.1/2.5 TTS モデルは維持されますが、最短で 2026-11-17 に提供終了予定です。
+Gemini 3.1/2.5 TTS モデルは維持されますが、最短で [2026-12-18](https://aistudio.google.com/docs/deprecations) に提供終了予定です。
 OpenAI TTS はモデルごとに9種または13種の音声を表示し、モデル変更後に使えない音声は
 alloy に戻します。Speech API の提供終了日は 2027-01-06 です。
 OpenRouter TTS では ElevenLabs v4/v4 Turbo を選べます。音声は選択したモデルの
@@ -407,7 +411,7 @@ Fish Audio S1 は 2026-12-31 に提供終了、S2.1 Pro Free の無料期間は
 
 ### Sarashina and reasoning defaults
 
-Core 0.26.34、Chat 0.73.0、Voice 0.31.0 を使用します。Sarashina は Sakana AI と同様、
+Core 0.26.35、Chat 0.74.0、Voice 0.32.0 を使用します。Sarashina は Sakana AI と同様、
 ブラウザで新しく選べない状態で表示します。保存済みのプロバイダー、モデル、キーは維持します。
 バックエンドではテキスト専用の `sarashina3-nano`（既定）、`sarashina3-mini`、
 `sarashina3.2-mini-thinking` を利用できます。Guard はモデレーション専用なので含めません。

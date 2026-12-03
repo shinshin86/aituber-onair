@@ -13,6 +13,9 @@ import {
   MODEL_OPENAI_GPT_6_2_SOL,
   MODEL_OPENAI_GPT_6_2_ASTRA,
   MODEL_THINKINGMACHINES_INKLING_2_MINI,
+  MODEL_UPSTAGE_SOLAR_MINI_4_5,
+  MODEL_STEPFUN_STEP_5,
+  MODEL_XIAOMI_MIMO_V2_6_FLASH_MOPD,
   MODEL_META_MUSE_EMBER,
   OPENROUTER_MODELS_WITHOUT_REASONING_BUDGET,
   MODEL_THINKINGMACHINES_INKLING_2_SMALL,
@@ -211,6 +214,27 @@ import {
 } from '../src/index';
 
 describe('Core index chat re-exports', () => {
+  it.each([
+    [MODEL_UPSTAGE_SOLAR_MINI_4_5, 'upstage/solar-mini-4-5', 'unsupported'],
+    [MODEL_STEPFUN_STEP_5, 'stepfun/step-5', 'supported'],
+    [
+      MODEL_XIAOMI_MIMO_V2_6_FLASH_MOPD,
+      'xiaomi/mimo-v2.6-flash-mopd',
+      'supported',
+    ],
+  ] as const)(
+    'exports %s with its OpenRouter image capability',
+    (model, id, vision) => {
+      expect(model).toBe(id);
+      expect(AITuberOnAirCore.getSupportedModels('openrouter')).toContain(
+        model,
+      );
+      expect(
+        AITuberOnAirCore.getVisionSupportLevelForModel('openrouter', model),
+      ).toBe(vision);
+    },
+  );
+
   it.each([
     ['gemini', MODEL_GEMINI_4_CARBON],
     ['gemini', MODEL_GEMINI_4_HYDROGEN],

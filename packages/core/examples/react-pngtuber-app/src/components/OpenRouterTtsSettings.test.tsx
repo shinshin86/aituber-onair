@@ -114,7 +114,7 @@ describe('OpenRouter TTS settings', () => {
     expect(container.textContent).toContain('後継モデルにはRealtime APIが必要');
     await choose('tts-engine', 'geminiTts');
     expect(select('tts-gemini-model').textContent).toContain(
-      '非推奨・最短で2026-11-17に提供終了',
+      '非推奨・最短で2026-12-18に提供終了',
     );
     await choose('tts-engine', 'fishAudio');
     expect(select('tts-fish-audio-model').textContent).toContain(
@@ -166,6 +166,37 @@ describe('OpenRouter TTS settings', () => {
     expect(saved().openRouterModel).toBe('elevenlabs/eleven-v4');
     expect(saved().speaker).toBe('new-provider-voice');
   });
+  it('labels the Voxtral Japanese voice from the selected model catalog', async () => {
+    const voxtral = 'mistralai/voxtral-mini-tts-3-0';
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: [
+          { id: voxtral, supported_voices: ['en_paul_neutral', 'voice_3133'] },
+          { id: PRO, supported_voices: ['voice_3133'] },
+        ],
+      }),
+    });
+    await act(async () => root.render(<Harness />));
+    await choose('tts-openrouter-model', voxtral);
+    const voices = select('tts-openrouter-speaker');
+    expect(Array.from(voices.options, (option) => option.value)).toEqual([
+      '',
+      'en_paul_neutral',
+      'voice_3133',
+    ]);
+    await choose('tts-openrouter-speaker', 'voice_3133');
+    expect(voices.selectedOptions[0].label).toBe(
+      'Haruto (Japanese, voice_3133)',
+    );
+    expect(saved()).toMatchObject({
+      openRouterModel: voxtral,
+      speaker: 'voice_3133',
+    });
+    await choose('tts-openrouter-model', PRO);
+    expect(voices.textContent).not.toContain('Haruto');
+  });
+
   it('lists Qwen3 TTS presets and preselects ono_anna for Japanese', async () => {
     const qwen = 'qwen/qwen3-tts-1.7b';
     fetchMock.mockResolvedValue({

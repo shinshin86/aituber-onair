@@ -1,8 +1,20 @@
 # Media Avatar Chat
 
-### Chat 0.73.0 and Voice 0.31.0
+### Chat 0.74.0 and Voice 0.32.0
 
-Core 0.26.34 uses published Chat 0.73.0 and Voice 0.31.0.
+Core 0.26.35 uses Chat 0.74.0 and Voice 0.32.0. OpenRouter chat supports three
+more models with streaming and tools. Solar Mini 4.5 (`upstage/solar-mini-4-5`)
+accepts text. Step 5 (`stepfun/step-5`) and MiMo V2.6 Flash MOPD
+(`xiaomi/mimo-v2.6-flash-mopd`) also accept images. PLaMo defaults to
+`plamo-3.1-prime`. For saved OpenRouter IDs, see the [migration table](https://github.com/shinshin86/aituber-onair/blob/main/packages/chat/README.md#retired-openrouter-models).
+
+For OpenRouter speech, select Voxtral TTS 3 (`mistralai/voxtral-mini-tts-3-0`)
+and choose Haruto (`voice_3133`) from its voice catalog for Japanese MP3 audio.
+
+The earliest shutdown for the Gemini 3.1 and 2.5 TTS previews is December 18, 2026. [Gemini deprecations](https://aistudio.google.com/docs/deprecations).
+
+### Gemini 4 Neon and earlier model updates
+
 Gemini 4 Neon is an explicit, paid, image-capable option with streaming and
 tools on two routes. Native Gemini (`gemini-4-neon`, `MODEL_GEMINI_4_NEON`)
 exposes `low` (package default), `medium`, and `high`; OpenRouter
@@ -58,11 +70,8 @@ the provider default:
 | --- | --- |
 | `meta/muse-ember` | max, xhigh, high, medium, low, minimal (`minimal`) |
 | `thinkingmachines/inkling-2-small` | max, high, medium, low, minimal (`minimal`) |
-| `nex-agi/nex-n2.6` | high, medium (`medium`); thinking cannot be disabled |
-| `inclusionai/ling-3.2-flash:free` | No effort selector; provider default |
 
-These routes expose no reasoning token-budget control. Ling uses its exact
-`:free` ID and retains `includeReasoning` display control. Audio, video, and
+These routes expose no reasoning token-budget control. Audio, video, and
 file inputs are not added. See the [Chat documentation](../../../chat/README.md).
 
 Claude Fable 5.2
@@ -97,7 +106,7 @@ Providers whose APIs must not be called directly from this browser example are
 shown disabled: currently Sakana AI and Sarashina. Sarashina API keys must stay
 on a protected backend; use a Node/backend integration.
 
-Core 0.26.34 uses Chat 0.73.0 and Voice 0.31.0.
+Core 0.26.35 uses Chat 0.74.0 and Voice 0.32.0.
 
 A React chat example built with `@aituber-onair/core`. Display an image,
 animated GIF, or looping muted video for each response emotion.

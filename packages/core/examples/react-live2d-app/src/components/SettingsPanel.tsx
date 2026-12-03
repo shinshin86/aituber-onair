@@ -2051,6 +2051,9 @@ export function SettingsPanel({
                       ElevenLabs v4 Turbo
                     </option>
                     <option value="qwen/qwen3-tts-1.7b">Qwen3 TTS 1.7B</option>
+                    <option value="mistralai/voxtral-mini-tts-3-0">
+                      Voxtral TTS 3
+                    </option>
                   </select>
                   <p className="settings-field-hint">
                     MAIモデルは公開プレビュー版で、SLAはなく本番利用は推奨されていません。
@@ -2058,6 +2061,7 @@ export function SettingsPanel({
                     ElevenLabsモデルはMP3形式で返します。
                     Qwen3 TTS 1.7BもMP3形式で、プリセット音声のみ使えます。
                     日本語にはono_annaを選んでください。速度・指示文・参照音声は設定できません。
+                    Voxtral TTS 3の日本語音声にはHarutoを選べます。
                     音声は選択したモデルのカタログから選んでください。
                   </p>
                 </div>
@@ -2088,7 +2092,11 @@ export function SettingsPanel({
                     )}
                     {openRouterVoices.map((voice) => (
                       <option key={voice.id} value={voice.id}>
-                        {voice.label}
+                        {settings.tts.openRouterModel ===
+                          'mistralai/voxtral-mini-tts-3-0' &&
+                        voice.id === 'voice_3133'
+                          ? 'Haruto (Japanese, voice_3133)'
+                          : voice.label}
                       </option>
                     ))}
                   </select>

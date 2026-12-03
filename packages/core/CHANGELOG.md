@@ -1,5 +1,23 @@
 # @aituber-onair/core
 
+## 0.26.35
+
+### Patch Changes
+
+- Re-export three OpenRouter chat models from Chat 0.74.0 and add them to the
+  Basic model picker. Solar Mini 4.5 (`MODEL_UPSTAGE_SOLAR_MINI_4_5`) accepts
+  text. Step 5 (`MODEL_STEPFUN_STEP_5`) and MiMo V2.6 Flash MOPD
+  (`MODEL_XIAOMI_MIMO_V2_6_FLASH_MOPD`) also accept images.
+- Update the Basic PLaMo default to `plamo-3.1-prime` and remove ten retired
+  OpenRouter IDs from the fixed choices. Existing Core exports remain available.
+  See the [OpenRouter migration table](../chat/README.md#retired-openrouter-models).
+- Add Voxtral TTS 3 (`mistralai/voxtral-mini-tts-3-0`) from Voice 0.32.0 to
+  the React speech settings. Its model-scoped catalog lists Haruto
+  (`voice_3133`) for Japanese MP3 speech when available.
+- Update the earliest shutdown date for the Gemini 3.1 and 2.5 TTS previews
+  to December 18, 2026 in settings and documentation.
+  [Gemini deprecations](https://aistudio.google.com/docs/deprecations).
+
 ## 0.26.34
 
 ### Patch Changes

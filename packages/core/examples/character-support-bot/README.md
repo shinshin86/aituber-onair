@@ -232,7 +232,7 @@ The bundled Miko asset is part of the example software. See
 
 New Gemini TTS settings use `gemini-3.8-flash-tts` and Cartesia uses
 `sonic-3.6`; saved explicit Gemini preview models still load. Legacy Gemini
-TTS models have earliest shutdown on 2026-11-17. The admin OpenAI voice
+TTS models have earliest shutdown on [2026-12-18](https://aistudio.google.com/docs/deprecations). The admin OpenAI voice
 selector filters thirteen voices to nine for tts-1/tts-1-hd and resets an
 incompatible voice to alloy when switching models. The OpenAI Speech API
 models shut down on 2027-01-06. Fish Audio S1 retires on 2026-12-31 and the
@@ -241,7 +241,7 @@ explicitly excluded by this admin example; see its provider exclusion reasons.
 
 ### Sarashina on the protected backend
 
-Core 0.26.34 uses published Chat 0.73.0. This sample enumerates providers on
+Core 0.26.35 uses published Chat 0.74.0. This sample enumerates providers on
 its protected server, so Sarashina is usable in the admin provider list like
 Sakana AI; the browser sends requests only to the sample server. Direct-browser
 examples disable those providers. Choose Sarashina3 Nano for the lightweight
@@ -250,9 +250,16 @@ Keys remain on the server. The API is a free beta with
 [eligibility and data-use terms](https://sarashina.ai/terms); input/output may
 be used for training. No live Sarashina account or inference call was tested.
 
-### Chat 0.73.0 and Voice 0.31.0
+### Chat 0.74.0 and Voice 0.32.0
 
-Core 0.26.34 uses published Chat 0.73.0 and Voice 0.31.0.
+Core 0.26.35 uses Chat 0.74.0 and Voice 0.32.0. OpenRouter chat supports three
+more models with streaming and tools. Solar Mini 4.5 (`upstage/solar-mini-4-5`)
+accepts text. Step 5 (`stepfun/step-5`) and MiMo V2.6 Flash MOPD
+(`xiaomi/mimo-v2.6-flash-mopd`) also accept images. PLaMo defaults to
+`plamo-3.1-prime`. For saved OpenRouter IDs, see the [migration table](../../../chat/README.md#retired-openrouter-models).
+
+### Gemini 4 Neon and earlier model updates
+
 Gemini 4 Neon is an explicit, paid, image-capable option with streaming and
 tools on two routes. Native Gemini (`gemini-4-neon`, `MODEL_GEMINI_4_NEON`)
 exposes `low` (package default), `medium`, and `high`; OpenRouter
@@ -303,9 +310,6 @@ the provider default:
 | --- | --- |
 | `meta/muse-ember` | max, xhigh, high, medium, low, minimal (`minimal`) |
 | `thinkingmachines/inkling-2-small` | max, high, medium, low, minimal (`minimal`) |
-| `nex-agi/nex-n2.6` | high, medium (`medium`); thinking cannot be disabled |
-| `inclusionai/ling-3.2-flash:free` | No effort selector; provider default |
 
-These routes expose no reasoning token-budget control. Ling uses its exact
-`:free` ID and retains `includeReasoning` display control. Audio, video, and
+These routes expose no reasoning token-budget control. Audio, video, and
 file inputs are not added. See the [Chat documentation](../../../chat/README.md).
