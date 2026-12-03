@@ -146,6 +146,7 @@ import {
   MODEL_UPSTAGE_SOLAR_PRO4,
   MODEL_UPSTAGE_SOLAR_MINI_4_5,
   MODEL_XIAOMI_MIMO_V2_6_FLASH,
+  MODEL_XIAOMI_MIMO_V2_6_FLASH_MOPD,
   MODEL_OPENAI_GPT_6_1_SOL,
   MODEL_OPENAI_GPT_6_2_SOL,
   MODEL_OPENAI_GPT_6_2_ASTRA,
@@ -646,6 +647,12 @@ export const allModels: ProviderModel[] = [
   {
     id: MODEL_XIAOMI_MIMO_V2_6_FLASH,
     name: 'MiMo V2.6 Flash',
+    provider: 'openrouter',
+    default: false,
+  },
+  {
+    id: MODEL_XIAOMI_MIMO_V2_6_FLASH_MOPD,
+    name: 'MiMo V2.6 Flash MOPD',
     provider: 'openrouter',
     default: false,
   },

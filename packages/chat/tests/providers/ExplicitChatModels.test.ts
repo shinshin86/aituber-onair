@@ -23,6 +23,7 @@ import {
   MODEL_UPSTAGE_SOLAR_MINI4,
   MODEL_UPSTAGE_SOLAR_MINI_4_5,
   MODEL_XIAOMI_MIMO_V2_6_FLASH,
+  MODEL_XIAOMI_MIMO_V2_6_FLASH_MOPD,
   MODEL_APODEX_1_1_MINI_FREE,
   MODEL_NVIDIA_NEMOTRON_3_5_LIGHTNING,
   MODEL_QWEN_QWEN_3_8_27B,
@@ -158,6 +159,12 @@ const candidates = [
   {
     provider: 'openrouter',
     model: MODEL_XIAOMI_MIMO_V2_6_FLASH,
+    endpoint: ENDPOINT_OPENROUTER_API,
+    vision: true,
+  },
+  {
+    provider: 'openrouter',
+    model: MODEL_XIAOMI_MIMO_V2_6_FLASH_MOPD,
     endpoint: ENDPOINT_OPENROUTER_API,
     vision: true,
   },

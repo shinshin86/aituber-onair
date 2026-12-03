@@ -16,6 +16,7 @@ export const MODEL_UPSTAGE_SOLAR_PRO4 = 'upstage/solar-pro4';
 export const MODEL_UPSTAGE_SOLAR_MINI4 = 'upstage/solar-mini4';
 export const MODEL_UPSTAGE_SOLAR_MINI_4_5 = 'upstage/solar-mini-4-5';
 export const MODEL_XIAOMI_MIMO_V2_6_FLASH = 'xiaomi/mimo-v2.6-flash';
+export const MODEL_XIAOMI_MIMO_V2_6_FLASH_MOPD = 'xiaomi/mimo-v2.6-flash-mopd';
 export const MODEL_APODEX_1_1_MINI_FREE = 'apodex/apodex-1.1-mini:free';
 
 export const MODEL_OPENAI_GPT_6_1_TERRA = 'openai/gpt-6.1-terra';
@@ -127,6 +128,7 @@ export const OPENROUTER_MODELS_WITHOUT_REASONING_BUDGET: readonly string[] = [
   MODEL_UPSTAGE_SOLAR_MINI4,
   MODEL_UPSTAGE_SOLAR_MINI_4_5,
   MODEL_XIAOMI_MIMO_V2_6_FLASH,
+  MODEL_XIAOMI_MIMO_V2_6_FLASH_MOPD,
   MODEL_APODEX_1_1_MINI_FREE,
   MODEL_NVIDIA_NEMOTRON_3_5_LIGHTNING,
   MODEL_QWEN_QWEN_3_8_27B,
@@ -428,6 +430,10 @@ const OPENROUTER_MODEL_REASONING: Record<
     defaultEffort: 'none',
   },
   [MODEL_XIAOMI_MIMO_V2_6_FLASH]: { efforts: [], defaultEffort: undefined },
+  [MODEL_XIAOMI_MIMO_V2_6_FLASH_MOPD]: {
+    efforts: [],
+    defaultEffort: undefined,
+  },
   [MODEL_APODEX_1_1_MINI_FREE]: { efforts: [], defaultEffort: undefined },
   [MODEL_NVIDIA_NEMOTRON_3_5_LIGHTNING]: {
     efforts: [],
@@ -677,6 +683,7 @@ export const OPENROUTER_VISION_SUPPORTED_MODELS = [
   MODEL_NEX_AGI_NEX_N2_5_PRO,
 
   MODEL_XIAOMI_MIMO_V2_6_FLASH,
+  MODEL_XIAOMI_MIMO_V2_6_FLASH_MOPD,
   MODEL_QWEN_QWEN_3_8_27B,
   MODEL_QWEN_QWEN_3_8_OMNI_FLASH,
   MODEL_OPENAI_GPT_6_1_SOL,

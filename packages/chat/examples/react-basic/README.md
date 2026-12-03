@@ -569,6 +569,8 @@ Solar starts at `none`. Its other effort settings are `low`, `medium`, `high`,
 fields and uses the provider's reasoning defaults. These choices use the direct `https://openrouter.ai/api/v1/chat/completions`
 endpoint without a provider proxy.
 
+To use the higher-priced MOPD variant, select `xiaomi/mimo-v2.6-flash-mopd` in the OpenRouter picker. Like regular Flash, it accepts text and images, supports streaming and tool calls, and exposes only the **Include Reasoning** checkbox for reasoning settings. [OpenRouter model details](https://openrouter.ai/xiaomi/mimo-v2.6-flash-mopd).
+
 ### Ling 3.1 Flash on OpenRouter
 
 Select **OpenRouter → Ling 3.1 Flash** and enter your OpenRouter API key.
