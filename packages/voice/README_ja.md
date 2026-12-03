@@ -315,7 +315,7 @@ ElevenLabs Text to Speech API を SDK なしの直接 `fetch` で利用する
 ```typescript
 const voiceService = new VoiceService({
   engineType: 'elevenLabs',
-  speaker: 'JBFqnCBsd6RMkjVDRZzb',
+  speaker: '6WwXjDDEMyNmFG95zycZ',
   apiKey: 'your-elevenlabs-api-key',
   elevenLabsModel: 'eleven_flash_v2_5',
   elevenLabsOutputFormat: 'mp3_44100_128',
@@ -324,6 +324,8 @@ const voiceService = new VoiceService({
   elevenLabsUseSpeakerBoost: true,
 });
 ```
+
+ElevenLabs の「Default voices」はすべて2026年12月31日に提供を終了します。この例では、George の移行先として案内されている Eldrin - Crisp British Baritone を使っています。声質や話し方は George と異なる場合があります。[ElevenLabs 公式の音声移行表](https://elevenlabs.io/docs/help-center/product/voices/my-voices/what-are-default-voices)
 
 既定の `https://api.elevenlabs.io/v1/text-to-speech` 以外を使う場合は
 `elevenLabsApiUrl` で上書きできます。`speaker` は ElevenLabs の
