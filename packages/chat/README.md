@@ -659,8 +659,8 @@ Caveats:
 - `gpt-5.4` – Previous GPT-5 generation model optimized for stronger coding, instruction following, and long-context agentic work.
 - `gpt-5.4-mini` – Faster GPT-5.4-class small model for coding, tool use, and multimodal workloads.
 
-The provider default is `gpt-5.6-luna`, which OpenAI names as the replacement
-for `gpt-5-nano`. It defaults to `reasoning_effort: 'none'` for responsive chat.
+The provider default is `gpt-5.6-luna`.
+It defaults to `reasoning_effort: 'none'` for responsive chat.
 
 Models that OpenAI has deprecated or shut down remain exported for source
 compatibility (`OPENAI_DEPRECATED_MODELS`), but are no longer in the supported
@@ -672,8 +672,11 @@ model list. Requests to shut-down models fail at the OpenAI API.
 | `gpt-4.1-nano` | Shut down on 2026-10-23 | `gpt-5.6-luna` |
 | `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini` | Dated snapshots deprecated on 2026-10-14; scheduled shutdown on 2027-01-14 | `gpt-6-luna` |
 | `o1-mini` | Shut down in 2025 | `gpt-5.6-sol` |
-| `gpt-5`, `gpt-5-mini`, `gpt-5-nano` | Scheduled shutdown on 2026-12-11 | `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna` |
-| `gpt-5.1`, `gpt-5.4-nano` | Scheduled shutdown on 2027-04-01 | `gpt-6-sol`, `gpt-6-luna` |
+| `gpt-5` | Scheduled shutdown on 2026-12-11 | `gpt-6.2-sol` |
+| `gpt-5-mini` | Scheduled shutdown on 2026-12-11 | `gpt-6.1-terra` |
+| `gpt-5-nano` | Scheduled shutdown on 2026-12-11 | `gpt-6-luna` |
+| `gpt-5.1` | Scheduled shutdown on 2027-04-01 | `gpt-6.2-sol` |
+| `gpt-5.4-nano` | Scheduled shutdown on 2027-04-01 | `gpt-6-luna` |
 
 See [OpenAI deprecations](https://developers.openai.com/api/docs/deprecations).
 
@@ -930,6 +933,9 @@ receive an effort or reasoning-token budget.
 | `bytedance-seed/seed-2-1-turbo` | Visibility only; no effort or token-budget control |
 | `nvidia/nemotron-3.5-super-vl` | Visibility only; no effort or token-budget control |
 | `sakana/sakana-namazu` | none, high (none) |
+| `stepfun/step-5` | max, xhigh, high, medium, low (low) |
+
+Step 5 (`MODEL_STEPFUN_STEP_5`) has a 1,000,000-token context window. Reasoning is mandatory. OpenRouter defaults to `max`. The SDK starts at `low` for responsive chat and omits the reasoning token budget. [OpenRouter model details](https://openrouter.ai/stepfun/step-5).
 
 This group uses the existing OpenRouter API key and Chat Completions endpoint.
 GPT-6.2 Sol and Astra require reasoning; the package starts at `low` instead
@@ -1013,6 +1019,7 @@ The following explicit options use OpenRouter Chat Completions without changing 
 | `upstage/solar-pro4` | none, minimal, low, medium, high, xhigh, max (none) |
 | `upstage/solar-mini-4-5` | none, low, medium, high, xhigh, max (none) |
 | `xiaomi/mimo-v2.6-flash` | No effort selector (provider default) |
+| `xiaomi/mimo-v2.6-flash-mopd` | No effort selector (provider default) |
 | `nvidia/nemotron-3.5-lightning` | No effort selector (provider default) |
 | `qwen/qwen3.8-27b` | No effort selector (provider default) |
 | `qwen/qwen3.8-omni-flash` | No effort selector (provider default) |
@@ -1025,7 +1032,7 @@ These capabilities follow the [OpenRouter model catalog](https://openrouter.ai/a
 
 Muse Ember and Inkling 2 Small support image input. Both require reasoning and default to their lowest effort, `minimal`. [Muse Ember](https://openrouter.ai/meta/muse-ember?view=api), [Inkling 2 Small](https://openrouter.ai/thinkingmachines/inkling-2-small?view=api).
 
-For models without documented effort levels or reasoning token budgets, those controls are omitted. Current explicit options in this group are `nvidia/nemotron-3.5-lightning`, `qwen/qwen3.8-27b`, `qwen/qwen3.8-omni-flash`, `xiaomi/mimo-v2.6-flash`, `inclusionai/ling-3.1-flash`, `google/gemma-4-31b-it:free`, and `nvidia/nemotron-3.5-super-vl:free`. Existing `reasoning_effort` and `reasoningMaxTokens` settings are not sent for these models; `includeReasoning` still controls whether reasoning output is included. See the [reasoning configuration documentation](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens).
+For models without documented effort levels or reasoning token budgets, those controls are omitted. Current explicit options in this group are `nvidia/nemotron-3.5-lightning`, `qwen/qwen3.8-27b`, `qwen/qwen3.8-omni-flash`, `xiaomi/mimo-v2.6-flash`, `xiaomi/mimo-v2.6-flash-mopd`, `inclusionai/ling-3.1-flash`, `google/gemma-4-31b-it:free`, and `nvidia/nemotron-3.5-super-vl:free`. Existing `reasoning_effort` and `reasoningMaxTokens` settings are not sent for these models; `includeReasoning` still controls whether reasoning output is included. See the [reasoning configuration documentation](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens).
 
 Solar Pro 4 (`upstage/solar-pro4`) is an explicit text-only option via
 `POST https://openrouter.ai/api/v1/chat/completions`. Select **OpenRouter → Solar Pro 4**
@@ -1048,6 +1055,8 @@ MiMo uses provider-default reasoning without an effort or budget field;
 `includeReasoning` controls whether the upstream response includes reasoning; it
 does not disable reasoning computation or add reasoning display to this package.
 See [MiMo V2.6 Flash](https://openrouter.ai/xiaomi/mimo-v2.6-flash).
+
+Select `xiaomi/mimo-v2.6-flash-mopd` (`MODEL_XIAOMI_MIMO_V2_6_FLASH_MOPD`) for the higher-priced MOPD variant. It accepts text and images, supports streaming and tools, and has a 1,048,576-token context window. As with regular Flash, reasoning is optional and the SDK omits effort and reasoning token budgets. [OpenRouter model details](https://openrouter.ai/xiaomi/mimo-v2.6-flash-mopd).
 
 The provider default is `google/gemma-4-31b-it:free`, a free model with text and
 image input and tool calling. It replaced `openai/gpt-oss-20b:free` after that
@@ -1456,14 +1465,14 @@ sample, including optional state-preserving continuation.
 ```typescript
 const plamoService = ChatServiceFactory.createChatService('plamo', {
   apiKey: process.env.PLAMO_API_KEY,
-  model: 'plamo-3.0-prime',
+  model: 'plamo-3.1-prime',
 });
 ```
 
 Notes:
 - PLaMo uses OpenAI-compatible Chat Completions at `https://api.platform.preferredai.jp/v1/chat/completions`.
-- Supported models: `plamo-3.0-prime` (default), `plamo-3.1-prime`.
-- PLaMo 3.1 Prime (`plamo-3.1-prime`) uses the same endpoint, context window (262,144 tokens), and `reasoning_effort` values as 3.0 Prime. PLaMo's web search option (`web_search_options`) and the separate Deep Research model on the Responses API are not wired into this provider.
+- The default is `plamo-3.1-prime`. You can still select `plamo-3.0-prime` explicitly. The PLaMo API will discontinue 3.0 Prime on January 31, 2027 and route subsequent requests for that ID to 3.1 Prime. The SDK sends the selected ID unchanged to both official and custom endpoints. [PLaMo API reference](https://docs.plamo.preferredai.jp/en/api).
+- Both models use the same endpoint and reasoning levels, with a 262,144-token context window and a 20,480-token output limit. PLaMo's web search option (`web_search_options`) and the separate Deep Research model on the Responses API are not wired into this provider.
 - `plamo-2.2-prime` remains exported for source compatibility, but is no longer advertised because PLaMo documents its 2026-09-30 retirement and replacement by `plamo-3.0-prime`.
 - `reasoning_effort` can be set to `none` or `medium` for reasoning-capable PLaMo models. The package explicitly sends `none` by default for responsive chat, including direct `PlamoChatService` construction. Set `medium` to opt into reasoning.
 - Vision is not advertised as supported by this provider.
@@ -1894,7 +1903,7 @@ Currently, the following AI providers are built-in:
 - **OpenAI-Compatible**: Supports arbitrary local/self-hosted model IDs via OpenAI-compatible endpoints. Vision capability is treated as `unknown` unless your app knows the endpoint-specific model catalog.
 - **Gemini**: Gemini 4 Neon (`gemini-4-neon`, explicit paid option with low default), Gemini 4 Hydrogen (`gemini-4-hydrogen`, explicit option with a rate-limited free tier), Gemini 4 Carbon (`gemini-4-carbon`) and Gemini 4 Argon (`gemini-4-argon`). Argon/Carbon require the paid tier. All four require thinking and default to `low`; Supports recommended models like Gemini 3.8 Flash, Gemini 3.6 Flash, Gemini 3.5 Flash-Lite, Gemini 3.1 Flash-Lite, Gemini 3.1 Pro Preview, Gemini 3 Flash Preview, Gemini 2.5 Flash Lite, Gemma 4 31B IT, and Gemma 4 26B A4B IT. Gemini 3 models default to their lowest supported thinking level for chat-style responses. Gemini 3.8 Flash, Gemini 3.7 Flash, and Gemini 3 Pro use low because they do not support minimal; other Gemini 3 Flash models use minimal. Deprecated lifecycle models such as Gemini 3.7 Flash, Gemini 3.5 Flash, Gemini 3.1 Flash-Lite Preview, Gemini 3 Pro Preview, and Gemini 2.5 Flash Lite Preview remain exported for explicit use.
 - **Claude**: Claude Haiku 5.5 (`claude-haiku-5-5`, explicit), Claude Opus 5.5 (`claude-opus-5-5`), Claude Sonnet 5.5 (`claude-sonnet-5-5`), Claude Fable 5.1 (`claude-fable-5-1`), and Claude Fable 5.2 (`claude-fable-5-2`, explicit); Supports current Claude API model IDs including Claude Fable 5, Claude Opus 5, Claude Sonnet 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Opus 4.5, Claude Sonnet 4.6, and Claude Haiku 4.5. Adjustable `reasoning_effort` is sent as `output_config.effort` only for models that support it; refusal metadata is preserved as a terminal completion.
-- **OpenRouter**: Gemini 4 Neon (`google/gemini-4-neon`, explicit paid option), Gemini 4 Hydrogen (`google/gemini-4-hydrogen`), Muse Ember, Inkling 2 Small, Hy4 Flash, Qwen4 Max, GPT-6.2 Sol/Astra, and Inkling 2 Mini are explicit image-capable options. Additional explicit options: GPT Luna/Terra tier aliases, DeepSeek/GLM Flash aliases, MiMo V2.6 Pro, Hy4, Command A+, Seed 2.1 Turbo, Nemotron 3.5 Super VL (paid), and Sakana Namazu; Gemini 4 Carbon (`google/gemini-4-carbon`) and Gemini 4 Argon (`google/gemini-4-argon`), explicit paid options with mandatory reasoning and package default `low`, Mistral Large 4 (`mistralai/mistral-large-4-0`, explicit public preview), Ling 3.1 Flash (text-only, explicit), Solar Mini 4.5, Solar Pro 4, MiMo V2.6 Flash, GPT-6.1 Sol, GPT-6 Sol/Luna/Astra/Pro, Claude Sonnet 5.5/Opus 5.5, Grok 4.7, Claude Fable 5.1/5.2, DeepSeek V4.1 Flash, Gemini 3.8 Flash, Qwen3.8 Max, Muse Spark 1.3; Supports a curated OpenRouter model list (OpenAI/Claude/Gemini/Z.ai/xAI/Kimi/DeepSeek/Qwen), including GLM-5.3/FlashX, Qwen3.8 Flash, DeepSeek V4 Flash Vision Exp, Claude Sonnet 5/Opus 4.8, and Kimi K2.6. See the OpenRouter section for model IDs. Explicit options also include `nvidia/nemotron-3.5-lightning` (text-only), `qwen/qwen3.8-27b`, and `qwen/qwen3.8-omni-flash` (image input). The default is `google/gemma-4-31b-it:free`; `nvidia/nemotron-3.5-super-vl:free` is also listed as a free model. Additional models: `anthropic/claude-haiku-5.5`, `deepseek/deepseek-v4.1-flash-1017`, `moonshotai/kimi-k3.1-pro`, `minimax/minimax-m3.1-flash`, `inclusionai/ling-3.0-flash-vl`. `openai/gpt-6.1-terra` is also an explicit option.
+- **OpenRouter**: Gemini 4 Neon (`google/gemini-4-neon`, explicit paid option), Gemini 4 Hydrogen (`google/gemini-4-hydrogen`), Step 5, Muse Ember, Inkling 2 Small, Hy4 Flash, Qwen4 Max, GPT-6.2 Sol/Astra, and Inkling 2 Mini are explicit image-capable options. Additional explicit options: GPT Luna/Terra tier aliases, DeepSeek/GLM Flash aliases, MiMo V2.6 Pro, Hy4, Command A+, Seed 2.1 Turbo, Nemotron 3.5 Super VL (paid), and Sakana Namazu; Gemini 4 Carbon (`google/gemini-4-carbon`) and Gemini 4 Argon (`google/gemini-4-argon`), explicit paid options with mandatory reasoning and package default `low`, Mistral Large 4 (`mistralai/mistral-large-4-0`, explicit public preview), Ling 3.1 Flash (text-only, explicit), Solar Mini 4.5, Solar Pro 4, MiMo V2.6 Flash, MiMo V2.6 Flash MOPD, GPT-6.1 Sol, GPT-6 Sol/Luna/Astra/Pro, Claude Sonnet 5.5/Opus 5.5, Grok 4.7, Claude Fable 5.1/5.2, DeepSeek V4.1 Flash, Gemini 3.8 Flash, Qwen3.8 Max, Muse Spark 1.3; Supports a curated OpenRouter model list (OpenAI/Claude/Gemini/Z.ai/xAI/Kimi/DeepSeek/Qwen), including GLM-5.3/FlashX, Qwen3.8 Flash, DeepSeek V4 Flash Vision Exp, Claude Sonnet 5/Opus 4.8, and Kimi K2.6. See the OpenRouter section for model IDs. Explicit options also include `nvidia/nemotron-3.5-lightning` (text-only), `qwen/qwen3.8-27b`, and `qwen/qwen3.8-omni-flash` (image input). The default is `google/gemma-4-31b-it:free`; `nvidia/nemotron-3.5-super-vl:free` is also listed as a free model. Additional models: `anthropic/claude-haiku-5.5`, `deepseek/deepseek-v4.1-flash-1017`, `moonshotai/kimi-k3.1-pro`, `minimax/minimax-m3.1-flash`, `inclusionai/ling-3.0-flash-vl`. `openai/gpt-6.1-terra` is also an explicit option.
 - **Z.ai**: Supports GLM-5.3/GLM-5.2/GLM-5.1/GLM-5/GLM-5-Turbo and GLM-4.7/4.6 text models, plus GLM-5.3-FlashX/GLM-5.3-Flash/GLM-5V-Turbo/GLM-4.6V vision models. GLM-5.3 always thinks and defaults to `low`; GLM-5.2 defaults to `none`.
 - **xAI**: Supports Grok 4.7, Grok 4.6, Grok 4.5, Grok 4.3, and Grok 4.20 Reasoning/Non-Reasoning with vision. Grok 4.7/4.6/4.5 use package-default `reasoning_effort: 'low'`; Grok 4.3 defaults to `none`.
 - **Kimi**: Kimi K3.1 Pro (`kimi-k3.1-pro`, default) and Highspeed (`kimi-k3.1-pro-highspeed`) support image input, tools, streaming, and the same reasoning controls as K3. Also supports Kimi K3 (`kimi-k3`, `low` / `high` / `max` reasoning with `low` as the package default), all with vision support. K2 series models (`kimi-k2.6`, `kimi-k2.7-code`, `kimi-k2.7-code-highspeed`) are deprecated ahead of Kimi's December 2026 retirement
@@ -1902,7 +1911,7 @@ Currently, the following AI providers are built-in:
 - **Mistral**: Supports the Ministral 3 family (`ministral-3b-2512`, `ministral-8b-2512`, `ministral-14b-2512`) and current Mistral generalist models, with streaming and vision support. Adjustable `reasoning_effort` is only sent for supported models. GLM-5.3 (`zai-glm-5-3`) is an explicit text-only option; GLM-5.3 Flash (`zai-glm-5-3-flash`) is an explicit image-capable option with `low`/`high`/`max` reasoning and package default `low`. Mistral Large 4 (`mistral-large-4-0`) is an explicit generally available option; deprecated `mistral-large-2512` is no longer advertised.
 - **Sakana AI**: Supports Fugu (`fugu`), Fugu Ultra (`fugu-ultra-v1.1`), and vision-capable Sakana Namazu (`sakana-namazu`) via OpenAI-compatible Chat Completions. Namazu thinking defaults to disabled for responsive chat.
 - **Sarashina**: Beta backend-only text, streaming, tools and encrypted reasoning replay. Nano is the lightweight chat default; Mini and Mini Thinking are explicit choices. See the Sarashina section for credentials, data-use terms and output limits.
-- **PLaMo**: Supports PLaMo 3.0 Prime (`plamo-3.0-prime`, default) and PLaMo 3.1 Prime (`plamo-3.1-prime`) via OpenAI-compatible Chat Completions; the retiring 2.2 constant remains exported for compatibility.
+- **PLaMo**: Supports PLaMo 3.1 Prime (`plamo-3.1-prime`, default) and PLaMo 3.0 Prime (`plamo-3.0-prime`) via OpenAI-compatible Chat Completions. The retired 2.2 constant remains exported for compatibility.
 - **Gemini Nano**: Chrome built-in AI (LanguageModel API). Runs on-device with no API key required. Web pages require Chrome 148+ on a supported desktop device; no Chrome flags are required. Streams when Chrome exposes `promptStreaming()`; no vision support.
 
 ## License

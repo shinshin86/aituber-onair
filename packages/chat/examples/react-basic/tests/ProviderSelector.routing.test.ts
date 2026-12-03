@@ -551,6 +551,23 @@ describe('ProviderSelector rendered configuration for recent models', () => {
   );
 });
 
+it('selects PLaMo 3.1 Prime by default and sends 3.0 Prime when chosen', async () => {
+  await renderApp();
+  await click(button('PLaMo', 'provider'));
+  const choices = Array.from(
+    container.querySelectorAll('.model-item .model-name'),
+    (node) => node.textContent,
+  );
+  expect(choices).toEqual(['PLaMo 3.1 Prime', 'PLaMo 3.0 Prime']);
+  expect(button('PLaMo 3.1 Prime', 'model').getAttribute('aria-pressed')).toBe(
+    'true',
+  );
+  await click(button('PLaMo 3.0 Prime', 'model'));
+  await changeInput('#api-key', 'test-ui-key');
+  await sendMessage();
+  expect(requestBody().model).toBe('plamo-3.0-prime');
+});
+
 describe('Retired model choices', () => {
   it.each([
     ['openai', OPENAI_DEPRECATED_MODELS],

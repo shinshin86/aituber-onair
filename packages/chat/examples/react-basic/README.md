@@ -127,6 +127,7 @@ built-in model status is `available`.
 **OpenAI**
 - Models: GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.1 Terra, GPT-6.1 Sol, GPT-6 Astra, GPT-6 Sol, GPT-6 Luna, GPT-5.6 (Sol/Terra/Luna), GPT-5.5, GPT-5.4 Pro, GPT-5.4, GPT-5.4 Mini
 - Default: GPT-5.6 Luna. Models that OpenAI has deprecated or shut down (GPT-4o, GPT-4o Mini, GPT-4.1, GPT-4.1 Mini, GPT-5, GPT-5 Mini/Nano, GPT-5.1, GPT-5.4 Nano, GPT-4.1 Nano, o1, o1-mini, o3-mini) are no longer selectable.
+- For recommended replacements and shutdown dates, see [OpenAI's deprecation schedule](https://developers.openai.com/api/docs/deprecations).
 - Verbosity: defaults to `low` for concise replies, including after switching providers. Select `medium` or `high` for more detail, or choose a GPT-5 preset to use its verbosity setting.
 - Vision: Current image-capable OpenAI models
 - Best for: General purpose, code generation, advanced reasoning
@@ -239,6 +240,9 @@ streaming. The default stays Gemma 4 31B IT (Free).
 | `bytedance-seed/seed-2-1-turbo` | Visibility only; no effort or token budget |
 | `nvidia/nemotron-3.5-super-vl` | Visibility only; no effort or token budget |
 | `sakana/sakana-namazu` | none, high (none) |
+| `stepfun/step-5` | max, xhigh, high, medium, low (low) |
+
+Select Step 5 (`stepfun/step-5`) for text or image input, streaming, and tools. The sample starts at `low` for responsive chat. OpenRouter defaults to `max`. Step 5 requires reasoning and has no reasoning token budget control. [OpenRouter model details](https://openrouter.ai/stepfun/step-5).
 
 This group uses the existing OpenRouter API key and Chat Completions endpoint.
 GPT-6.2 Sol and Astra require reasoning; the package starts at `low` instead
@@ -357,7 +361,7 @@ as well. Search/Fetch APIs are not exposed by this example.
 - Best for: Mistral Chat Completions with streaming and optional adjustable reasoning
 
 **PLaMo**
-- Models: PLaMo 3.0 Prime. The retiring 2.2 constant remains exported for source compatibility but is not shown in the selector.
+- The selector starts on PLaMo 3.1 Prime. You can also choose PLaMo 3.0 Prime. The PLaMo API will discontinue 3.0 on January 31, 2027 and route later requests for its ID to 3.1. [PLaMo API reference](https://docs.plamo.preferredai.jp/en/api).
 - Vision: Not supported by this provider
 - Best for: Japanese-focused chat through PLaMo's OpenAI-compatible API
 
@@ -564,6 +568,8 @@ Solar starts at `none`. Its other effort settings are `low`, `medium`, `high`,
 `xhigh`, and `max`. Both omit reasoning token budgets. MiMo also omits effort
 fields and uses the provider's reasoning defaults. These choices use the direct `https://openrouter.ai/api/v1/chat/completions`
 endpoint without a provider proxy.
+
+To use the higher-priced MOPD variant, select `xiaomi/mimo-v2.6-flash-mopd` in the OpenRouter picker. Like regular Flash, it accepts text and images, supports streaming and tool calls, and exposes only the **Include Reasoning** checkbox for reasoning settings. [OpenRouter model details](https://openrouter.ai/xiaomi/mimo-v2.6-flash-mopd).
 
 ### Ling 3.1 Flash on OpenRouter
 

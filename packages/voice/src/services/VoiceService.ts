@@ -323,7 +323,7 @@ export interface GeminiTtsVoiceServiceOptions
   engineType: 'geminiTts';
   /** Custom Gemini API endpoint URL */
   geminiTtsApiUrl?: string;
-  /** Gemini TTS model (default: gemini-3.8-flash-tts). Legacy 3.1/2.5 previews have earliest shutdown on 2026-11-17. */
+  /** Gemini TTS model (default: gemini-3.8-flash-tts). The earliest possible shutdown date for the 3.1/2.5 previews is 2026-12-18. */
   geminiTtsModel?: GeminiTtsModel;
   /** Gemini preview TTS language code (default: ja-JP; 3.8 auto-detects) */
   geminiTtsLanguageCode?: string;

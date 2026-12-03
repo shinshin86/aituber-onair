@@ -355,7 +355,7 @@ describe('ChatServiceFactory', () => {
       ]);
 
       const plamoModels = ChatServiceFactory.getSupportedModels('plamo');
-      expect(plamoModels).toEqual(['plamo-3.0-prime', 'plamo-3.1-prime']);
+      expect(plamoModels).toEqual(['plamo-3.1-prime', 'plamo-3.0-prime']);
     });
   });
 

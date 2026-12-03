@@ -16,6 +16,7 @@ import {
   MODEL_XIAOMI_MIMO_V2_6_PRO,
   MODEL_TENCENT_HY4,
   MODEL_TENCENT_HY4_FLASH,
+  MODEL_STEPFUN_STEP_5,
   MODEL_COHERE_COMMAND_A_PLUS,
   MODEL_BYTEDANCE_SEED_2_1_TURBO,
   MODEL_NVIDIA_NEMOTRON_3_5_SUPER_VL,
@@ -145,6 +146,7 @@ import {
   MODEL_UPSTAGE_SOLAR_PRO4,
   MODEL_UPSTAGE_SOLAR_MINI_4_5,
   MODEL_XIAOMI_MIMO_V2_6_FLASH,
+  MODEL_XIAOMI_MIMO_V2_6_FLASH_MOPD,
   MODEL_OPENAI_GPT_6_1_SOL,
   MODEL_OPENAI_GPT_6_2_SOL,
   MODEL_OPENAI_GPT_6_2_ASTRA,
@@ -240,8 +242,8 @@ import {
   MODEL_FUGU_ULTRA_V1_1,
   MODEL_SAKANA_NAMAZU,
   // PLaMo models
-  MODEL_PLAMO_3_0_PRIME,
   MODEL_PLAMO_3_1_PRIME,
+  MODEL_PLAMO_3_0_PRIME,
   // Gemini Nano models
   MODEL_GEMINI_NANO,
   isKimiReasoningEffortModel,
@@ -645,6 +647,12 @@ export const allModels: ProviderModel[] = [
   {
     id: MODEL_XIAOMI_MIMO_V2_6_FLASH,
     name: 'MiMo V2.6 Flash',
+    provider: 'openrouter',
+    default: false,
+  },
+  {
+    id: MODEL_XIAOMI_MIMO_V2_6_FLASH_MOPD,
+    name: 'MiMo V2.6 Flash MOPD',
     provider: 'openrouter',
     default: false,
   },
@@ -1401,14 +1409,14 @@ export const allModels: ProviderModel[] = [
 
   // PLaMo models
   {
-    id: MODEL_PLAMO_3_0_PRIME,
-    name: 'PLaMo 3.0 Prime',
+    id: MODEL_PLAMO_3_1_PRIME,
+    name: 'PLaMo 3.1 Prime',
     provider: 'plamo',
     default: true,
   },
   {
-    id: MODEL_PLAMO_3_1_PRIME,
-    name: 'PLaMo 3.1 Prime',
+    id: MODEL_PLAMO_3_0_PRIME,
+    name: 'PLaMo 3.0 Prime',
     provider: 'plamo',
     default: false,
   },
@@ -1537,6 +1545,12 @@ export const allModels: ProviderModel[] = [
   {
     id: MODEL_OPENROUTER_SAKANA_NAMAZU,
     name: 'Sakana Namazu (OpenRouter)',
+    provider: 'openrouter',
+    default: false,
+  },
+  {
+    id: MODEL_STEPFUN_STEP_5,
+    name: 'Step 5',
     provider: 'openrouter',
     default: false,
   },

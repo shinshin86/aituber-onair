@@ -40,8 +40,8 @@ interface GeminiInteractionResponse {
 /**
  * Gemini TTS voice synthesis engine.
  * Uses the Gemini API with API key authentication. Defaults to Gemini 3.8 Flash TTS.
- * Legacy 3.1/2.5 preview TTS models are deprecated, with earliest shutdown
- * on 2026-11-17; select a 3.8 model for new integrations.
+ * The 3.1/2.5 TTS previews are deprecated. Their earliest possible shutdown
+ * date is 2026-12-18. Use a 3.8 model for new integrations.
  */
 export class GeminiTtsEngine implements VoiceEngine {
   private baseUrl: string = GEMINI_TTS_API_URL;

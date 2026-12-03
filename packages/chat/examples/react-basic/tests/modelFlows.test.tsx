@@ -172,6 +172,12 @@ const modelCases = [
     ],
     ['Qwen4 Max', 'qwen/qwen4-max', ['xhigh', 'high', 'low', 'none'], 'none'],
     [
+      'Step 5',
+      'stepfun/step-5',
+      ['max', 'xhigh', 'high', 'medium', 'low'],
+      'low',
+    ],
+    [
       'GPT-6.2 Sol (OpenRouter)',
       'openai/gpt-6.2-sol',
       ['max', 'xhigh', 'high', 'medium', 'low'],
@@ -598,6 +604,30 @@ describe('React sample model-to-transport flows (mock network only)', () => {
       ]);
     },
   );
+
+  it('selects each MiMo Flash variant with its own ID and omits inherited reasoning controls', async () => {
+    await chooseButton('.provider-item', 'OpenRouter');
+    await chooseButton('.model-item', 'Kimi K2.6 (OpenRouter)');
+    await change('#api-key', FAKE_KEY);
+    await change('#openrouter-reasoning-effort', 'high');
+    await change('#openrouter-reasoning-max-tokens', '512');
+    for (const [label, model] of [
+      ['MiMo V2.6 Flash MOPD', 'xiaomi/mimo-v2.6-flash-mopd'],
+      ['MiMo V2.6 Flash', 'xiaomi/mimo-v2.6-flash'],
+    ]) {
+      await chooseButton('.model-item', label);
+      expect(
+        container.querySelector('#openrouter-reasoning-effort'),
+      ).toBeNull();
+      expect(
+        container.querySelector('#openrouter-reasoning-max-tokens'),
+      ).toBeNull();
+      expect(element<HTMLInputElement>('#image-upload').disabled).toBe(false);
+      await completeReply(OPENROUTER);
+      expect(requests.at(-1)!.body).toMatchObject({ model, stream: true });
+      expect(requests.at(-1)!.body.reasoning).toEqual({ exclude: true });
+    }
+  });
 
   it('uses Hy4 Flash without borrowing the base Hy4 effort or image metadata for near matches', async () => {
     await chooseButton('.provider-item', 'OpenRouter');

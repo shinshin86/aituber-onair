@@ -13,13 +13,13 @@ export const MODEL_GPT_6_SOL = 'gpt-6-sol';
 export const MODEL_GPT_6_LUNA = 'gpt-6-luna';
 
 // gpt model
-/** @deprecated OpenAI shuts it down on December 11, 2026. Use MODEL_GPT_5_6_LUNA. */
+/** @deprecated OpenAI shuts it down on December 11, 2026. Use MODEL_GPT_6_LUNA. */
 export const MODEL_GPT_5_NANO = 'gpt-5-nano';
-/** @deprecated OpenAI shuts it down on December 11, 2026. Use MODEL_GPT_5_6_TERRA. */
+/** @deprecated OpenAI shuts it down on December 11, 2026. Use MODEL_GPT_6_1_TERRA. */
 export const MODEL_GPT_5_MINI = 'gpt-5-mini';
-/** @deprecated OpenAI shuts it down on December 11, 2026. Use MODEL_GPT_5_6_SOL. */
+/** @deprecated OpenAI shuts it down on December 11, 2026. Use MODEL_GPT_6_2_SOL. */
 export const MODEL_GPT_5 = 'gpt-5';
-/** @deprecated OpenAI shuts it down on April 1, 2027. Use MODEL_GPT_6_SOL. */
+/** @deprecated OpenAI shuts it down on April 1, 2027. Use MODEL_GPT_6_2_SOL. */
 export const MODEL_GPT_5_1 = 'gpt-5.1';
 export const MODEL_GPT_5_4 = 'gpt-5.4';
 export const MODEL_GPT_5_5 = 'gpt-5.5';
