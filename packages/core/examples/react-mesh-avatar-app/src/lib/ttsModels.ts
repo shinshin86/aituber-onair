@@ -32,7 +32,7 @@ export function getTtsModelLabel(model: string): string {
       'gemini-2.5-pro-preview-tts',
     ].includes(model)
   ) {
-    return `${model} （非推奨・最短で2026-11-17に提供終了）`;
+    return `${model} （非推奨・最短で2026-12-18に提供終了）`;
   }
   if (model === 's1')
     return 's1（非推奨・2026-12-31に提供終了・タグを角括弧形式へ移行）';

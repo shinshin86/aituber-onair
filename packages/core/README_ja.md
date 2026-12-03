@@ -1,8 +1,15 @@
 # AITuber OnAir Core
 
-### Chat 0.73.0・Voice 0.31.0
+### Chat 0.74.0・Voice 0.32.0
 
-Core 0.26.34は公開済みのChat 0.73.0とVoice 0.31.0を利用します。
+Core 0.26.35 は Chat 0.74.0 と Voice 0.32.0 を使います。OpenRouter では、ストリーミングとツール呼び出しに対応するモデルが3つ増えました。
+Solar Mini 4.5（`upstage/solar-mini-4-5`）はテキスト入力に、Step 5（`stepfun/step-5`）と MiMo V2.6 Flash MOPD（`xiaomi/mimo-v2.6-flash-mopd`）は画像入力にも対応します。
+PLaMo の既定モデルは `plamo-3.1-prime` です。保存済みの OpenRouter モデルの移行先は[移行表](../chat/README.ja.md#openrouter-の廃止モデル)で確認できます。
+
+OpenRouter の音声設定で Voxtral TTS 3（`mistralai/voxtral-mini-tts-3-0`）を選ぶと、モデル別の音声一覧から日本語音声の Haruto（`voice_3133`）を選べます。出力形式は MP3 です。
+
+### Gemini 4 Neon までのモデル更新
+
 Gemini 4 Neonは画像入力・ストリーミング・ツールに対応する有料の明示選択肢で、2つの経路で使えます。
 Gemini公式（`gemini-4-neon`、`MODEL_GEMINI_4_NEON`）は`low`（パッケージの初期値）・`medium`・`high`、
 OpenRouter（`google/gemini-4-neon`、`MODEL_GOOGLE_GEMINI_4_NEON`）はこれに加えて`xhigh`を選べます。
@@ -46,11 +53,8 @@ long decodeと自動継続生成は実装していません。
 | --- | --- |
 | `meta/muse-ember` | max, xhigh, high, medium, low, minimal（`minimal`） |
 | `thinkingmachines/inkling-2-small` | max, high, medium, low, minimal（`minimal`） |
-| `nex-agi/nex-n2.6` | high, medium（`medium`）。思考は無効化できません |
-| `inclusionai/ling-3.2-flash:free` | 推論レベルの選択なし。プロバイダー既定を使用 |
 
-これらのモデルに推論トークン予算は設定できません。Lingは`:free`付きの正確なIDを使い、
-`includeReasoning`による表示設定は維持します。音声・動画・ファイル入力は追加していません。
+これらのモデルに推論トークン予算は設定できません。音声・動画・ファイル入力は追加していません。
 詳しくは[Chatのドキュメント](../chat/README.ja.md)を参照してください。
 
 Claude Fable 5.2（`claude-fable-5-2`、OpenRouterでは`anthropic/claude-fable-5.2`）、
@@ -127,9 +131,11 @@ TTS 設定を持つ全10 React サンプルでは、Vite の dev / preview proxy
 
 ### OpenRouter TTS の設定
 
-`engineType: 'openRouter'`、OpenRouter の API キー、`openRouterModel`（`microsoft/mai-voice-2.1` または `microsoft/mai-voice-2.1-flash`）、そのモデルの一覧にある音声 ID（例: `en-US-Harper:MAI-Voice-2.1`）を指定します。モデルは必ず明示的に選びます。Core は `OpenRouterEngine`、`OpenRouterTtsModel`、設定型、`OPENROUTER_TTS_API_URL` / `OPENROUTER_MODELS_API_URL` を再エクスポートします。`getVoiceEngineVoiceList('openRouter', { openRouterModel })` は、指定したモデルの音声だけを返します。どちらのモデルも SLA のない公開プレビュー版で、本番利用は推奨されていません。2026年10月1日時点の一覧に日本語の音声はありませんでした。
+`engineType: 'openRouter'`、API キー、`openRouterModel`、モデルの音声一覧にある `speaker` ID を指定します。Voxtral TTS 3 で日本語の MP3 音声を生成するには、モデルを `mistralai/voxtral-mini-tts-3-0` に設定し、一覧から Haruto（`voice_3133`）を選びます。Microsoft の MAI モデルは SLA のない公開プレビュー版で、2026年10月1日時点の一覧に日本語音声はありませんでした。
 
-TTS 設定を持つ全10 React サンプルに OpenRouter エンジンを追加しました。プレビュー版のモデルは自動では選ばれません。モデルを選ぶとそのモデルの音声一覧を取得し、英語の音声が選ばれます。別の音声にも変更できます。モデルを変えると、新しいモデルの音声から選び直します。TTS 側の API キー欄は LLM 設定の OpenRouter 用キーを共有するため、入力は1回で済みます。サンプルはブラウザから OpenRouter を直接呼び出すため、API キーはページから見える状態になります。共有するアプリでは自前のバックエンドを用意してください。直接呼び出せるかどうかは提供元の CORS ポリシーによります。
+Core は `OpenRouterEngine`、`OpenRouterTtsModel`、設定型、`OPENROUTER_TTS_API_URL`、`OPENROUTER_MODELS_API_URL` を再エクスポートします。`getVoiceEngineVoiceList('openRouter', { openRouterModel })` は指定したモデルの音声一覧を返します。React サンプルでは、音声設定でモデルを選ぶと、そのモデルで使える音声を選べます。チャットにも OpenRouter を使う場合は同じ API キーを利用できます。
+
+サンプルはブラウザから OpenRouter を直接呼び出すため、API キーはページから見える状態になります。共有するアプリでは自前のバックエンドを用意してください。直接呼び出せるかどうかは提供元の CORS ポリシーによります。
 
 ## 目次
 
@@ -1357,7 +1363,7 @@ AITuberOnAirCoreは以下の音声エンジンに対応しています：
 - **AivisSpeech**: AIを活用した音声合成
 - **Aivis Cloud**: SSMLサポート、感情強度制御、複数出力形式（WAV、FLAC、MP3、AAC、Opus）対応の高品質日本語音声合成サービス
 - **OpenAI TTS**: OpenAIのText-to-Speech API
-- **Gemini TTS**: Gemini API ベースの音声合成。`gemini-3.1-flash-tts-preview` を含む preview TTS モデル切り替えと、スタイル / audio-tag プロンプトに対応
+- **Gemini TTS**: スタイルと音声タグを指定できます。3.1・2.5 系の TTS プレビューは最短で2026年12月18日に提供終了予定です。[Gemini の提供終了予定](https://aistudio.google.com/docs/deprecations)。
 - **xAI TTS**: codec、sample rate、bit rate を切り替え可能な xAI の音声合成
 - **Unreal Speech**: Unreal Speech v8 `/stream` エンドポイントを使う音声合成。bitrate、speed、pitch、codec、temperature を指定可能
 - **ElevenLabs**: ElevenLabs Text to Speech API。model、output format、language code、voice settings、text normalization を指定可能
@@ -1533,7 +1539,7 @@ OpenRouter API、DeepSeek API、Mistral API、Sakana AI、Sarashina、PLaMo が�
 
 - **Sakana AI**: first-class `sakana` provider として Fugu（`fugu`）、正確な Fugu Ultra v1.1 ID（`fugu-ultra-v1.1`）、日本語特化かつ Vision 対応の Sakana Namazu（`sakana-namazu`）をサポート。Namazu は応答性重視で任意の thinking をデフォルト無効とし、chat template option から明示的に有効化できます。旧 alias は compatibility export として残します。ブラウザ例では CORS により disabled 表示にしています
 - **Sarashina**: バックエンド専用の無償ベータ API。テキスト、streaming、tools に対応し、軽量な Nano が既定モデルです。Mini と Mini Thinking は明示して選べます。キーをサーバーで管理するため、ブラウザ例では選択を無効にします。返された assistant の暗号化 reasoning を会話履歴に保持してください。[API ドキュメント](https://docs.sarashina.ai/)、[データ利用規約](https://sarashina.ai/terms)。
-- **PLaMo**: first-class `plamo` provider として PLaMo 3.0 Prime（`plamo-3.0-prime`）とPLaMo 3.1 Prime（`plamo-3.1-prime`）に対応します。提供終了したPLaMo 2.2 Primeの定数は互換用に残します
+- **PLaMo**: 既定モデルは `plamo-3.1-prime` です。`plamo-3.0-prime` は2027年1月31日の提供終了予定日まで明示的に指定できます。提供終了した 2.2 Prime の定数は互換用に残しています。
 - **Z.ai**: GLM-5.3、Vision 対応の GLM-5.3 Flash、GLM-5.2、GLM-5.1、GLM-5/GLM-5-Turbo（テキスト専用）、GLM-5V-Turbo（Vision 対応）、GLM-4.7、GLM-4.7 Flash/FlashX、GLM-4.6、GLM-4.6V、GLM-4.6V Flash/FlashX をサポート。GLM-5.3 系は thinking 常時有効で `low`、`high`、`max` のみを公開し、応答性重視で最小の `low` を既定値にします。GLM-5.2 は引き続き `none` が既定値です
 - **Kimi**: Kimi K3.1 Pro（`kimi-k3.1-pro`、既定）、K3.1 Pro Highspeed、K3は画像入力と推論レベル`low` / `high` / `max`に対応します。パッケージ既定は`low`、API既定は`max`です。K2系は非推奨ですが、保存済み設定向けに定数を残します。無効化できるK2のthinkingは既定で無効、K2.7 Code系は有効のままです。
 - **OpenRouter**: Auto Router / Auto Router Beta、Fusion、latest 系 alias、OpenAI GPT-5.6、Claude Fable 5 / Sonnet 5 / Opus 5 / Opus 4.8、Gemini 3.7 / 3.6 / 3.5、Z.ai GLM-5.3 / GLM-5.3 Flash / GLM-5.2、xAI Grok 4.6 / 4.5、Kimi K3 / Kimi K2.6、Qwen3.8 Flash、KAT-Coder V2.5、DeepSeek V4 Flash / V4 Flash Vision Exp / V4 Pro 0813 を含むキュレーション済みモデル一覧をサポート。モデル別の Vision / reasoning control と低レイテンシ既定を引き継ぎ、catalog に存在しない ID は compatibility export のみとします
@@ -2208,7 +2214,7 @@ Deepgramの日本語音声は`flux-ayumi-ja`、`flux-hayato-ja`、`flux-nozomi-j
 
 ### Sarashina and reasoning defaults
 
-Core 0.26.34、Chat 0.73.0、Voice 0.31.0 を使用します。Sarashina は Sakana AI と同様、
+Core 0.26.35、Chat 0.74.0、Voice 0.32.0 を使用します。Sarashina は Sakana AI と同様、
 ブラウザで新しく選べない状態で表示します。アバター例の保存済みプロバイダー、モデル、キーは維持します。Basic はカタログ設定だけを保存します。
 バックエンドではテキスト専用の `sarashina3-nano`（既定）、`sarashina3-mini`、
 `sarashina3.2-mini-thinking` を利用できます。Guard はモデレーション専用なので含めません。

@@ -1,8 +1,18 @@
 # React Basic Example - AITuber OnAir Core
 
-### Chat 0.73.0 and Voice 0.31.0
+### Chat 0.74.0 and Voice 0.32.0
 
-Core 0.26.34 uses published Chat 0.73.0 and Voice 0.31.0.
+Core 0.26.35 uses Chat 0.74.0 and Voice 0.32.0. OpenRouter chat supports three
+more models with streaming and tools. Solar Mini 4.5 (`upstage/solar-mini-4-5`)
+accepts text. Step 5 (`stepfun/step-5`) and MiMo V2.6 Flash MOPD
+(`xiaomi/mimo-v2.6-flash-mopd`) also accept images. PLaMo defaults to
+`plamo-3.1-prime`. For saved OpenRouter IDs, see the [migration table](../../../chat/README.md#retired-openrouter-models).
+
+For OpenRouter speech, select Voxtral TTS 3 (`mistralai/voxtral-mini-tts-3-0`)
+and choose Haruto (`voice_3133`) from its voice catalog for Japanese MP3 audio.
+
+### Gemini 4 Neon and earlier model updates
+
 Gemini 4 Neon is an explicit, paid, image-capable option with streaming and
 tools on two routes. Native Gemini (`gemini-4-neon`, `MODEL_GEMINI_4_NEON`)
 exposes `low` (package default), `medium`, and `high`; OpenRouter
@@ -58,11 +68,8 @@ the provider default:
 | --- | --- |
 | `meta/muse-ember` | max, xhigh, high, medium, low, minimal (`minimal`) |
 | `thinkingmachines/inkling-2-small` | max, high, medium, low, minimal (`minimal`) |
-| `nex-agi/nex-n2.6` | high, medium (`medium`); thinking cannot be disabled |
-| `inclusionai/ling-3.2-flash:free` | No effort selector; provider default |
 
-These routes expose no reasoning token-budget control. Ling uses its exact
-`:free` ID and retains `includeReasoning` display control. Audio, video, and
+These routes expose no reasoning token-budget control. Audio, video, and
 file inputs are not added. See the [Chat documentation](../../../chat/README.md).
 
 Claude Fable 5.2
@@ -95,7 +102,7 @@ Providers whose APIs must not be called directly from this browser example are
 shown disabled: currently Sakana AI and Sarashina. Sarashina API keys must stay
 on a protected backend; use a Node/backend integration.
 
-Core 0.26.34 uses published Chat 0.73.0 and Voice 0.31.0. Select
+Core 0.26.35 uses published Chat 0.74.0 and Voice 0.32.0. Select
 `deepseek-flash` for DeepSeek-V4.1-Flash-1017; this rolling API ID follows
 provider updates. Fish Audio's Model selector includes `drama-3` and
 `drama-3-preview` for one-shot, single-speaker speech. The preview may change;
@@ -342,16 +349,15 @@ Click the "設定" (Settings) button to configure your AI provider:
 - Shown as disabled in this browser example because direct browser requests can fail with CORS
 
 **PLaMo:**
-- PLaMo 3.0 Prime and PLaMo 3.1 Prime
+- PLaMo 3.1 Prime (default) and PLaMo 3.0 Prime
 - Retired PLaMo 2.2 Prime remains a compatibility export
 
 **OpenRouter:**
 - Gemini 4 Neon, Hy4 Flash, Qwen4 Max, GPT-6.2 Sol / Astra, and Inkling 2 Mini
   are explicit image-capable choices; reasoning options follow each model
-- New explicit choices include GPT-6.1 Terra, Claude Haiku 5.5, Mercury 3,
-  DeepSeek V4.1 Flash 1017, Kimi K3.1 Pro, MiniMax M3.1 Flash,
-  Pareto 26.9 / 26.10, Ling 3.0 Flash VL, and Nex N2.5 Pro.
-  Removed catalog IDs remain exported but are excluded from the selector.
+- Solar Mini 4.5 accepts text. Step 5 and MiMo V2.6 Flash MOPD also accept
+  images. See the [retired model migration table](../../../chat/README.md#retired-openrouter-models)
+  when updating a saved ID.
 - Curated multi-provider models, including Auto Router Beta, OpenAI GPT-5.6,
   Claude Fable 5 / Sonnet 5 / Opus 5 / Opus 4.8, Gemini 3.7/3.6/3.5,
   Z.ai GLM-5.3 / GLM-5.3 Flash, Grok 4.6, Kimi K3 / Kimi K2.6,
@@ -853,7 +859,7 @@ example directory for its offline regression suite.
 
 New OpenAI chat settings use `gpt-5.6-luna`. New or blank Gemini TTS settings
 use `gemini-3.8-flash-tts`; explicit saved legacy models still load. Legacy
-3.1/2.5 TTS models have earliest shutdown on 2026-11-17. Cartesia defaults to
+3.1/2.5 TTS models have earliest shutdown on [2026-12-18](https://aistudio.google.com/docs/deprecations). Cartesia defaults to
 `sonic-3.6`, with `sonic-3.5` still selectable.
 
 OpenAI speech settings filter nine or thirteen voices by model and reset an
@@ -873,7 +879,7 @@ Deepgram offers Haley (English) and Ayumi, Hayato, Nozomi, and Sayaka (Japanese)
 
 ### Sarashina and reasoning defaults
 
-This example uses Core 0.26.34 with Chat 0.73.0 and Voice 0.31.0. Sarashina is
+This example uses Core 0.26.35 with Chat 0.74.0 and Voice 0.32.0. Sarashina is
 shown but disabled for new browser selections, like Sakana AI. Avatar apps preserve saved provider, model and key values;
 the Basic example persists only catalog settings. The backend provider offers text-only
 `sarashina3-nano` (default), `sarashina3-mini`, and `sarashina3.2-mini-thinking`;

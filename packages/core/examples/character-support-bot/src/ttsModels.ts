@@ -33,8 +33,8 @@ export function getTtsModelLabel(model: string, language: 'en' | 'ja'): string {
     ].includes(model)
   ) {
     return language === 'ja'
-      ? `${model}（非推奨・最短で2026-11-17に提供終了）`
-      : `${model} (deprecated, earliest shutdown 2026-11-17)`;
+      ? `${model}（非推奨・最短で2026-12-18に提供終了）`
+      : `${model} (deprecated, earliest shutdown 2026-12-18)`;
   }
   if (model === 's1')
     return language === 'ja'

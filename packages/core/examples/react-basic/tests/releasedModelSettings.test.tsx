@@ -2,6 +2,7 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
+import { openrouterModels } from '../src/constants/openrouter';
 import { refreshCatalog } from '../src/openrouterCatalog';
 
 vi.mock('@aituber-onair/voice', async (importOriginal) => {
@@ -78,6 +79,13 @@ describe('released model settings', () => {
     ],
     ['google/gemini-4-neon', ['xhigh', 'high', 'medium', 'low'], 'low'],
     ['tencent/hy4-flash', [], undefined],
+    ['stepfun/step-5', ['max', 'xhigh', 'high', 'medium', 'low'], 'low'],
+    [
+      'upstage/solar-mini-4-5',
+      ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
+      'none',
+    ],
+    ['xiaomi/mimo-v2.6-flash-mopd', [], undefined],
     ['qwen/qwen4-max', ['xhigh', 'high', 'low', 'none'], 'none'],
     [
       'openai/gpt-6.2-sol',
@@ -97,6 +105,7 @@ describe('released model settings', () => {
   ] as const)(
     'propagates %s and only its supported reasoning controls',
     async (model, efforts, defaultEffort) => {
+      expect(openrouterModels).toContain(model);
       vi.stubGlobal(
         'fetch',
         vi.fn().mockResolvedValue({
@@ -106,7 +115,10 @@ describe('released model settings', () => {
               {
                 id: model,
                 architecture: {
-                  input_modalities: ['text', 'image'],
+                  input_modalities:
+                    model === 'upstage/solar-mini-4-5'
+                      ? ['text']
+                      : ['text', 'image'],
                   output_modalities: ['text'],
                 },
                 supported_parameters: ['reasoning', 'tools'],
@@ -146,7 +158,18 @@ describe('released model settings', () => {
 
   it('hides retired OpenRouter models that the catalog still returns', async () => {
     const listed = 'tencent/hy4-flash';
-    const retired = ['nex-agi/nex-n2.6', 'inclusionai/ling-3.2-flash:free'];
+    const retired = [
+      'upstage/solar-mini4',
+      'openai/gpt-5-mini',
+      'openai/gpt-5-nano',
+      'google/gemini-2.5-pro',
+      'google/gemini-2.5-flash',
+      'unbiased/pareto-26.9',
+      'unbiased/pareto-26.10',
+      'nex-agi/nex-n2.5-pro',
+      'nex-agi/nex-n2.6',
+      'inclusionai/ling-3.2-flash:free',
+    ];
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
@@ -171,7 +194,10 @@ describe('released model settings', () => {
       (entry) => entry.textContent,
     );
     expect(ids).toContain(listed);
-    for (const model of retired) expect(ids).not.toContain(model);
+    for (const model of retired) {
+      expect(openrouterModels).not.toContain(model);
+      expect(ids).not.toContain(model);
+    }
   });
 
   it('propagates released selectors and model-specific effort choices', async () => {
@@ -203,6 +229,11 @@ describe('released model settings', () => {
       );
     for (const retired of ['gpt-4o', 'gpt-4o-mini', 'gpt-4.1', 'gpt-4.1-mini'])
       expect(options()).not.toContain(retired);
+    await choose('chatProvider', 'plamo');
+    expect(container.querySelector<HTMLSelectElement>('#model')!.value).toBe(
+      'plamo-3.1-prime',
+    );
+    expect(options()).toContain('plamo-3.0-prime');
     await choose('chatProvider', 'deepseek');
     expect(container.querySelector<HTMLSelectElement>('#model')!.value).toBe(
       'deepseek-flash',
@@ -366,6 +397,38 @@ describe('released model settings', () => {
     await choose('chatProvider', 'openai');
     expect(model.value).toBe('gpt-5.6-luna');
   });
+  it('loads Voxtral voices and displays Haruto for the Japanese catalog ID', async () => {
+    const model = 'mistralai/voxtral-mini-tts-3-0';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          data: [{ id: model, supported_voices: ['voice_3133'] }],
+        }),
+      }),
+    );
+    await act(async () => root.render(<App />));
+    await button('設定');
+    await button('音声設定');
+    await choose('voiceEngine', 'openRouter');
+    const key = container.querySelector<HTMLInputElement>('#voiceApiKey')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        'value',
+      )!.set!.call(key, 'test-only-key');
+      key.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await choose('openRouterTtsModel', model);
+    const speaker =
+      container.querySelector<HTMLSelectElement>('#openRouterSpeaker')!;
+    expect(speaker.value).toBe('voice_3133');
+    expect(speaker.selectedOptions[0].label).toBe(
+      'Haruto (Japanese, voice_3133)',
+    );
+  });
+
   it('renders the new speech guidance in Japanese throughout the basic modal', async () => {
     await refreshCatalog(true);
     await act(async () => root.render(<App />));
@@ -400,7 +463,7 @@ describe('released model settings', () => {
     );
     await choose('voiceEngine', 'geminiTts');
     expect(container.textContent).toContain(
-      '非推奨・最短で2026-11-17に提供終了',
+      '非推奨・最短で2026-12-18に提供終了',
     );
     await choose('voiceEngine', 'fishAudio');
     expect(container.textContent).toContain('2026-12-31に提供終了');

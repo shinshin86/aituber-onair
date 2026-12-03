@@ -90,9 +90,9 @@ describe('admin OpenAI speech models', () => {
     );
   });
   it.each([
-    ['gemini-3.1-flash-tts-preview', '2026-11-17'],
-    ['gemini-2.5-flash-preview-tts', '2026-11-17'],
-    ['gemini-2.5-pro-preview-tts', '2026-11-17'],
+    ['gemini-3.1-flash-tts-preview', '2026-12-18'],
+    ['gemini-2.5-flash-preview-tts', '2026-12-18'],
+    ['gemini-2.5-pro-preview-tts', '2026-12-18'],
     ['s1', '2026-12-31'],
     ['s2.1-pro-free', '2026-11-30'],
   ])('localizes the lifecycle label for %s', (model, date) => {

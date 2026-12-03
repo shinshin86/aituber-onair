@@ -5463,6 +5463,9 @@ const App: React.FC = () => {
                         <option value="qwen/qwen3-tts-1.7b">
                           Qwen3 TTS 1.7B
                         </option>
+                        <option value="mistralai/voxtral-mini-tts-3-0">
+                          Voxtral TTS 3
+                        </option>
                       </select>
                       <div
                         style={{
@@ -5476,6 +5479,7 @@ const App: React.FC = () => {
                         ElevenLabsモデルはMP3形式で返します。
                         Qwen3 TTS 1.7BもMP3形式で、プリセット音声のみ使えます。
                         日本語にはono_annaを選んでください。速度・指示文・参照音声は設定できません。
+                        Voxtral TTS 3の日本語音声にはHarutoを選べます。
                         音声は選択したモデルのカタログから選んでください。
                       </div>
                       <label htmlFor="openRouterSpeaker">Voice:</label>
@@ -5511,7 +5515,11 @@ const App: React.FC = () => {
                         )}
                         {openRouterVoices.map((voice) => (
                           <option key={voice.id} value={voice.id}>
-                            {voice.label}
+                            {openRouterTtsModel ===
+                              'mistralai/voxtral-mini-tts-3-0' &&
+                            voice.id === 'voice_3133'
+                              ? 'Haruto (Japanese, voice_3133)'
+                              : voice.label}
                           </option>
                         ))}
                       </select>
