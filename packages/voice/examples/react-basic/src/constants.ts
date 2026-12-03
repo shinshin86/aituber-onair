@@ -252,11 +252,11 @@ export const GEMINI_TTS_MODELS: Record<string, string> = {
     '3.8 Flash-Lite TTS — Fast, cost-efficient speech',
   'gemini-3.8-flash-tts': '3.8 Flash TTS — Expressive, high-fidelity speech',
   'gemini-3.1-flash-tts-preview':
-    '3.1 Flash TTS Preview — Deprecated, earliest shutdown 2026-11-17',
+    '3.1 Flash TTS Preview — Deprecated, earliest shutdown 2026-12-18',
   'gemini-2.5-flash-preview-tts':
-    'Flash Preview TTS — Deprecated, earliest shutdown 2026-11-17',
+    'Flash Preview TTS — Deprecated, earliest shutdown 2026-12-18',
   'gemini-2.5-pro-preview-tts':
-    'Pro Preview TTS — Deprecated, earliest shutdown 2026-11-17',
+    'Pro Preview TTS — Deprecated, earliest shutdown 2026-12-18',
 };
 
 export const OPENAI_MODELS = ['tts-1', 'tts-1-hd', 'gpt-4o-mini-tts'] as const;

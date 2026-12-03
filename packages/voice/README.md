@@ -710,9 +710,9 @@ Gemini API text-to-speech supports `gemini-3.8-flash-lite-tts` for fast,
 cost-efficient speech and `gemini-3.8-flash-tts` for more expressive speech.
 `gemini-3.8-flash-tts` is the default. Deprecated legacy models
 `gemini-3.1-flash-tts-preview`, `gemini-2.5-flash-preview-tts`, and
-`gemini-2.5-pro-preview-tts` remain selectable for compatibility, with earliest
-shutdown on **2026-11-17**. Use either 3.8 model as the replacement; see
-[Gemini deprecations](https://ai.google.dev/gemini-api/docs/deprecations).
+`gemini-2.5-pro-preview-tts` remain selectable for compatibility. Their earliest
+possible shutdown date is **2026-12-18**. Google recommends either 3.8 model
+as a replacement. [Gemini deprecations](https://aistudio.google.com/docs/deprecations).
 Both 3.8 models use the Interactions API and return WAV audio; preview models
 continue to use `generateContent`.
 

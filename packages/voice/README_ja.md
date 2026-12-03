@@ -697,9 +697,9 @@ model UUID を使う形を維持しています。
 3.8 の2モデルは Interactions API で音声を生成し、WAV を返します。
 既定値は `gemini-3.8-flash-tts` です。従来の `gemini-3.1-flash-tts-preview`、
 `gemini-2.5-flash-preview-tts`、`gemini-2.5-pro-preview-tts` は非推奨です。
-互換性のため `generateContent` 経由で選択できますが、最短で **2026-11-17** に
-提供を終了する予定です。3.8 のどちらかに移行してください。
-[公式の提供終了予定](https://ai.google.dev/gemini-api/docs/deprecations)を参照してください。
+これらのモデルは互換性のため `generateContent` 経由で選択できます。
+提供終了は最も早くて **2026-12-18** です。Google は移行先として
+3.8 のいずれかのモデルを推奨しています。[公式の提供終了予定](https://aistudio.google.com/docs/deprecations)
 
 ```typescript
 const voiceService = new VoiceService({
