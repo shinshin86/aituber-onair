@@ -20,7 +20,7 @@ export interface VoiceEngineVoice {
 
 export interface VoiceEngineVoiceListOptions {
   apiKey?: string;
-  /** Required for OpenRouter: voices are scoped to this exact preview model. */
+  /** Required for OpenRouter to look up voices for the selected model. */
   openRouterModel?: OpenRouterTtsModel;
   /** Full models endpoint, separate from the speech endpoint. */
   openRouterModelsApiUrl?: string;

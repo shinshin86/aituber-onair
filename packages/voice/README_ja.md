@@ -202,6 +202,11 @@ const voiceService = new VoiceService({
 の ID を `speaker` に指定します。単発合成の MP3（`audio/mpeg`）に対応し、
 参照音声・速度・指示文・ストリーミングは提供しません。
 
+Voxtral TTS 3 を使うには、`openRouterModel` に `mistralai/voxtral-mini-tts-3-0` を指定します。
+`speaker` には日本語の男性話者 Haruto の ID（`voice_3133`）や、一覧にある `en_paul_neutral` などを指定できます。
+Mistral に保存した音声を使う場合は、Mistral API が返した ID を指定してください。
+音声は MP3 で取得します。速度パラメーターは送信しません。[OpenRouter のモデル仕様](https://openrouter.ai/api/v1/audio/speech/models/mistralai/voxtral-mini-tts-3-0)・[Mistral の話者一覧](https://docs.mistral.ai/studio/audio/text-to-speech/voices)
+
 互換性のために残しているプレビューモデルも明示選択が必要です。この専用
 エンジンは `microsoft/mai-voice-2.1` と
 `microsoft/mai-voice-2.1-flash` を OpenRouter の
@@ -920,8 +925,8 @@ const voiceService = new VoiceService({
 
 - **OpenRouter TTS（明示選択）**
   - 必須モデル: `openRouterModel`（既定値なし）
-  - 音声: `speaker`（MAI はモデルの末尾を含む完全な ID、ElevenLabs は一覧の音声 ID）
-  - 生成先: `openRouterApiUrl`（MAI の PCM は 24 kHz モノラル WAV に変換、ElevenLabs の MP3 は直接返す）
+  - 音声: `speaker` に選択したモデルの音声 ID を指定
+  - 生成先: `openRouterApiUrl`。MAI の 24 kHz モノラル PCM は WAV に変換し、ElevenLabs、Qwen3 TTS、Voxtral TTS 3 の MP3 はそのまま返します。
   - 一覧取得オプション: `openRouterModel`、任意の `openRouterModelsApiUrl`
 
 - **xAI TTS**

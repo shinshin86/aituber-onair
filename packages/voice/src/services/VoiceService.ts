@@ -149,11 +149,11 @@ export interface OpenAiVoiceServiceOptions extends VoiceServiceCommonOptions {
 
 export interface OpenRouterVoiceServiceOptions
   extends VoiceServiceCommonOptions {
-  /** Dedicated speech endpoint; MAI preview and ElevenLabs models are explicit opt-ins. */
+  /** Dedicated OpenRouter speech endpoint with explicit model selection. */
   engineType: 'openRouter';
   /** Required model selection; there is no automatic fallback. */
   openRouterModel: OpenRouterTtsModel;
-  /** Full speech endpoint or same-origin browser proxy URL. MAI PCM becomes WAV; ElevenLabs returns MP3. */
+  /** Full speech endpoint or same-origin browser proxy URL. */
   openRouterApiUrl?: string;
 }
 

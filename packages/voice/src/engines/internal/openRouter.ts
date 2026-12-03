@@ -11,6 +11,7 @@ export const OPENROUTER_AUDIO_FORMATS = {
   'elevenlabs/eleven-v4': 'mp3',
   'elevenlabs/eleven-v4-turbo': 'mp3',
   'qwen/qwen3-tts-1.7b': 'mp3',
+  'mistralai/voxtral-mini-tts-3-0': 'mp3',
 } as const;
 
 const QWEN3_TTS_PRESET_VOICES = new Set([
@@ -45,6 +46,9 @@ export function isOpenRouterVoice(
   model: OpenRouterTtsModel,
 ): voice is string {
   if (typeof voice !== 'string') return false;
+  if (model === 'mistralai/voxtral-mini-tts-3-0') {
+    return voice.length > 0 && !/[\s:]/.test(voice);
+  }
   if (model === 'qwen/qwen3-tts-1.7b') {
     return QWEN3_TTS_PRESET_VOICES.has(voice);
   }
