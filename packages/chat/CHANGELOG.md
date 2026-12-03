@@ -1,13 +1,24 @@
 # @aituber-onair/chat
 
-## Unreleased
+## 0.74.0
 
-- Add MiMo V2.6 Flash MOPD (`xiaomi/mimo-v2.6-flash-mopd`) as a paid OpenRouter option alongside MiMo V2.6 Flash. It supports text and image input, streaming, and tools. [OpenRouter model details](https://openrouter.ai/xiaomi/mimo-v2.6-flash-mopd).
-- Add Step 5 (`stepfun/step-5`) as an explicit OpenRouter model for text and image input, streaming, and tools. The SDK defaults its mandatory reasoning effort to `low`. [OpenRouter model details](https://openrouter.ai/stepfun/step-5).
-- Update the documented replacements for deprecated GPT-5 models to match [OpenAI's deprecation schedule](https://developers.openai.com/api/docs/deprecations).
-- Change the PLaMo default to `plamo-3.1-prime` in the SDK and React sample. Explicit `plamo-3.0-prime` requests keep their original model ID. The PLaMo API will discontinue 3.0 Prime on January 31, 2027. [PLaMo API reference](https://docs.plamo.preferredai.jp/en/api).
+### Minor Changes
+
 - Add Solar Mini 4.5 (`upstage/solar-mini-4-5`) as an explicit OpenRouter text model with streaming and tools. Its reasoning effort defaults to `none`.
+- Add Step 5 (`stepfun/step-5`) as an explicit OpenRouter model for text and image input, streaming, and tools. The SDK defaults its mandatory reasoning effort to `low`. [OpenRouter model details](https://openrouter.ai/stepfun/step-5).
+- Add MiMo V2.6 Flash MOPD (`xiaomi/mimo-v2.6-flash-mopd`) as a paid OpenRouter option alongside MiMo V2.6 Flash. It supports text and image input, streaming, and tools. [OpenRouter model details](https://openrouter.ai/xiaomi/mimo-v2.6-flash-mopd).
+
+### Behavior Changes
+
+Applications that rely on the PLaMo default or list OpenRouter models from
+`getSupportedModels()` may see different results after upgrading.
+
+- Change the PLaMo default to `plamo-3.1-prime` in the SDK and React sample. Explicit `plamo-3.0-prime` requests keep their original model ID. The PLaMo API will discontinue 3.0 Prime on January 31, 2027. [PLaMo API reference](https://docs.plamo.preferredai.jp/en/api).
 - Retire ten OpenRouter IDs from the supported list and React model picker. OpenRouter lists Solar Mini 4 as expiring on December 3, 2026 and GPT-5 Mini and Nano on December 11, 2026. On December 2, 2026 it listed no endpoints for Gemini 2.5 Pro and Flash, Pareto 26.9 and 26.10, Nex N2.6 and N2.5 Pro, or Ling 3.2 Flash Free. The SDK still exports their constants and sends explicitly configured IDs unchanged. See the [migration table](./README.md#retired-openrouter-models).
+
+### Patch Changes
+
+- Update the documented replacements for deprecated GPT-5 models to match [OpenAI's deprecation schedule](https://developers.openai.com/api/docs/deprecations).
 
 ## 0.73.1
 
