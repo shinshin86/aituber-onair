@@ -205,6 +205,11 @@ such as `ono_anna` for Japanese, as `speaker`. The integration returns
 one-shot MP3 as `audio/mpeg`; reference audio, speed, instructions, and
 streaming are not exposed.
 
+For Voxtral TTS 3, set `openRouterModel` to `mistralai/voxtral-mini-tts-3-0`.
+Set `speaker` to a preset ID such as `voice_3133` (Haruto, Japanese), a catalog
+slug such as `en_paul_neutral`, or the ID returned by Mistral for a saved voice.
+The engine requests MP3 and omits the speed parameter. [OpenRouter model parameters](https://openrouter.ai/api/v1/audio/speech/models/mistralai/voxtral-mini-tts-3-0) · [Mistral voice list](https://docs.mistral.ai/studio/audio/text-to-speech/voices)
+
 Preview models are explicit compatibility options. This dedicated
 engine supports `microsoft/mai-voice-2.1` and
 `microsoft/mai-voice-2.1-flash` through OpenRouter's
@@ -931,8 +936,8 @@ const voiceService = new VoiceService({
 
 - **OpenRouter TTS (explicit opt-in)**
   - Required model: `openRouterModel` (no default)
-  - Voice: `speaker`, a MAI full ID or ElevenLabs catalog slug
-  - Speech endpoint: `openRouterApiUrl`; MAI PCM wrapped as 24 kHz mono WAV, ElevenLabs MP3 returned directly
+  - Voice: `speaker`, the voice ID or slug for the selected model
+  - Speech endpoint: `openRouterApiUrl`. MAI returns 24 kHz mono PCM wrapped as WAV. ElevenLabs, Qwen3 TTS, and Voxtral TTS 3 return MP3.
   - Voice-list options: `openRouterModel`, optional `openRouterModelsApiUrl`
 
 - **xAI TTS**

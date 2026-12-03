@@ -292,6 +292,41 @@ describe('Provider maintenance flows with offline fixtures', () => {
   );
 });
 
+describe('Voxtral voice selection', () => {
+  it('offers Haruto by name only when the selected catalog includes his voice ID', async () => {
+    const model = 'mistralai/voxtral-mini-tts-3-0';
+    await change('engine', 'openRouter');
+    await change('openRouterModel', model);
+    await change('apiKey', 'fake-key');
+    routes.set(modelsRoute, () =>
+      jsonResponse({
+        data: [
+          { id: model, supported_voices: ['en_paul_neutral', 'voice_3133'] },
+        ],
+      }),
+    );
+    await click(openRouterListButton);
+    const speaker = field('speaker') as HTMLSelectElement;
+    expect(speaker.value).toBe('');
+    expect(
+      Array.from(speaker.options).find(
+        (option) => option.value === 'voice_3133',
+      )?.label,
+    ).toBe('Haruto (Japanese, voice_3133)');
+    await change('speaker', 'voice_3133');
+    expect(speaker.value).toBe('voice_3133');
+    expect(button(speakButton).disabled).toBe(false);
+    routes.set(modelsRoute, () =>
+      jsonResponse({
+        data: [{ id: model, supported_voices: ['en_paul_neutral'] }],
+      }),
+    );
+    await click(openRouterListButton);
+    expect(speaker.value).toBe('');
+    expect(speaker.textContent).not.toContain('Haruto');
+  });
+});
+
 describe('Qwen3 preset selection with offline audio', () => {
   it('requires explicit model and voice selection and reaches the MP3 player', async () => {
     const model = 'qwen/qwen3-tts-1.7b';
@@ -1037,6 +1072,7 @@ describe('OpenRouter public-preview model flow with offline fixtures', () => {
       'elevenlabs/eleven-v4',
       'elevenlabs/eleven-v4-turbo',
       'qwen/qwen3-tts-1.7b',
+      'mistralai/voxtral-mini-tts-3-0',
     ]);
 
     await change('apiKey', 'fake-openrouter-key');

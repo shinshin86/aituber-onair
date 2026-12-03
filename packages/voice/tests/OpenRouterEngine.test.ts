@@ -116,28 +116,66 @@ describe('OpenRouterEngine', () => {
     },
   );
 
-  it('sends only the documented Qwen3 text and preset voice fields and returns MP3 bytes', async () => {
-    const mp3 = Uint8Array.of(73, 68, 51, 1, 2).buffer;
+  it.each([
+    ['qwen/qwen3-tts-1.7b', 'ono_anna'],
+    ['mistralai/voxtral-mini-tts-3-0', 'voice_3133'],
+    ['mistralai/voxtral-mini-tts-3-0', 'en_paul_neutral'],
+    ['mistralai/voxtral-mini-tts-3-0', '9fa6cd0d-7173-4b5c-ba01-9dd149a9d220'],
+  ] as const)(
+    'requests MP3 for %s with voice %s and returns the original bytes',
+    async (model, voice) => {
+      const mp3 = Uint8Array.of(73, 68, 51, 1, 2).buffer;
+      const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+        ok: true,
+        status: 200,
+        headers: new Headers({ 'content-type': 'audio/mpeg' }),
+        arrayBuffer: async () => mp3,
+      } as Response);
+      const audio = await createEngine(model).fetchAudio(
+        { message: ' こんにちは ', style: 'happy' },
+        voice,
+        'key',
+      );
+      expect(audio).toBe(mp3);
+      expect(fetchMock).toHaveBeenCalledWith(
+        OPENROUTER_TTS_API_URL,
+        expect.objectContaining({ method: 'POST' }),
+      );
+      expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toEqual({
+        model,
+        input: 'こんにちは',
+        voice,
+        response_format: 'mp3',
+      });
+    },
+  );
+
+  it('trims surrounding whitespace from Voxtral voice IDs', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: true,
       status: 200,
       headers: new Headers({ 'content-type': 'audio/mpeg' }),
-      arrayBuffer: async () => mp3,
+      arrayBuffer: async () => Uint8Array.of(73, 68, 51).buffer,
     } as Response);
-    const model = 'qwen/qwen3-tts-1.7b';
-    const audio = await createEngine(model).fetchAudio(
-      { message: ' こんにちは ', style: 'happy' },
-      'ono_anna',
+    await createEngine('mistralai/voxtral-mini-tts-3-0').fetchAudio(
+      talk,
+      ' voice_3133\n',
       'key',
     );
-    expect(audio).toBe(mp3);
-    expect(fetchMock.mock.calls[0][0]).toBe(OPENROUTER_TTS_API_URL);
-    expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toEqual({
-      model,
-      input: 'こんにちは',
-      voice: 'ono_anna',
-      response_format: 'mp3',
-    });
+    expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string).voice).toBe(
+      'voice_3133',
+    );
+  });
+
+  it('rejects empty Voxtral voice IDs and IDs containing whitespace or a colon before sending', async () => {
+    const { fetchMock } = mockAudioResponse();
+    const engine = createEngine('mistralai/voxtral-mini-tts-3-0');
+    for (const voice of ['', ' ', 'saved voice', 'voice:id']) {
+      await expect(engine.fetchAudio(talk, voice, 'key')).rejects.toMatchObject(
+        { kind: 'configuration' },
+      );
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('rejects non-Qwen presets and malformed Qwen voices before synthesis', async () => {
@@ -190,6 +228,13 @@ describe('OpenRouterEngine', () => {
       ).rejects.toMatchObject({ kind: 'api' });
       await expect(
         createEngine('qwen/qwen3-tts-1.7b').fetchAudio(talk, 'ono_anna', 'key'),
+      ).rejects.toMatchObject({ kind: 'api' });
+      await expect(
+        createEngine('mistralai/voxtral-mini-tts-3-0').fetchAudio(
+          talk,
+          'voice_3133',
+          'key',
+        ),
       ).rejects.toMatchObject({ kind: 'api' });
     },
   );

@@ -54,7 +54,7 @@ The app will open at `http://localhost:3000` with hot reload enabled.
 ### Supported Voice Engines
 
 - **OpenAI TTS** - High-quality voices with API key
-- **OpenRouter TTS** - Explicit opt-in models from Microsoft, ElevenLabs, and Qwen, with model-scoped voice lists; no model is selected by default
+- **OpenRouter TTS** - Explicit opt-in models from Microsoft, ElevenLabs, Qwen, and Mistral, with model-scoped voice lists; no model is selected by default
 - **OpenAI-Compatible TTS** - Self-hosted OpenAI-style endpoints such as Kokoro FastAPI
 - **Inworld TTS** - Non-streaming Inworld REST API with Basic authentication
 - **Gradium TTS** - One-shot Gradium REST API with flagship voice presets
@@ -218,6 +218,11 @@ Select `qwen/qwen3-tts-1.7b` and fetch its voices to use Qwen3 TTS 1.7B.
 Choose `ono_anna` for Japanese speech. It uses one-shot MP3 playback with
 preset voices only; there are no speed, instruction, or reference audio controls.
 
+For Japanese speech with Voxtral TTS 3, choose **Voxtral TTS 3**
+(`mistralai/voxtral-mini-tts-3-0`), enter your OpenRouter API key, click
+**Fetch model voices**, and select **Haruto (Japanese, voice_3133)**. Enter
+Japanese text and click **Speak** for MP3 playback.
+
 Preview models require an explicit choice and are unsuitable as production
 defaults. This example offers `microsoft/mai-voice-2.1` and
 `microsoft/mai-voice-2.1-flash` through the dedicated `openRouter` engine.
@@ -233,7 +238,7 @@ example's default engine; switching to OpenRouter leaves the model unselected.
    is not currently listed in the MAI voice catalog.
 
 The voice selector uses `supported_voices` for the exact selected model from
-`GET https://openrouter.ai/api/v1/models?output_modalities=speech`. Voice IDs
+`GET https://openrouter.ai/api/v1/models?output_modalities=speech`. MAI voice IDs
 include their model suffix, such as `en-US-Harper:MAI-Voice-2.1` or
 `en-US-Harper:MAI-Voice-2.1-Flash`. Changing models clears the old voice and
 requires a new catalog lookup. Changing the key or models endpoint also clears

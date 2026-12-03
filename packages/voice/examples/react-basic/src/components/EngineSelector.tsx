@@ -131,7 +131,10 @@ export function EngineSelector({
             </option>
             {speakerOptions.map((option) => (
               <option key={option.id} value={option.id}>
-                {option.label}
+                {openRouterModel === 'mistralai/voxtral-mini-tts-3-0' &&
+                option.id === 'voice_3133'
+                  ? 'Haruto (Japanese, voice_3133)'
+                  : option.label}
               </option>
             ))}
           </select>
@@ -156,8 +159,9 @@ export function EngineSelector({
           <p className="helper-text">
             Choose a model and enter an OpenRouter API key, then fetch its
             supported voices. Changing the model, key, or models URL clears the
-            voice selection. Match your text to the voice locale; Japanese is
-            not currently listed in the MAI voice catalog.
+            voice selection. Match your text to the voice locale.
+            {openRouterModel.startsWith('microsoft/') &&
+              ' Japanese is not currently listed in the MAI voice catalog.'}
           </p>
         </div>
       );
@@ -771,8 +775,16 @@ export function EngineSelector({
               ElevenLabs v4 Turbo
             </option>
             <option value="qwen/qwen3-tts-1.7b">Qwen3 TTS 1.7B</option>
+            <option value="mistralai/voxtral-mini-tts-3-0">
+              Voxtral TTS 3
+            </option>
           </select>
-          {openRouterModel === 'qwen/qwen3-tts-1.7b' ? (
+          {openRouterModel === 'mistralai/voxtral-mini-tts-3-0' ? (
+            <p className="helper-text">
+              Fetch model voices and choose Haruto for Japanese speech. Audio is
+              returned as MP3.
+            </p>
+          ) : openRouterModel === 'qwen/qwen3-tts-1.7b' ? (
             <p className="helper-text">
               One-shot MP3 speech using preset voices, including ono_anna for
               Japanese. Speed, instructions, and reference audio are not

@@ -107,6 +107,39 @@ describe('OpenRouter model-scoped voice list', () => {
     },
   );
 
+  it('lists Voxtral TTS 3 voices from the selected model and preserves their IDs', async () => {
+    const model = 'mistralai/voxtral-mini-tts-3-0';
+    mockModels({
+      data: [
+        {
+          id: 'mistralai/voxtral-mini-tts-2603',
+          supported_voices: ['en_paul_sad'],
+        },
+        {
+          id: model,
+          supported_voices: [
+            'voice_3133',
+            'en_paul_neutral',
+            'voice_3133',
+            '',
+            'bad id',
+            'voice:id',
+            null,
+          ],
+        },
+      ],
+    });
+    expect(
+      await getVoiceEngineVoiceList('openRouter', { openRouterModel: model }),
+    ).toEqual(
+      ['voice_3133', 'en_paul_neutral'].map((id) => ({
+        id,
+        label: id,
+        metadata: { model },
+      })),
+    );
+  });
+
   it('uses all nine published Qwen presets from the exact model catalog', async () => {
     const model = 'qwen/qwen3-tts-1.7b';
     const presets = [
