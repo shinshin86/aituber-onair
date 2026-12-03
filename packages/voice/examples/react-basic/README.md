@@ -462,8 +462,9 @@ For production applications, consider:
 - Gemini TTS defaults to `gemini-3.8-flash-tts` through the Interactions API.
   Language Code is disabled for 3.8 because language is detected automatically;
   Style Prompt is sent as speech metadata. The three legacy 3.1/2.5 preview
-  models remain selectable, but are deprecated with earliest shutdown on
-  2026-11-17.
+  models remain selectable for compatibility. Their earliest possible shutdown
+  date is 2026-12-18. Google recommends `gemini-3.8-flash-tts` or
+  `gemini-3.8-flash-lite-tts`. [Gemini deprecations](https://aistudio.google.com/docs/deprecations).
 - OpenAI's `tts-1`, `tts-1-hd`, and `gpt-4o-mini-tts` Speech API models shut
   down on 2027-01-06. The Realtime-only successor is outside this example.
   Select an OpenAI model before its voice; only compatible voices appear and

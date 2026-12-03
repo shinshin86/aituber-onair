@@ -198,6 +198,16 @@ describe('Provider maintenance flows with offline fixtures', () => {
   it('uses the Gemini 3.8 default, retains preview-only language settings, and resets on engine changes', async () => {
     await change('engine', 'geminiTts');
     expect(field('geminiTtsModel').value).toBe('gemini-3.8-flash-tts');
+    for (const model of [
+      'gemini-3.1-flash-tts-preview',
+      'gemini-2.5-flash-preview-tts',
+      'gemini-2.5-pro-preview-tts',
+    ]) {
+      expect(
+        container.querySelector(`#geminiTtsModel option[value="${model}"]`)
+          ?.textContent,
+      ).toContain('Deprecated, earliest shutdown 2026-12-18');
+    }
     expect(field('geminiTtsLanguageCode').disabled).toBe(true);
     await change('apiKey', 'fake-gemini-key');
     await change('geminiTtsPrompt', 'cheerful');
@@ -230,7 +240,6 @@ describe('Provider maintenance flows with offline fixtures', () => {
     expect(field('geminiTtsLanguageCode').disabled).toBe(true);
     await change('geminiTtsModel', 'gemini-2.5-pro-preview-tts');
     expect(field('geminiTtsLanguageCode').value).toBe('en-US');
-    expect(container.textContent).toContain('earliest shutdown 2026-11-17');
     await change('engine', 'openai');
     await change('engine', 'geminiTts');
     expect(field('geminiTtsModel').value).toBe('gemini-3.8-flash-tts');
