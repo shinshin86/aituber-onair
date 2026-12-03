@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Update the ElevenLabs README example to use Eldrin, the suggested replacement for George.
 - Update the earliest shutdown date for the Gemini 3.1 and 2.5 TTS previews to December 18, 2026. Google recommends `gemini-3.8-flash-tts` or `gemini-3.8-flash-lite-tts`. [Gemini deprecations](https://aistudio.google.com/docs/deprecations).
 
 ## 0.31.1

@@ -325,7 +325,7 @@ required.
 ```typescript
 const voiceService = new VoiceService({
   engineType: 'elevenLabs',
-  speaker: 'JBFqnCBsd6RMkjVDRZzb',
+  speaker: '6WwXjDDEMyNmFG95zycZ',
   apiKey: 'your-elevenlabs-api-key',
   elevenLabsModel: 'eleven_flash_v2_5',
   elevenLabsOutputFormat: 'mp3_44100_128',
@@ -334,6 +334,8 @@ const voiceService = new VoiceService({
   elevenLabsUseSpeakerBoost: true,
 });
 ```
+
+All ElevenLabs Default voices expire on December 31, 2026. This example uses Eldrin - Crisp British Baritone, the suggested replacement for George. Its tone and style may differ. [ElevenLabs voice migration table](https://elevenlabs.io/docs/help-center/product/voices/my-voices/what-are-default-voices).
 
 Use `elevenLabsApiUrl` to override the default
 `https://api.elevenlabs.io/v1/text-to-speech` endpoint. The `speaker` value is
