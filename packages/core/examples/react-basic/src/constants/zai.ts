@@ -1,5 +1,6 @@
 import {
   MODEL_GLM_5_3,
+  MODEL_GLM_5_4,
   MODEL_GLM_5_3_FLASHX,
   MODEL_GLM_5_3_FLASH,
   MODEL_GLM_5_2,
@@ -18,6 +19,7 @@ import {
 
 export const zaiModels = [
   MODEL_GLM_5_3,
+  MODEL_GLM_5_4,
   MODEL_GLM_5_3_FLASHX,
   MODEL_GLM_5_3_FLASH,
   MODEL_GLM_5_2,

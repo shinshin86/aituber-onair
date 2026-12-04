@@ -1,5 +1,14 @@
 # @aituber-onair/core
 
+## 0.26.36
+
+### Patch Changes
+
+- Re-export `MODEL_GLM_5_4` (Z.ai) and `MODEL_ZAI_GLM_5_4` (OpenRouter)
+  from Chat 0.75.0 and add both to the Basic model picker. Both routes accept
+  text and image input, support streaming and tool calls, and default to
+  `low` reasoning.
+
 ## 0.26.35
 
 ### Patch Changes

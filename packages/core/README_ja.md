@@ -1,5 +1,11 @@
 # AITuber OnAir Core
 
+### Chat 0.75.0 の GLM-5.4 対応
+
+Core 0.26.36 から、Z.ai の Model API 用に `MODEL_GLM_5_4`（`glm-5.4`）、OpenRouter の有料モデル用に `MODEL_ZAI_GLM_5_4`（`z-ai/glm-5.4`）をインポートできます。React Basic のモデル設定でどちらかを選ぶと、テキスト・画像入力、ストリーミング、ツール呼び出しを利用できます。推論は必須で、`low`（SDK の既定値）、`high`、`max` の3段階から選べます。
+
+Z.ai の Model API では、Core は同じターン内のツール呼び出しで、モデルの推論内容をツールの実行結果と一緒に送り返します。会話ログに保存するのは返答本文だけです。次のターンにも推論内容を引き継ぐには、Chat を直接使い、`thinking.clear_thinking` を `false` に設定して、返された `assistant_message` を履歴に加えてください。
+
 ### Chat 0.74.0・Voice 0.32.0
 
 Core 0.26.35 は Chat 0.74.0 と Voice 0.32.0 を使います。OpenRouter では、ストリーミングとツール呼び出しに対応するモデルが3つ増えました。
@@ -2214,7 +2220,7 @@ Deepgramの日本語音声は`flux-ayumi-ja`、`flux-hayato-ja`、`flux-nozomi-j
 
 ### Sarashina and reasoning defaults
 
-Core 0.26.35、Chat 0.74.0、Voice 0.32.0 を使用します。Sarashina は Sakana AI と同様、
+Core 0.26.36、Chat 0.75.0、Voice 0.32.0 を使用します。Sarashina は Sakana AI と同様、
 ブラウザで新しく選べない状態で表示します。アバター例の保存済みプロバイダー、モデル、キーは維持します。Basic はカタログ設定だけを保存します。
 バックエンドではテキスト専用の `sarashina3-nano`（既定）、`sarashina3-mini`、
 `sarashina3.2-mini-thinking` を利用できます。Guard はモデレーション専用なので含めません。

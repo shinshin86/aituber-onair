@@ -202,6 +202,7 @@ export {
   getDefaultClaudeReasoningEffort,
   normalizeClaudeReasoningEffort,
   // Z.ai model constants
+  MODEL_GLM_5_4,
   MODEL_GLM_5_3,
   MODEL_GLM_5_3_FLASHX,
   MODEL_GLM_5_3_FLASH,
@@ -423,6 +424,7 @@ export {
   MODEL_GOOGLE_GEMINI_2_5_FLASH,
   MODEL_GOOGLE_GEMINI_2_5_FLASH_LITE_PREVIEW_09_2025,
   MODEL_ZAI_GLM_5_2,
+  MODEL_ZAI_GLM_5_4,
   MODEL_ZAI_GLM_5_3,
   MODEL_ZAI_GLM_5_3_FLASHX,
   MODEL_ZAI_GLM_5_3_FLASH,

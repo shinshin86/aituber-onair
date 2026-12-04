@@ -1,5 +1,12 @@
 # React Basic Example - AITuber OnAir Core
 
+### GLM-5.4 in Chat 0.75.0
+
+In the chat settings, select `glm-5.4` under Z.ai or `z-ai/glm-5.4` under
+OpenRouter. Use a Z.ai Model API key or an OpenRouter key for the paid route.
+Both models accept text and images and support streaming and tool calls.
+The reasoning selector starts at `low` and also offers `high` and `max`.
+
 ### Chat 0.74.0 and Voice 0.32.0
 
 Core 0.26.35 uses Chat 0.74.0 and Voice 0.32.0. OpenRouter chat supports three
@@ -102,7 +109,7 @@ Providers whose APIs must not be called directly from this browser example are
 shown disabled: currently Sakana AI and Sarashina. Sarashina API keys must stay
 on a protected backend; use a Node/backend integration.
 
-Core 0.26.35 uses published Chat 0.74.0 and Voice 0.32.0. Select
+Core 0.26.36 uses published Chat 0.75.0 and Voice 0.32.0. Select
 `deepseek-flash` for DeepSeek-V4.1-Flash-1017; this rolling API ID follows
 provider updates. Fish Audio's Model selector includes `drama-3` and
 `drama-3-preview` for one-shot, single-speaker speech. The preview may change;
@@ -879,7 +886,7 @@ Deepgram offers Haley (English) and Ayumi, Hayato, Nozomi, and Sayaka (Japanese)
 
 ### Sarashina and reasoning defaults
 
-This example uses Core 0.26.35 with Chat 0.74.0 and Voice 0.32.0. Sarashina is
+This example uses Core 0.26.36 with Chat 0.75.0 and Voice 0.32.0. Sarashina is
 shown but disabled for new browser selections, like Sakana AI. Avatar apps preserve saved provider, model and key values;
 the Basic example persists only catalog settings. The backend provider offers text-only
 `sarashina3-nano` (default), `sarashina3-mini`, and `sarashina3.2-mini-thinking`;
