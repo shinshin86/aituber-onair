@@ -115,4 +115,12 @@ export const openRouterCatalogAdditions = [
     defaultEffort: 'low',
     withoutBudget: true,
   },
+  // Official OpenRouter Chat Completions catalog checked on 2026-12-04.
+  {
+    model: 'z-ai/glm-5.4',
+    label: 'GLM-5.4 (OpenRouter)',
+    efforts: ['max', 'high', 'low'],
+    defaultEffort: 'low',
+    withoutBudget: true,
+  },
 ] as const;

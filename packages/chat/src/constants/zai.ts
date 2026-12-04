@@ -2,6 +2,7 @@ export const ENDPOINT_ZAI_CHAT_COMPLETIONS_API =
   'https://api.z.ai/api/paas/v4/chat/completions';
 
 // Z.ai GLM models
+export const MODEL_GLM_5_4 = 'glm-5.4';
 export const MODEL_GLM_5_3 = 'glm-5.3';
 export const MODEL_GLM_5_3_FLASH = 'glm-5.3-flash';
 export const MODEL_GLM_5_3_FLASHX = 'glm-5.3-flashx';
@@ -37,7 +38,7 @@ const ZAI_GLM_5_2_REASONING_EFFORTS = [
   'max',
 ] as const satisfies readonly ZaiReasoningEffort[];
 
-const ZAI_GLM_5_3_REASONING_EFFORTS = [
+const ZAI_ALWAYS_THINKING_REASONING_EFFORTS = [
   'low',
   'high',
   'max',
@@ -45,6 +46,7 @@ const ZAI_GLM_5_3_REASONING_EFFORTS = [
 
 export function isZaiAlwaysThinkingModel(model: string): boolean {
   return (
+    model === MODEL_GLM_5_4 ||
     model === MODEL_GLM_5_3 ||
     model === MODEL_GLM_5_3_FLASH ||
     model === MODEL_GLM_5_3_FLASHX
@@ -56,7 +58,7 @@ export function getZaiSupportedReasoningEfforts(
   model: string,
 ): readonly ZaiReasoningEffort[] {
   if (isZaiAlwaysThinkingModel(model)) {
-    return ZAI_GLM_5_3_REASONING_EFFORTS;
+    return ZAI_ALWAYS_THINKING_REASONING_EFFORTS;
   }
 
   return model === MODEL_GLM_5_2 ? ZAI_GLM_5_2_REASONING_EFFORTS : [];
@@ -108,6 +110,7 @@ export function normalizeZaiReasoningEffort(
 
 // Vision support for models
 export const ZAI_VISION_SUPPORTED_MODELS = [
+  MODEL_GLM_5_4,
   MODEL_GLM_5_3_FLASHX,
   MODEL_GLM_5_3_FLASH,
   MODEL_GLM_5V_TURBO,
@@ -124,11 +127,12 @@ export function isZaiVisionModel(model: string): boolean {
 }
 
 /**
- * Tool streaming support (GLM-4.6 family)
+ * Check whether the model supports streamed tool calls.
  */
 export function isZaiToolStreamModel(model: string): boolean {
   const normalizedModel = model.toLowerCase();
   return (
+    normalizedModel === MODEL_GLM_5_4 ||
     normalizedModel.startsWith('glm-5.3') ||
     normalizedModel.startsWith('glm-4.6')
   );

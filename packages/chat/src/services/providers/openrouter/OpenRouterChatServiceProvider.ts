@@ -91,6 +91,7 @@ import {
   MODEL_QWEN_QWEN_3_8_FLASH,
   MODEL_ZAI_GLM_5_3,
   MODEL_ZAI_GLM_5_3_FLASH,
+  MODEL_ZAI_GLM_5_4,
   MODEL_ZAI_GLM_5_3_FLASHX,
   MODEL_ZAI_GLM_5_2,
   MODEL_ZAI_GLM_4_7_FLASH,
@@ -233,6 +234,7 @@ export class OpenRouterChatServiceProvider
       // Z.ai models
       MODEL_ZAI_GLM_5_3,
       MODEL_ZAI_GLM_5_3_FLASH,
+      MODEL_ZAI_GLM_5_4,
       MODEL_ZAI_GLM_5_3_FLASHX,
       MODEL_ZAI_GLM_5_2,
       MODEL_ZAI_GLM_4_7_FLASH,

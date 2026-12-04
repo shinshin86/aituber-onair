@@ -92,6 +92,7 @@ const modelCases = [
     ],
     ['Claude Opus 5.5', 'anthropic/claude-opus-5.5', mandatoryEfforts, 'low'],
     ['Grok 4.7', 'x-ai/grok-4.7', ['low', 'medium', 'high', 'xhigh'], 'low'],
+    ['GLM-5.4 (OpenRouter)', 'z-ai/glm-5.4', ['max', 'high', 'low'], 'low'],
     [
       'GLM-5.3 FlashX (OpenRouter)',
       'z-ai/glm-5.3-flashx',
@@ -249,6 +250,15 @@ const modelCases = [
     model: 'zai-glm-5-3-flash',
     endpoint: 'https://api.mistral.ai/v1/chat/completions',
     control: '#mistral-reasoning-effort',
+    efforts: ['low', 'high', 'max'],
+    initialEffort: 'low',
+  },
+  {
+    provider: 'Z.ai',
+    label: 'GLM-5.4',
+    model: 'glm-5.4',
+    endpoint: ZAI,
+    control: '#zai-reasoning-effort',
     efforts: ['low', 'high', 'max'],
     initialEffort: 'low',
   },
@@ -879,6 +889,41 @@ describe('React sample model-to-transport flows (mock network only)', () => {
     expect(requests[1].body.reasoning_effort).toBe('max');
     expect(requests[1].body.reasoning).toBeUndefined();
     expect(requests[1].body.messages).toBeDefined();
+  });
+
+  it('replays preserved GLM-5.4 thinking only on the same route', async () => {
+    await chooseButton('.provider-item', 'Z.ai');
+    await chooseButton('.model-item', 'GLM-5.4');
+    await change('#api-key', FAKE_KEY);
+    await click('#zai-clear-thinking');
+    const delta = {
+      reasoning_content: 'context for next turn',
+      content: 'Hello',
+    };
+    pending.push({
+      endpoint: ZAI,
+      response: new Response(
+        'data: ' +
+          JSON.stringify({ choices: [{ delta }] }) +
+          '\n\ndata: [DONE]\n\n',
+      ),
+    });
+    await send('First turn');
+    expect(element('.message.assistant .message-text').textContent).toBe(
+      'Hello',
+    );
+    await completeReply(ZAI);
+    expect(requests[1].body.thinking.clear_thinking).toBe(false);
+    expect(requests[1].body.messages[1]).toEqual({
+      role: 'assistant',
+      ...delta,
+    });
+    await chooseButton('.model-item', 'GLM-5.3 FlashX');
+    await completeReply(ZAI);
+    expect(requests[2].body.messages[1]).toEqual({
+      role: 'assistant',
+      content: 'Hello',
+    });
   });
 
   it('normalizes unsupported effort when switching models and keeps provider payloads separate', async () => {

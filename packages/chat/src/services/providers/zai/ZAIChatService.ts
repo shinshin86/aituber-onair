@@ -6,6 +6,7 @@ import {
   ENDPOINT_ZAI_CHAT_COMPLETIONS_API,
   MODEL_GLM_5_2,
   MODEL_GLM_5_3_FLASHX,
+  MODEL_GLM_5_4,
   normalizeZaiReasoningEffort,
   MODEL_GLM_4_6V_FLASH,
   isZaiReasoningEffortModel,
@@ -104,13 +105,16 @@ export class ZAIChatService implements ChatService {
   async processChat(
     messages: Message[],
     onPartialResponse: (text: string) => void,
-    onCompleteResponse: (text: string) => Promise<void>,
+    onCompleteResponse: (
+      text: string,
+      completion?: ToolChatCompletion,
+    ) => Promise<void>,
   ): Promise<void> {
     await processChatWithOptionalTools({
       hasTools: this.tools.length > 0,
       runWithoutTools: async () => {
         const res = await this.callZAI(messages, this.model, true);
-        return this.handleStream(res, onPartialResponse);
+        return this.handleStream(res, onPartialResponse, this.model);
       },
       runWithTools: () => this.chatOnce(messages, true, onPartialResponse),
       onCompleteResponse,
@@ -126,7 +130,10 @@ export class ZAIChatService implements ChatService {
   async processVisionChat(
     messages: MessageWithVision[],
     onPartialResponse: (text: string) => void,
-    onCompleteResponse: (text: string) => Promise<void>,
+    onCompleteResponse: (
+      text: string,
+      completion?: ToolChatCompletion,
+    ) => Promise<void>,
   ): Promise<void> {
     if (!isZaiVisionModel(this.visionModel)) {
       throw new Error(
@@ -138,7 +145,7 @@ export class ZAIChatService implements ChatService {
       hasTools: this.tools.length > 0,
       runWithoutTools: async () => {
         const res = await this.callZAI(messages, this.visionModel, true);
-        return this.handleStream(res, onPartialResponse);
+        return this.handleStream(res, onPartialResponse, this.visionModel);
       },
       runWithTools: () =>
         this.visionChatOnce(messages, true, onPartialResponse),
@@ -159,7 +166,7 @@ export class ZAIChatService implements ChatService {
     maxTokens?: number,
   ): Promise<ToolChatCompletion> {
     const res = await this.callZAI(messages, this.model, stream, maxTokens);
-    return this.parseResponse(res, stream, onPartialResponse);
+    return this.parseResponse(res, stream, onPartialResponse, this.model);
   }
 
   /**
@@ -183,17 +190,26 @@ export class ZAIChatService implements ChatService {
       stream,
       maxTokens,
     );
-    return this.parseResponse(res, stream, onPartialResponse);
+    return this.parseResponse(res, stream, onPartialResponse, this.visionModel);
   }
 
   private async parseResponse(
     res: Response,
     stream: boolean,
     onPartialResponse: (text: string) => void,
+    model: string,
   ): Promise<ToolChatCompletion> {
+    const options = {
+      throwOnApiError: true,
+      preserveAssistantMessage: this.shouldPreserveThinking(model),
+    };
     return stream
-      ? this.parseStream(res, onPartialResponse)
-      : this.parseOneShot(await res.json());
+      ? parseOpenAICompatibleToolStream(res, onPartialResponse, {
+          ...options,
+          onJsonError: (payload) =>
+            console.debug('Failed to parse SSE data:', payload),
+        })
+      : parseOpenAICompatibleOneShot(await res.json(), options);
   }
 
   private async callZAI(
@@ -238,7 +254,7 @@ export class ZAIChatService implements ChatService {
       body.response_format = this.responseFormat;
     }
 
-    if (model === MODEL_GLM_5_3_FLASHX) {
+    if (model === MODEL_GLM_5_3_FLASHX || model === MODEL_GLM_5_4) {
       body.thinking = {
         type: 'enabled',
         clear_thinking: this.thinking?.clear_thinking ?? true,
@@ -247,16 +263,11 @@ export class ZAIChatService implements ChatService {
         model,
         this.reasoningEffort,
       );
-    } else if (this.thinking) {
-      body.thinking = this.thinking;
-    }
-
-    if (
-      model !== MODEL_GLM_5_3_FLASHX &&
-      isZaiReasoningEffortModel(model) &&
-      this.reasoningEffort
-    ) {
-      body.reasoning_effort = this.reasoningEffort;
+    } else {
+      if (this.thinking) body.thinking = this.thinking;
+      if (isZaiReasoningEffortModel(model) && this.reasoningEffort) {
+        body.reasoning_effort = this.reasoningEffort;
+      }
     }
 
     const tools = this.buildToolsDefinition();
@@ -275,32 +286,25 @@ export class ZAIChatService implements ChatService {
     return buildOpenAICompatibleTools(this.tools, 'chat-completions');
   }
 
-  private async handleStream(res: Response, onPartial: (t: string) => void) {
+  private shouldPreserveThinking(model: string): boolean {
+    return (
+      model === MODEL_GLM_5_4 &&
+      (this.thinking?.clear_thinking === false || this.tools.length > 0)
+    );
+  }
+
+  private async handleStream(
+    res: Response,
+    onPartial: (t: string) => void,
+    model: string,
+  ) {
+    if (this.shouldPreserveThinking(model)) {
+      return this.parseResponse(res, true, onPartial, model);
+    }
     return parseOpenAICompatibleTextStream(res, onPartial, {
       throwOnApiError: true,
       onJsonError: (payload) =>
         console.debug('Failed to parse SSE data:', payload),
     });
-  }
-
-  /**
-   * Parse streaming response with tool support
-   */
-  private async parseStream(
-    res: Response,
-    onPartial: (t: string) => void,
-  ): Promise<ToolChatCompletion> {
-    return parseOpenAICompatibleToolStream(res, onPartial, {
-      throwOnApiError: true,
-      onJsonError: (payload) =>
-        console.debug('Failed to parse SSE data:', payload),
-    });
-  }
-
-  /**
-   * Parse non-streaming response
-   */
-  private parseOneShot(data: any): ToolChatCompletion {
-    return parseOpenAICompatibleOneShot(data, { throwOnApiError: true });
   }
 }
