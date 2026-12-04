@@ -69,6 +69,7 @@ import {
   MODEL_GPT_5_4_NANO,
   MODEL_GPT_5_4_PRO,
   MODEL_GEMINI_3_1_FLASH_LITE_PREVIEW,
+  MODEL_GLM_5_4,
   MODEL_GLM_5_3,
   MODEL_GLM_5_3_FLASH,
   MODEL_GLM_5_2,
@@ -114,6 +115,7 @@ import {
   MODEL_GOOGLE_GEMINI_3_7_FLASH,
   MODEL_GOOGLE_GEMINI_3_5_FLASH_LITE,
   MODEL_ZAI_GLM_5_2,
+  MODEL_ZAI_GLM_5_4,
   MODEL_ZAI_GLM_5_3,
   MODEL_ZAI_GLM_5_3_FLASH,
   MODEL_KWAIPILOT_KAT_CODER_AIR_V2_5,
@@ -214,6 +216,20 @@ import {
 } from '../src/index';
 
 describe('Core index chat re-exports', () => {
+  it.each([
+    ['zai', MODEL_GLM_5_4, 'glm-5.4'],
+    ['openrouter', MODEL_ZAI_GLM_5_4, 'z-ai/glm-5.4'],
+  ] as const)(
+    'exports GLM-5.4 with image support on %s',
+    (provider, model, id) => {
+      expect(model).toBe(id);
+      expect(AITuberOnAirCore.getSupportedModels(provider)).toContain(model);
+      expect(
+        AITuberOnAirCore.getVisionSupportLevelForModel(provider, model),
+      ).toBe('supported');
+    },
+  );
+
   it.each([
     [MODEL_UPSTAGE_SOLAR_MINI_4_5, 'upstage/solar-mini-4-5', 'unsupported'],
     [MODEL_STEPFUN_STEP_5, 'stepfun/step-5', 'supported'],

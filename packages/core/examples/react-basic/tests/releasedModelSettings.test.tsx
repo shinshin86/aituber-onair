@@ -79,6 +79,7 @@ describe('released model settings', () => {
     ],
     ['google/gemini-4-neon', ['xhigh', 'high', 'medium', 'low'], 'low'],
     ['tencent/hy4-flash', [], undefined],
+    ['z-ai/glm-5.4', ['max', 'high', 'low'], 'low'],
     ['stepfun/step-5', ['max', 'xhigh', 'high', 'medium', 'low'], 'low'],
     [
       'upstage/solar-mini-4-5',
@@ -155,6 +156,20 @@ describe('released model settings', () => {
       }
     },
   );
+
+  it('offers native GLM-5.4 with mandatory thinking as an explicit choice', async () => {
+    await act(async () => root.render(<App />));
+    await button('設定');
+    await choose('chatProvider', 'zai');
+    expect(container.querySelector<HTMLSelectElement>('#model')!.value).toBe('glm-5.3');
+    await choose('model', 'glm-5.4');
+    expect(container.querySelector<HTMLSelectElement>('#model')!.value).toBe('glm-5.4');
+    const effort = container.querySelector<HTMLSelectElement>('#zaiReasoningEffort')!;
+    expect([...effort.options].map(option => option.value)).toEqual(['low', 'high', 'max']);
+    expect(effort.value).toBe('low');
+    await choose('zaiReasoningEffort', 'high');
+    expect(effort.value).toBe('high');
+  });
 
   it('hides retired OpenRouter models that the catalog still returns', async () => {
     const listed = 'tencent/hy4-flash';

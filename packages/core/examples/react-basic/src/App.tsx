@@ -51,6 +51,7 @@ import {
   getOpenRouterSupportedReasoningEfforts,
   getXaiSupportedReasoningEfforts,
   getZaiSupportedReasoningEfforts,
+  isZaiAlwaysThinkingModel,
   getVoiceEngineVoiceList,
   isClaudeReasoningEffortModel,
   isDeepSeekReasoningEffortModel,
@@ -3852,9 +3853,11 @@ const App: React.FC = () => {
                           fontSize: '12px',
                         }}
                       >
-                        GLM-5.3 models always use thinking and default to Low
-                        for responsive chat. GLM-5.2 defaults to None. Aliases
-                        are normalized to the effective API effort.
+                        {model && isZaiAlwaysThinkingModel(model)
+                          ? 'Thinking is required. The default effort is Low.'
+                          : isZaiReasoningEffortModelSelected
+                            ? 'GLM-5.2 defaults to None. Aliases are normalized to the effective API effort.'
+                            : 'This model has no configurable reasoning effort.'}
                       </div>
                     </div>
                   )}
@@ -4034,8 +4037,9 @@ const App: React.FC = () => {
                                 fontSize: '12px',
                               }}
                             >
-                              Options follow the selected model. None explicitly
-                              disables reasoning for faster responses.
+                              {openRouterSupportedReasoningEfforts.includes('none')
+                                ? 'Choose None to disable reasoning.'
+                                : 'Choose a supported reasoning effort for this model.'}
                             </div>
                           </>
                         )}

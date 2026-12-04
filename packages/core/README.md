@@ -1,5 +1,17 @@
 # AITuber OnAir Core
 
+### GLM-5.4 in Chat 0.75.0
+
+Core 0.26.36 exports `MODEL_GLM_5_4` (`glm-5.4`, Z.ai Model API) and
+`MODEL_ZAI_GLM_5_4` (`z-ai/glm-5.4`, paid OpenRouter route). Select either
+in React Basic for text or image input, streaming, and tool calls. Both require
+reasoning and offer `low` (the SDK default), `high`, and `max`.
+
+On native Z.ai, Core forwards the assistant's reasoning with tool results
+within the same turn. The conversation log stores only the visible reply.
+For reasoning continuity across turns, use Chat directly with
+`thinking.clear_thinking` set to `false` and replay the returned `assistant_message`.
+
 ### Chat 0.74.0 and Voice 0.32.0
 
 Core 0.26.35 uses Chat 0.74.0 and Voice 0.32.0. OpenRouter chat supports three
@@ -2328,7 +2340,7 @@ Deepgram Japanese presets are `flux-ayumi-ja`, `flux-hayato-ja`, `flux-nozomi-ja
 
 ### Sarashina and reasoning defaults
 
-This Core release uses Core 0.26.35 with Chat 0.74.0 and Voice 0.32.0. Sarashina is
+This Core release uses Core 0.26.36 with Chat 0.75.0 and Voice 0.32.0. Sarashina is
 shown but disabled for new browser selections, like Sakana AI. Avatar apps preserve saved provider, model and key values;
 the Basic example persists only catalog settings. The backend provider offers text-only
 `sarashina3-nano` (default), `sarashina3-mini`, and `sarashina3.2-mini-thinking`;
