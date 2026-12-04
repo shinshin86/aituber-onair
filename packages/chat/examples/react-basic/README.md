@@ -240,6 +240,7 @@ streaming. The default stays Gemma 4 31B IT (Free).
 | `bytedance-seed/seed-2-1-turbo` | Visibility only; no effort or token budget |
 | `nvidia/nemotron-3.5-super-vl` | Visibility only; no effort or token budget |
 | `sakana/sakana-namazu` | none, high (none) |
+| `z-ai/glm-5.4` | max, high, low (low) |
 | `stepfun/step-5` | max, xhigh, high, medium, low (low) |
 
 Select Step 5 (`stepfun/step-5`) for text or image input, streaming, and tools. The sample starts at `low` for responsive chat. OpenRouter defaults to `max`. Step 5 requires reasoning and has no reasoning token budget control. [OpenRouter model details](https://openrouter.ai/stepfun/step-5).
@@ -540,6 +541,8 @@ See the [Sol model](https://developers.openai.com/api/docs/models/gpt-6.2-sol),
 GPT-6.1 Sol defaults to low reasoning and Responses. Its tools require Responses;
 Chat Completions is available only without tools. Unsupported none/minimal
 reasoning settings normalize to low.
+
+Select **GLM-5.4** under Z.ai with a general Model API key, or search for `z-ai/glm-5.4` under OpenRouter with an OpenRouter key. Both routes support images, streaming, and tools, and offer `low` (selected initially), `high`, and `max` reasoning. On Z.ai, uncheck **Clear Thinking** to request retention of prior thinking. On OpenRouter this is a paid model with no separate reasoning budget. [Z.ai model guide](https://docs.z.ai/guides/llm/glm-5.4) · [OpenRouter model details](https://openrouter.ai/z-ai/glm-5.4)
 
 GLM-5.3 FlashX is an explicit Z.ai vision/streaming/tool option using the public
 Model API key and endpoint, not the Coding Plan endpoint. Like other GLM-5.3

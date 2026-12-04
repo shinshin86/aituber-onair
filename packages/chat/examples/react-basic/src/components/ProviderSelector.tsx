@@ -50,6 +50,7 @@ import {
   getOpenRouterSupportedReasoningEfforts,
   getDefaultZaiReasoningEffort,
   getZaiSupportedReasoningEfforts,
+  isZaiAlwaysThinkingModel,
   isOpenAIReasoningModel,
   isResponsesOnlyGPT5Model,
   normalizeClaudeReasoningEffort,
@@ -189,6 +190,7 @@ import {
   MODEL_GOOGLE_GEMINI_PRO_LATEST,
   MODEL_GOOGLE_GEMINI_FLASH_LATEST,
   MODEL_ZAI_GLM_5_2,
+  MODEL_ZAI_GLM_5_4,
   MODEL_ZAI_GLM_5_3,
   MODEL_ZAI_GLM_5_3_FLASH,
   MODEL_ZAI_GLM_5_3_FLASHX,
@@ -199,6 +201,7 @@ import {
   MODEL_XAI_GROK_4_6,
   MODEL_XAI_GROK_LATEST,
   // Z.ai models
+  MODEL_GLM_5_4,
   MODEL_GLM_5_3,
   MODEL_GLM_5_3_FLASH,
   MODEL_GLM_5_3_FLASHX,
@@ -1066,6 +1069,12 @@ export const allModels: ProviderModel[] = [
     default: false,
   },
   {
+    id: MODEL_ZAI_GLM_5_4,
+    name: 'GLM-5.4 (OpenRouter)',
+    provider: 'openrouter',
+    default: false,
+  },
+  {
     id: MODEL_ZAI_GLM_5_3,
     name: 'GLM-5.3 (OpenRouter)',
     provider: 'openrouter',
@@ -1158,6 +1167,12 @@ export const allModels: ProviderModel[] = [
   },
 
   // Z.ai models
+  {
+    id: MODEL_GLM_5_4,
+    name: 'GLM-5.4',
+    provider: 'zai',
+    default: false,
+  },
   {
     id: MODEL_GLM_5_3,
     name: 'GLM-5.3',
@@ -2439,10 +2454,7 @@ export default function ProviderSelector({
                       ? 'This model does not expose configurable reasoning effort.'
                       : !openRouterSupportedReasoningEfforts.includes('none')
                         ? 'This model always reasons; choose a supported effort level.'
-                        : selectedModel === MODEL_ZAI_GLM_5_3 ||
-                            selectedModel === MODEL_ZAI_GLM_5_3_FLASH
-                          ? 'GLM-5.3 always reasons; Low is the chat-oriented default.'
-                          : 'Options are filtered for the selected model. None disables reasoning instead of only hiding it.'}
+                        : 'Options are filtered for the selected model. None disables reasoning instead of only hiding it.'}
                   </span>
                 </div>
               )}
@@ -2559,10 +2571,8 @@ export default function ProviderSelector({
                     ))}
                   </select>
                   <span className="helper-text">
-                    {selectedModel === MODEL_GLM_5_3 ||
-                    selectedModel === MODEL_GLM_5_3_FLASH ||
-                    selectedModel === MODEL_GLM_5_3_FLASHX
-                      ? 'GLM-5.3 always uses thinking. Low is the chat-oriented default.'
+                    {isZaiAlwaysThinkingModel(selectedModel)
+                      ? 'This model always uses thinking. The sample defaults to Low.'
                       : 'GLM-5.2 maps minimal to none, low/medium to high, and xhigh to max.'}
                   </span>
                 </div>
@@ -2600,7 +2610,7 @@ export default function ProviderSelector({
                   Clear Thinking
                 </label>
                 <span className="helper-text">
-                  Removes extra thinking output from responses
+                  Clears thinking from earlier turns.
                 </span>
               </div>
 

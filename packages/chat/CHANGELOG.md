@@ -1,5 +1,12 @@
 # @aituber-onair/chat
 
+## Unreleased
+
+### Minor Changes
+
+- Add `glm-5.4` to Z.ai for text and image input, streaming, and tool calls on the general Model API. The SDK defaults to `low` reasoning and clears prior thinking. [Z.ai model guide](https://docs.z.ai/guides/llm/glm-5.4).
+- Add `z-ai/glm-5.4` as a paid OpenRouter option for text and image input, streaming, and tool calls. Its mandatory reasoning defaults to `low` in the SDK. [OpenRouter model details](https://openrouter.ai/z-ai/glm-5.4).
+
 ## 0.74.0
 
 ### Minor Changes

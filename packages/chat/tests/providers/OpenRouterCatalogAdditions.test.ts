@@ -112,6 +112,10 @@ describe.each(openRouterCatalogAdditions)(
           expect(body.reasoning?.effort).toBe(entry.defaultEffort);
           if (entry.model === 'stepfun/step-5')
             expect(body).not.toHaveProperty('tool_choice');
+          if (entry.model === 'z-ai/glm-5.4') {
+            expect(body.tool_choice).toBe('auto');
+            expect(body.reasoning).toEqual({ effort: 'low', exclude: true });
+          }
           expect(body).not.toHaveProperty('provider');
           if (entry.model === 'sakana/sakana-namazu')
             expect(body).not.toHaveProperty('max_tokens');
