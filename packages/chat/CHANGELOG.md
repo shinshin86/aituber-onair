@@ -1,5 +1,16 @@
 # @aituber-onair/chat
 
+## Unreleased
+
+### Added
+
+- Add Qwen4 35B A3B and MiniMax M4 as opt-in OpenRouter Chat models for text,
+  images, streaming, and tools. Qwen defaults to reasoning `none`, M4 to
+  `low`; existing defaults are unchanged.
+- Preserve M4 reasoning details in memory for continuation through the originating
+  service instance. Its
+  current provisional provider requires an explicit OpenRouter privacy opt-in.
+
 ## 0.75.0
 
 ### Minor Changes
