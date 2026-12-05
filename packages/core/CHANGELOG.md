@@ -1,5 +1,15 @@
 # @aituber-onair/core
 
+## 0.26.37
+
+### Patch Changes
+
+- Re-export `MODEL_QWEN_QWEN_4_35B_A3B` (`qwen/qwen4-35b-a3b`) and
+  `MODEL_MINIMAX_M4` (`minimax/minimax-m4`) from Chat 0.76.0 and add both to
+  the Basic OpenRouter model picker. Both accept text and image input and
+  support streaming and tool calls. Qwen4 35B A3B defaults to `none`
+  reasoning; MiniMax M4 requires reasoning and defaults to `low`.
+
 ## 0.26.36
 
 ### Patch Changes

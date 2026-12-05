@@ -1,5 +1,13 @@
 # React Basic Example - AITuber OnAir Core
 
+### Qwen4 35B A3B and MiniMax M4 in Chat 0.76.0
+
+In the chat settings, select `qwen/qwen4-35b-a3b` or `minimax/minimax-m4`
+under OpenRouter. Both are paid routes that accept text and images and support
+streaming and tool calls. Qwen4 35B A3B's reasoning selector starts at `none`;
+MiniMax M4's starts at `low`. MiniMax M4 requires the OpenRouter account to
+allow provisional providers.
+
 ### GLM-5.4 in Chat 0.75.0
 
 In the chat settings, select `glm-5.4` under Z.ai or `z-ai/glm-5.4` under
@@ -109,7 +117,7 @@ Providers whose APIs must not be called directly from this browser example are
 shown disabled: currently Sakana AI and Sarashina. Sarashina API keys must stay
 on a protected backend; use a Node/backend integration.
 
-Core 0.26.36 uses published Chat 0.75.0 and Voice 0.32.0. Select
+Core 0.26.37 uses published Chat 0.76.0 and Voice 0.32.0. Select
 `deepseek-flash` for DeepSeek-V4.1-Flash-1017; this rolling API ID follows
 provider updates. Fish Audio's Model selector includes `drama-3` and
 `drama-3-preview` for one-shot, single-speaker speech. The preview may change;
@@ -886,7 +894,7 @@ Deepgram offers Haley (English) and Ayumi, Hayato, Nozomi, and Sayaka (Japanese)
 
 ### Sarashina and reasoning defaults
 
-This example uses Core 0.26.36 with Chat 0.75.0 and Voice 0.32.0. Sarashina is
+This example uses Core 0.26.37 with Chat 0.76.0 and Voice 0.32.0. Sarashina is
 shown but disabled for new browser selections, like Sakana AI. Avatar apps preserve saved provider, model and key values;
 the Basic example persists only catalog settings. The backend provider offers text-only
 `sarashina3-nano` (default), `sarashina3-mini`, and `sarashina3.2-mini-thinking`;
