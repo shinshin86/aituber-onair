@@ -10,6 +10,8 @@ import {
   MODEL_GOOGLE_GEMINI_4_NEON,
   MODEL_TENCENT_HY4_FLASH,
   MODEL_QWEN_QWEN_4_MAX,
+  MODEL_QWEN_QWEN_4_35B_A3B,
+  MODEL_MINIMAX_M4,
   MODEL_OPENAI_GPT_6_2_SOL,
   MODEL_OPENAI_GPT_6_2_ASTRA,
   MODEL_THINKINGMACHINES_INKLING_2_MINI,
@@ -293,6 +295,8 @@ describe('Core index chat re-exports', () => {
     [MODEL_GOOGLE_GEMINI_4_NEON, ['xhigh', 'high', 'medium', 'low'], 'low'],
     [MODEL_TENCENT_HY4_FLASH, [], undefined],
     [MODEL_QWEN_QWEN_4_MAX, ['xhigh', 'high', 'low', 'none'], 'none'],
+    [MODEL_QWEN_QWEN_4_35B_A3B, ['xhigh', 'high', 'low', 'none'], 'none'],
+    [MODEL_MINIMAX_M4, ['max', 'xhigh', 'high', 'medium', 'low'], 'low'],
     [
       MODEL_OPENAI_GPT_6_2_SOL,
       ['max', 'xhigh', 'high', 'medium', 'low'],

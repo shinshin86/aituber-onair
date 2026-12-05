@@ -1,5 +1,19 @@
 # AITuber OnAir Core
 
+### Qwen4 35B A3B and MiniMax M4 in Chat 0.76.0
+
+Core 0.26.37 exports `MODEL_QWEN_QWEN_4_35B_A3B` (`qwen/qwen4-35b-a3b`) and
+`MODEL_MINIMAX_M4` (`minimax/minimax-m4`), both paid OpenRouter routes. Select
+either in React Basic for text or image input, streaming, and tool calls.
+Qwen4 35B A3B offers `none` (the SDK default), `low`, `high`, and `xhigh`.
+MiniMax M4 requires reasoning and offers `low` (the SDK default), `medium`,
+`high`, `xhigh`, and `max`.
+
+OpenRouter currently marks MiniMax M4's only provider as provisional, so the
+OpenRouter account must allow provisional providers before this route works.
+Review the provider's data handling before opting in; AITuber OnAir does not
+change privacy settings.
+
 ### GLM-5.4 in Chat 0.75.0
 
 Core 0.26.36 exports `MODEL_GLM_5_4` (`glm-5.4`, Z.ai Model API) and
@@ -2340,7 +2354,7 @@ Deepgram Japanese presets are `flux-ayumi-ja`, `flux-hayato-ja`, `flux-nozomi-ja
 
 ### Sarashina and reasoning defaults
 
-This Core release uses Core 0.26.36 with Chat 0.75.0 and Voice 0.32.0. Sarashina is
+This Core release uses Core 0.26.37 with Chat 0.76.0 and Voice 0.32.0. Sarashina is
 shown but disabled for new browser selections, like Sakana AI. Avatar apps preserve saved provider, model and key values;
 the Basic example persists only catalog settings. The backend provider offers text-only
 `sarashina3-nano` (default), `sarashina3-mini`, and `sarashina3.2-mini-thinking`;

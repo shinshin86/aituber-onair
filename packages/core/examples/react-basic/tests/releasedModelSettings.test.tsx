@@ -88,6 +88,12 @@ describe('released model settings', () => {
     ],
     ['xiaomi/mimo-v2.6-flash-mopd', [], undefined],
     ['qwen/qwen4-max', ['xhigh', 'high', 'low', 'none'], 'none'],
+    ['qwen/qwen4-35b-a3b', ['xhigh', 'high', 'low', 'none'], 'none'],
+    [
+      'minimax/minimax-m4',
+      ['max', 'xhigh', 'high', 'medium', 'low'],
+      'low',
+    ],
     [
       'openai/gpt-6.2-sol',
       ['max', 'xhigh', 'high', 'medium', 'low'],

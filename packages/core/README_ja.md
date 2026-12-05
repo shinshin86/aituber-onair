@@ -1,5 +1,11 @@
 # AITuber OnAir Core
 
+### Chat 0.76.0 の Qwen4 35B A3B・MiniMax M4 対応
+
+Core 0.26.37 から、OpenRouter の有料モデル用に `MODEL_QWEN_QWEN_4_35B_A3B`（`qwen/qwen4-35b-a3b`）と `MODEL_MINIMAX_M4`（`minimax/minimax-m4`）をインポートできます。React Basic のモデル設定でどちらかを選ぶと、テキスト・画像入力、ストリーミング、ツール呼び出しを利用できます。Qwen4 35B A3B の推論は `none`（SDK の既定値）、`low`、`high`、`xhigh` から選べます。MiniMax M4 は推論が必須で、`low`（SDK の既定値）、`medium`、`high`、`xhigh`、`max` から選べます。
+
+MiniMax M4 の提供元は、現在 OpenRouter で暫定（provisional）扱いです。利用するには OpenRouter アカウントで暫定プロバイダーを許可する必要があります。許可する前に提供元のデータの扱いを確認してください。AITuber OnAir はプライバシー設定を変更しません。
+
 ### Chat 0.75.0 の GLM-5.4 対応
 
 Core 0.26.36 から、Z.ai の Model API 用に `MODEL_GLM_5_4`（`glm-5.4`）、OpenRouter の有料モデル用に `MODEL_ZAI_GLM_5_4`（`z-ai/glm-5.4`）をインポートできます。React Basic のモデル設定でどちらかを選ぶと、テキスト・画像入力、ストリーミング、ツール呼び出しを利用できます。推論は必須で、`low`（SDK の既定値）、`high`、`max` の3段階から選べます。
@@ -2220,7 +2226,7 @@ Deepgramの日本語音声は`flux-ayumi-ja`、`flux-hayato-ja`、`flux-nozomi-j
 
 ### Sarashina and reasoning defaults
 
-Core 0.26.36、Chat 0.75.0、Voice 0.32.0 を使用します。Sarashina は Sakana AI と同様、
+Core 0.26.37、Chat 0.76.0、Voice 0.32.0 を使用します。Sarashina は Sakana AI と同様、
 ブラウザで新しく選べない状態で表示します。アバター例の保存済みプロバイダー、モデル、キーは維持します。Basic はカタログ設定だけを保存します。
 バックエンドではテキスト専用の `sarashina3-nano`（既定）、`sarashina3-mini`、
 `sarashina3.2-mini-thinking` を利用できます。Guard はモデレーション専用なので含めません。
