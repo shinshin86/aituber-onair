@@ -25,6 +25,7 @@ import {
   MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1017,
   MODEL_MOONSHOTAI_KIMI_K3_1_PRO,
   MODEL_MINIMAX_M3_1_FLASH,
+  MODEL_MINIMAX_M4,
   MODEL_INCLUSIONAI_LING_3_0_FLASH_VL,
   MODEL_KIMI_K3_1_PRO,
   MODEL_KIMI_K3_1_PRO_HIGHSPEED,
@@ -83,6 +84,7 @@ import {
   MODEL_GEMINI_4_NEON,
   MODEL_QWEN_QWEN_3_8_MAX_0902,
   MODEL_QWEN_QWEN_4_MAX,
+  MODEL_QWEN_QWEN_4_35B_A3B,
   MODEL_META_MUSE_SPARK_1_3,
   MODEL_META_MUSE_EMBER,
   MODEL_THINKINGMACHINES_INKLING_2_SMALL,
@@ -626,6 +628,12 @@ export const allModels: ProviderModel[] = [
   {
     id: MODEL_QWEN_QWEN_4_MAX,
     name: 'Qwen4 Max',
+    provider: 'openrouter',
+    default: false,
+  },
+  {
+    id: MODEL_QWEN_QWEN_4_35B_A3B,
+    name: 'Qwen4 35B A3B (OpenRouter)',
     provider: 'openrouter',
     default: false,
   },
@@ -1464,6 +1472,12 @@ export const allModels: ProviderModel[] = [
   {
     id: MODEL_MINIMAX_M3_1_FLASH,
     name: 'MiniMax M3.1 Flash',
+    provider: 'openrouter',
+    default: false,
+  },
+  {
+    id: MODEL_MINIMAX_M4,
+    name: 'MiniMax M4 (OpenRouter)',
     provider: 'openrouter',
     default: false,
   },
@@ -2469,6 +2483,7 @@ export default function ProviderSelector({
                     type="checkbox"
                     checked={
                       selectedModel === MODEL_GOOGLE_GEMINI_4_NEON ||
+                      selectedModel === MODEL_MINIMAX_M4 ||
                       openrouterIncludeReasoning ||
                       false
                     }
@@ -2478,6 +2493,7 @@ export default function ProviderSelector({
                     disabled={
                       disabled ||
                       selectedModel === MODEL_GOOGLE_GEMINI_4_NEON ||
+                      selectedModel === MODEL_MINIMAX_M4 ||
                       !catalogSupportsReasoning(
                         selectedModel,
                         ChatServiceFactory.getSupportedModels(
@@ -2491,9 +2507,21 @@ export default function ProviderSelector({
                 <span className="helper-text">
                   {selectedModel === MODEL_GOOGLE_GEMINI_4_NEON
                     ? 'Neon reasoning history is used for continuity on this route and is not displayed.'
-                    : 'Excluding reasoning avoids empty responses'}
+                    : selectedModel === MODEL_MINIMAX_M4
+                      ? 'MiniMax M4 reasoning history is used for continuity on this route and is not displayed.'
+                      : 'Excluding reasoning avoids empty responses'}
                 </span>
               </div>
+
+              {selectedModel === MODEL_MINIMAX_M4 && (
+                <p className="helper-text" role="note">
+                  OpenRouter currently marks the MiniMax provider as
+                  provisional. This model needs provisional providers to be
+                  allowed in your OpenRouter privacy settings. Review the
+                  provider’s data handling before opting in. This app does not
+                  change that setting.
+                </p>
+              )}
 
               {hasOpenRouterReasoningBudget && (
                 <div className="config-group">

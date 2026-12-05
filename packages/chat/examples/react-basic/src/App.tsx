@@ -618,7 +618,8 @@ function App() {
                         (provider === 'zai' &&
                           selectedModel === MODEL_GLM_5_4) ||
                         selectedModel === 'gemini-4-neon' ||
-                        selectedModel === 'google/gemini-4-neon'
+                        selectedModel === 'google/gemini-4-neon' ||
+                        selectedModel === 'minimax/minimax-m4'
                           ? `${provider}/${selectedModel}`
                           : undefined,
                     }

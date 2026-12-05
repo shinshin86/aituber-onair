@@ -285,6 +285,24 @@ const modelCases = [
     efforts: ['low', 'medium'],
     initialEffort: 'low',
   })),
+  {
+    provider: 'OpenRouter',
+    label: 'Qwen4 35B A3B (OpenRouter)',
+    model: 'qwen/qwen4-35b-a3b',
+    endpoint: OPENROUTER,
+    control: '#openrouter-reasoning-effort',
+    efforts: ['xhigh', 'high', 'low', 'none'],
+    initialEffort: 'none',
+  },
+  {
+    provider: 'OpenRouter',
+    label: 'MiniMax M4 (OpenRouter)',
+    model: 'minimax/minimax-m4',
+    endpoint: OPENROUTER,
+    control: '#openrouter-reasoning-effort',
+    efforts: ['max', 'xhigh', 'high', 'medium', 'low'],
+    initialEffort: 'low',
+  },
 ];
 
 type ModelCase = (typeof modelCases)[number];
@@ -479,6 +497,15 @@ describe('React sample model-to-transport flows (mock network only)', () => {
         expect(reasoning.checked).toBe(true);
         expect(container.textContent).toContain(
           'Neon reasoning history is used for continuity on this route',
+        );
+      }
+      if (model.model === 'minimax/minimax-m4') {
+        const reasoning = element<HTMLInputElement>(
+          '#openrouter-include-reasoning',
+        );
+        expect(reasoning.disabled).toBe(true);
+        expect(container.textContent).toContain(
+          'marks the MiniMax provider as provisional',
         );
       }
       expect([...effort.options].map((option) => option.value)).toEqual(

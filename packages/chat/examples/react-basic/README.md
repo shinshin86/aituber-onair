@@ -210,6 +210,27 @@ built-in model status is `available`.
 
 **OpenRouter**
 
+Qwen4 35B A3B (`qwen/qwen4-35b-a3b`) and MiniMax M4
+(`minimax/minimax-m4`) are explicit paid Chat Completions choices for text,
+images, streaming, and tools. Qwen supports `none` (SDK default), `low`,
+`high`, and `xhigh`. M4 requires reasoning and supports `low` (SDK default),
+`medium`, `high`, `xhigh`, and `max`. Neither exposes a reasoning token
+budget. The provider default model is unchanged.
+
+**MiniMax M4:** OpenRouter currently marks its only provider as provisional,
+meaning OpenRouter has not finished reviewing that provider's security
+practices. The account must allow provisional providers before this route can
+be used. Review the provider's data handling before opting in; AITuber OnAir
+does not change privacy settings. Keep returned `assistant_message` objects in
+memory for M4 tool and chat continuation; reasoning details are replayed only
+by the service instance that produced them, for the same model and endpoint.
+They are not shown as reply text and do not survive JSON serialization.
+A new service instance starts without that reasoning history.
+
+See [Qwen endpoint metadata](https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b/endpoints)
+and the [MiniMax M4 listing](https://openrouter.ai/minimax/minimax-m4).
+Video input and live inference are outside this integration's validation.
+
 Gemini 4 Neon is also available through OpenRouter as `google/gemini-4-neon`
 (`MODEL_GOOGLE_GEMINI_4_NEON`). It supports image input, streaming and tools;
 reasoning is mandatory with `xhigh`/`high`/`medium`/`low` and package default `low`.

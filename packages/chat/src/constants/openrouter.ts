@@ -48,6 +48,7 @@ export const MODEL_NEX_AGI_NEX_N2_5_MINI_FREE = 'nex-agi/nex-n2.5-mini:free';
 export const MODEL_NEX_AGI_NEX_N2_5_PRO_FREE = 'nex-agi/nex-n2.5-pro:free';
 export const MODEL_QWEN_QWEN_3_8_MAX_0902 = 'qwen/qwen3.8-max-0902';
 export const MODEL_QWEN_QWEN_4_MAX = 'qwen/qwen4-max';
+export const MODEL_QWEN_QWEN_4_35B_A3B = 'qwen/qwen4-35b-a3b';
 export const MODEL_META_MUSE_SPARK_1_3 = 'meta/muse-spark-1.3';
 
 export const MODEL_NVIDIA_NEMOTRON_3_5_LIGHTNING =
@@ -65,6 +66,7 @@ export const MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1017 =
   'deepseek/deepseek-v4.1-flash-1017';
 export const MODEL_MOONSHOTAI_KIMI_K3_1_PRO = 'moonshotai/kimi-k3.1-pro';
 export const MODEL_MINIMAX_M3_1_FLASH = 'minimax/minimax-m3.1-flash';
+export const MODEL_MINIMAX_M4 = 'minimax/minimax-m4';
 /** @deprecated No endpoint on OpenRouter as of December 2, 2026. */
 export const MODEL_UNBIASED_PARETO_26_10 = 'unbiased/pareto-26.10';
 export const MODEL_INCLUSIONAI_LING_3_0_FLASH_VL =
@@ -101,12 +103,14 @@ export const MODEL_INCLUSIONAI_LING_3_2_FLASH_FREE =
 
 // These catalog entries do not document a reasoning token-budget control.
 export const OPENROUTER_MODELS_WITHOUT_REASONING_BUDGET: readonly string[] = [
+  MODEL_MINIMAX_M4,
   MODEL_ZAI_GLM_5_4,
   MODEL_STEPFUN_STEP_5,
   MODEL_THINKINGMACHINES_INKLING_2_MINI,
   MODEL_OPENAI_GPT_6_2_SOL,
   MODEL_OPENAI_GPT_6_2_ASTRA,
   MODEL_QWEN_QWEN_4_MAX,
+  MODEL_QWEN_QWEN_4_35B_A3B,
   MODEL_TENCENT_HY4_FLASH,
   MODEL_META_MUSE_EMBER,
   MODEL_THINKINGMACHINES_INKLING_2_SMALL,
@@ -400,6 +404,10 @@ const OPENROUTER_MODEL_REASONING: Record<
     efforts: ['none', 'low', 'high', 'max'],
     defaultEffort: 'none',
   },
+  [MODEL_MINIMAX_M4]: {
+    efforts: ['max', 'xhigh', 'high', 'medium', 'low'],
+    defaultEffort: 'low',
+  },
   [MODEL_MINIMAX_M3_1_FLASH]: {
     efforts: ['low', 'medium', 'high', 'xhigh', 'max'],
     defaultEffort: 'low',
@@ -644,6 +652,10 @@ const OPENROUTER_MODEL_REASONING: Record<
     efforts: ['xhigh', 'high', 'medium', 'low', 'minimal'],
     defaultEffort: 'minimal',
   },
+  [MODEL_QWEN_QWEN_4_35B_A3B]: {
+    efforts: ['xhigh', 'high', 'low', 'none'],
+    defaultEffort: 'none',
+  },
   [MODEL_QWEN_QWEN_4_MAX]: {
     efforts: ['xhigh', 'high', 'low', 'none'],
     defaultEffort: 'none',
@@ -684,6 +696,7 @@ export const OPENROUTER_VISION_SUPPORTED_MODELS = [
   MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1017,
   MODEL_MOONSHOTAI_KIMI_K3_1_PRO,
   MODEL_MINIMAX_M3_1_FLASH,
+  MODEL_MINIMAX_M4,
   MODEL_UNBIASED_PARETO_26_10,
   MODEL_INCLUSIONAI_LING_3_0_FLASH_VL,
   MODEL_NEX_AGI_NEX_N2_5_PRO,
@@ -716,6 +729,7 @@ export const OPENROUTER_VISION_SUPPORTED_MODELS = [
   MODEL_NEX_AGI_NEX_N2_5_PRO_FREE,
   MODEL_QWEN_QWEN_3_8_MAX_0902,
   MODEL_QWEN_QWEN_4_MAX,
+  MODEL_QWEN_QWEN_4_35B_A3B,
   MODEL_META_MUSE_SPARK_1_3,
   MODEL_OPENROUTER_AUTO_BETA,
   MODEL_MOONSHOTAI_KIMI_K3,
