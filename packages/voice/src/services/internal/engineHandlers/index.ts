@@ -7,6 +7,7 @@ import { deepgramEngineHandler } from './deepgram.js';
 import { elevenLabsEngineHandler } from './elevenLabs.js';
 import { fishAudioEngineHandler } from './fishAudio.js';
 import { geminiTtsEngineHandler } from './geminiTts.js';
+import { aniwaffleEngineHandler } from './aniwaffle.js';
 import { gradiumEngineHandler } from './gradium.js';
 import { inworldEngineHandler } from './inworld.js';
 import { minimaxEngineHandler } from './minimax.js';
@@ -44,6 +45,7 @@ const engineHandlers = {
   deepgram: deepgramEngineHandler,
   inworld: inworldEngineHandler,
   gradium: gradiumEngineHandler,
+  aniwaffle: aniwaffleEngineHandler,
   geminiTts: geminiTtsEngineHandler,
   openaiCompatible: openAiCompatibleEngineHandler,
   aivisSpeech: aivisSpeechEngineHandler,

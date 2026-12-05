@@ -67,6 +67,10 @@ describe('Voice Package Exports', () => {
     expect(voicePackage.CartesiaEngine).toBeDefined();
     expect(voicePackage.InworldEngine).toBeDefined();
     expect(voicePackage.GradiumEngine).toBeDefined();
+    expect(voicePackage.AniwaffleEngine).toBeDefined();
+    expect(voicePackage.ANIWAFFLE_TTS_API_URL).toBe(
+      'https://aniwaffle.com/v1/tts',
+    );
     expect(voicePackage.GeminiTtsEngine).toBeDefined();
     expect(voicePackage.OpenAiCompatibleEngine).toBeDefined();
     expect(voicePackage.MinimaxEngine).toBeDefined();

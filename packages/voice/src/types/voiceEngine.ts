@@ -11,6 +11,7 @@ export type VoiceEngineType =
   | 'deepgram'
   | 'inworld'
   | 'gradium'
+  | 'aniwaffle'
   | 'geminiTts'
   | 'openaiCompatible'
   | 'aivisSpeech'

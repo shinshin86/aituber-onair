@@ -1,5 +1,6 @@
 import {
   AIVIS_CLOUD_AIVM_MODELS_SEARCH_API_URL,
+  ANIWAFFLE_VOICES_API_URL,
   AIVIS_SPEECH_API_URL,
   CARTESIA_VOICES_API_URL,
   DEEPGRAM_VOICES_API_URL,
@@ -42,6 +43,10 @@ interface XaiVoiceResponse {
 
 interface XaiVoiceListResponse {
   voices?: XaiVoiceResponse[];
+}
+
+interface AniwaffleVoiceListResponse {
+  voices?: { id: string; name: string }[];
 }
 
 interface ElevenLabsVoiceResponse {
@@ -309,6 +314,28 @@ async function getXaiVoiceList(
 
   return (result.voices ?? []).map((voice) => ({
     id: voice.voice_id,
+    label: voice.name,
+  }));
+}
+
+async function getAniwaffleVoiceList(
+  options: VoiceEngineVoiceListOptions,
+): Promise<VoiceEngineVoice[]> {
+  const apiKey = requireApiKey('Aniwaffle', options.apiKey);
+  const url = options.voiceListApiUrl?.trim() || ANIWAFFLE_VOICES_API_URL;
+  const result = await fetchJson<AniwaffleVoiceListResponse>(
+    url,
+    {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+      },
+    },
+    'speakers',
+  );
+
+  return (result.voices ?? []).map((voice) => ({
+    id: voice.id,
     label: voice.name,
   }));
 }
@@ -733,6 +760,8 @@ export async function getVoiceEngineVoiceList(
       return getInworldVoiceList(options);
     case 'gradium':
       return getGradiumVoiceList(options);
+    case 'aniwaffle':
+      return getAniwaffleVoiceList(options);
     case 'aivisCloud':
       return getAivisCloudVoiceList(options);
     case 'webSpeech':

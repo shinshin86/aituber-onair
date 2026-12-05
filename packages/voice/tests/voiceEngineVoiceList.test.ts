@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   AIVIS_CLOUD_AIVM_MODELS_SEARCH_API_URL,
+  ANIWAFFLE_VOICES_API_URL,
   CARTESIA_VOICES_API_URL,
   ELEVENLABS_VOICES_API_URL,
   FISH_AUDIO_MODELS_API_URL,
@@ -52,6 +53,35 @@ describe('getVoiceEngineVoiceList', () => {
       expect.objectContaining({
         method: 'GET',
         headers: { Authorization: 'Bearer xai-key' },
+      }),
+    );
+  });
+
+  it('fetches Aniwaffle voices with a bearer token', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        voices: [
+          {
+            id: 'variant_123',
+            name: '凪',
+            output_formats: ['pcm_48000'],
+            capabilities: ['tts', 'voice_tags'],
+            nsfw: false,
+          },
+        ],
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(
+      getVoiceEngineVoiceList('aniwaffle', { apiKey: 'awp_test' }),
+    ).resolves.toEqual([{ id: 'variant_123', label: '凪' }]);
+    expect(fetchMock).toHaveBeenCalledWith(
+      ANIWAFFLE_VOICES_API_URL,
+      expect.objectContaining({
+        method: 'GET',
+        headers: { Authorization: 'Bearer awp_test' },
       }),
     );
   });
