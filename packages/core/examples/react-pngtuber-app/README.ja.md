@@ -125,7 +125,7 @@ Vite の development / preview proxy を使います。本番環境では API �
 - `openrouter` は公開カタログを API キーなしで取得し、モデル ID / 名前の検索と
   公開価格（ゼロ / 有料 / 不明）の絞り込みに対応します。推論による疎通確認は
   行いません。価格表示は無料利用・利用可能性・実際の請求額を保証しません。
-- TTS エンジン切り替え: `openai`, `geminiTts`, `openaiCompatible`, `voicevox`, `voicepeak`, `aivisSpeech`, `aivisCloud`, `minimax`, `xai`, `unrealSpeech`, `elevenLabs`, `fishAudio`, `cartesia`, `inworld`, `gradium`, `piperPlus`, `webSpeech`, `none`
+- TTS エンジン切り替え: `openai`, `geminiTts`, `openaiCompatible`, `voicevox`, `voicepeak`, `aivisSpeech`, `aivisCloud`, `minimax`, `xai`, `unrealSpeech`, `elevenLabs`, `fishAudio`, `cartesia`, `inworld`, `gradium`, `aniwaffle`, `piperPlus`, `webSpeech`, `none`
 - `geminiTts` は `gemini-3.8-flash-tts` を既定利用し、30 種類のプリセットボイスとスタイル / audio-tag プロンプト入力に対応
 - スピーカー一覧の動的取得と選択:
   - `voicevox` / `aivisSpeech`: `/speakers` から取得
@@ -408,6 +408,11 @@ OpenRouter TTS では ElevenLabs v4/v4 Turbo を選べます。音声は選択�
 Fish Audio S1 は 2026-12-31 に提供終了、S2.1 Pro Free の無料期間は
 2026-11-30 までです。Gradium の beta は現在の default と同じモデルを指し、
 今後のベータ版に追従します。Voice Similarity は非推奨で無視されます。
+
+**Aniwaffle** を選び、ワークスペースの API キーを入力して、組み込み音声を選びます。
+既定の音声は茉希（Maki）です。**話者一覧を取得**を押すと、ワークスペースで使える音声を選べます。
+既定のモデルは Waffle Mono 0.1 Preview です。Mono Flash と Stereo のプレビュー版も選べます。
+[モデルの詳細](https://aniwaffle.com/docs/models)
 
 ### Sarashina and reasoning defaults
 

@@ -117,7 +117,7 @@ Providers whose APIs must not be called directly from this browser example are
 shown disabled: currently Sakana AI and Sarashina. Sarashina API keys must stay
 on a protected backend; use a Node/backend integration.
 
-Core 0.26.37 uses published Chat 0.76.0 and Voice 0.32.0. Select
+Core 0.26.38 uses published Chat 0.76.0 and Voice 0.33.0. Select
 `deepseek-flash` for DeepSeek-V4.1-Flash-1017; this rolling API ID follows
 provider updates. Fish Audio's Model selector includes `drama-3` and
 `drama-3-preview` for one-shot, single-speaker speech. The preview may change;
@@ -829,6 +829,13 @@ Chat 0.64.0 adds the OpenRouter public preview Mistral Large 4
 reasoning defaults to `none` for responsive chat. The model selected when
 switching to OpenRouter is unchanged.
 
+For Aniwaffle, select **Aniwaffle**, enter your workspace API key, and choose
+a built-in voice (Maki by default). Use **話者一覧を取得** to load the
+voices available to your workspace. Waffle Mono 0.1 Preview is the default
+model. Mono Flash and Stereo previews are also selectable. See the
+[Aniwaffle model guide](https://aniwaffle.com/docs/models).
+The sample saves the model, voice, and endpoint locally when you apply settings.
+
 Chat 0.63.0 adds Claude Haiku 5.5 at the end of the Claude selector, and the
 Claude effort selector starts at Low for faster replies.
 
@@ -894,9 +901,9 @@ Deepgram offers Haley (English) and Ayumi, Hayato, Nozomi, and Sayaka (Japanese)
 
 ### Sarashina and reasoning defaults
 
-This example uses Core 0.26.37 with Chat 0.76.0 and Voice 0.32.0. Sarashina is
+This example uses Core 0.26.38 with Chat 0.76.0 and Voice 0.33.0. Sarashina is
 shown but disabled for new browser selections, like Sakana AI. Avatar apps preserve saved provider, model and key values;
-the Basic example persists only catalog settings. The backend provider offers text-only
+the Basic example persists catalog settings and Aniwaffle model, voice, and endpoint settings. The backend provider offers text-only
 `sarashina3-nano` (default), `sarashina3-mini`, and `sarashina3.2-mini-thinking`;
 Guard is moderation-only and is not a chat choice. Sarashina is a free beta
 subject to [eligibility and data-use terms](https://sarashina.ai/terms).

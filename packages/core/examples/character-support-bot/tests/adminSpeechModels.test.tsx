@@ -3,6 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import AdminPage from '../src/AdminPage';
+import { getTtsVoices } from '../src/api';
 import { getOpenAiSpeakers, getTtsModelLabel } from '../src/ttsModels';
 
 vi.mock('../src/api', () => ({
@@ -26,6 +27,24 @@ vi.mock('../src/api', () => ({
         modelRequired: true,
         voiceRequired: true,
         supportsVoiceList: false,
+      },
+      {
+        provider: 'aniwaffle',
+        label: 'Aniwaffle',
+        models: [
+          'waffle:0.1-preview',
+          'waffle:0.1-flash-preview',
+          'waffle:0.1-stereo-preview',
+        ],
+        defaultModel: 'waffle:0.1-preview',
+        defaultVoice: 'builtin_voice_051',
+        defaultEndpoint: 'https://aniwaffle.com/v1/tts',
+        requiresApiKey: true,
+        acceptsApiKey: true,
+        supportsCustomEndpoint: true,
+        modelRequired: true,
+        voiceRequired: true,
+        supportsVoiceList: true,
       },
     ],
   }),
@@ -116,5 +135,53 @@ describe('admin OpenAI speech models', () => {
     expect(voice.options).toHaveLength(9);
     expect(Array.from(voice.options, (o) => o.value)).not.toContain('marin');
     expect(section.textContent).toContain('2027-01-06');
+  });
+});
+
+describe('admin Aniwaffle speech settings', () => {
+  it('shows built-in voices and loads workspace voices with the entered key', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.mocked(getTtsVoices).mockResolvedValueOnce({
+        voices: [{ id: 'workspace-voice', label: 'Workspace voice' }],
+      });
+      const section = container.querySelectorAll('.settings-card')[1];
+      await choose(section.querySelectorAll('select')[0], 'aniwaffle');
+
+      const [, model, voice] = section.querySelectorAll('select');
+      expect(model.value).toBe('waffle:0.1-preview');
+      expect(model.options).toHaveLength(3);
+      expect(voice.value).toBe('builtin_voice_051');
+      expect(voice.options).toHaveLength(18);
+
+      const load = () =>
+        section.querySelector<HTMLButtonElement>(
+          '.voice-list-controls button',
+        )!;
+      expect(load().disabled).toBe(true);
+      const key = section.querySelector<HTMLInputElement>(
+        'input[type=password]',
+      )!;
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(
+          HTMLInputElement.prototype,
+          'value',
+        )?.set?.call(key, 'test-only-key');
+        key.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      await act(async () => load().click());
+      await act(async () => vi.advanceTimersByTimeAsync(150));
+
+      expect(getTtsVoices).toHaveBeenCalledWith(
+        'aniwaffle',
+        'https://aniwaffle.com/v1/tts',
+        'test-only-key',
+        expect.any(AbortSignal),
+      );
+      await choose(voice, 'workspace-voice');
+      expect(voice.selectedOptions[0].text).toBe('Workspace voice');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -1,3 +1,4 @@
+import { AniwaffleSettings } from './AniwaffleSettings';
 import { getLlmModelLabel } from '../lib/llmModels';
 import {
   OPENAI_TTS_MODELS,
@@ -96,6 +97,7 @@ const TTS_ENGINES: { value: TTSEngineOption; label: string }[] = [
   { value: 'inworld', label: 'Inworld' },
   { value: 'deepgram', label: 'Deepgram Flux' },
   { value: 'gradium', label: 'Gradium' },
+  { value: 'aniwaffle', label: 'Aniwaffle' },
   { value: 'openRouter', label: 'OpenRouter' },
   { value: 'piperPlus', label: 'Piper Plus' },
   { value: 'webSpeech', label: 'Web Speech API' },
@@ -2629,6 +2631,26 @@ export function SettingsPanel({
                   </small>
                 </div>
               </>
+            )}
+
+            {settings.tts.engine === 'aniwaffle' && (
+              <AniwaffleSettings
+                apiKey={settings.tts.aniwaffleApiKey}
+                apiUrl={settings.tts.aniwaffleApiUrl}
+                model={settings.tts.aniwaffleModel}
+                speaker={settings.tts.speaker}
+                disabled={disabled}
+                onApiKeyChange={(value) =>
+                  updateTtsField('aniwaffleApiKey', value)
+                }
+                onApiUrlChange={(value) =>
+                  updateTtsField('aniwaffleApiUrl', value)
+                }
+                onModelChange={(value) =>
+                  updateTtsField('aniwaffleModel', value)
+                }
+                onSpeakerChange={updateTTSSpeaker}
+              />
             )}
 
             {settings.tts.engine === 'gradium' && (

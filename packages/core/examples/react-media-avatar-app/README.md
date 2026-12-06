@@ -13,7 +13,15 @@ and choose Haruto (`voice_3133`) from its voice catalog for Japanese MP3 audio.
 
 The earliest shutdown for the Gemini 3.1 and 2.5 TTS previews is December 18, 2026. [Gemini deprecations](https://aistudio.google.com/docs/deprecations).
 
-### Gemini 4 Neon and earlier model updates
+#### Aniwaffle TTS
+
+For Aniwaffle, select **Aniwaffle**, enter your workspace API key, and choose
+a built-in voice (Maki by default). Use **話者一覧を取得** to load the
+voices available to your workspace. Waffle Mono 0.1 Preview is the default
+model. Mono Flash and Stereo previews are also selectable. See the
+[Aniwaffle model guide](https://aniwaffle.com/docs/models).
+
+## Gemini 4 Neon and earlier model updates
 
 Gemini 4 Neon is an explicit, paid, image-capable option with streaming and
 tools on two routes. Native Gemini (`gemini-4-neon`, `MODEL_GEMINI_4_NEON`)

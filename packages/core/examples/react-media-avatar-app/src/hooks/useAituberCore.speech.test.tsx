@@ -88,6 +88,7 @@ const engines: Record<TTSEngineOption, true> = {
   inworld: true,
   deepgram: true,
   gradium: true,
+  aniwaffle: true,
   openRouter: true,
   piperPlus: true,
   webSpeech: true,
@@ -126,6 +127,47 @@ function mount(engine: TTSEngineOption = 'openaiCompatible') {
 }
 
 describe('Core speech playback', () => {
+  it('passes the Aniwaffle key, voice, model and endpoint to the running Core', () => {
+    mount('aniwaffle');
+    const core = instances[0];
+    expect(core.options.voiceOptions).toMatchObject({
+      speaker: 'builtin_voice_051',
+      aniwaffleModel: 'waffle:0.1-preview',
+      aniwaffleApiUrl: 'https://aniwaffle.com/v1/tts',
+    });
+    act(() => {
+      settingsHook.updateTtsField('aniwaffleApiKey', 'test-only-key');
+      settingsHook.updateTtsField(
+        'aniwaffleModel',
+        'waffle:0.1-stereo-preview',
+      );
+      settingsHook.updateTtsField(
+        'aniwaffleApiUrl',
+        'https://tts.example.test/v1/tts',
+      );
+      settingsHook.updateTTSSpeaker('workspace-voice');
+    });
+    expect(core.updateVoiceService.mock.lastCall?.[0]).toMatchObject({
+      engineType: 'aniwaffle',
+      apiKey: 'test-only-key',
+      speaker: 'workspace-voice',
+      aniwaffleModel: 'waffle:0.1-stereo-preview',
+      aniwaffleApiUrl: 'https://tts.example.test/v1/tts',
+    });
+    act(() =>
+      settingsHook.updateTtsField('aniwaffleModel', 'waffle:0.1-flash-preview'),
+    );
+    expect(core.updateVoiceService.mock.lastCall?.[0]).toHaveProperty(
+      'aniwaffleModel',
+      'waffle:0.1-flash-preview',
+    );
+    act(() => settingsHook.updateTtsField('aniwaffleApiUrl', ''));
+    expect(core.updateVoiceService.mock.lastCall?.[0]).toHaveProperty(
+      'aniwaffleApiUrl',
+      'https://aniwaffle.com/v1/tts',
+    );
+  });
+
   it.each(Object.keys(engines) as TTSEngineOption[])(
     'uses standard playback for %s on creation and settings updates',
     (engine) => {

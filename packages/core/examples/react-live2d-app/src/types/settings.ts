@@ -1,4 +1,8 @@
-import type { InworldModel, OpenRouterTtsModel } from '@aituber-onair/core';
+import type {
+  AniwaffleModel,
+  InworldModel,
+  OpenRouterTtsModel,
+} from '@aituber-onair/core';
 import type { XaiReasoningEffort } from '@aituber-onair/core';
 import type { EmotionEffectAnchor } from '../lib/emotionEffectAnchor';
 import type { Live2DModelIdleMotionMaps } from '../lib/live2dIdleMotions';
@@ -45,6 +49,7 @@ export type TTSEngineOption =
   | 'inworld'
   | 'deepgram'
   | 'gradium'
+  | 'aniwaffle'
   | 'openRouter'
   | 'piperPlus'
   | 'webSpeech'
@@ -156,6 +161,9 @@ export interface TTSSettings {
   deepgramApiUrl?: string;
   deepgramVoiceListApiUrl?: string;
   deepgramSpeed?: string;
+  aniwaffleApiKey?: string;
+  aniwaffleApiUrl?: string;
+  aniwaffleModel?: AniwaffleModel;
   gradiumModel?: 'default' | 'gradium-tts-beta';
   gradiumApiKey?: string;
   gradiumApiUrl?: string;

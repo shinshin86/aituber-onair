@@ -142,9 +142,13 @@ run in a Node/server runtime and return audio bytes to the same-origin speech
 route. Its provider-specific admin settings must also be implemented.
 
 The current server-capable engines are VOICEVOX, VOICEPEAK, OpenAI, xAI,
-Unreal Speech, ElevenLabs, Fish Audio, Cartesia, Inworld, Gradium, Gemini TTS, OpenAI-compatible,
+Unreal Speech, ElevenLabs, Fish Audio, Cartesia, Inworld, Gradium, Aniwaffle, Gemini TTS, OpenAI-compatible,
 AivisSpeech, Aivis Cloud API, and MiniMax. The built-in mock remains available
 for local playback and lip-sync checks.
+
+Aniwaffle uses a server-side workspace key. Select Waffle Mono (the default),
+Mono Flash, or Stereo and choose a built-in voice or reload the workspace
+voice list from the speech settings.
 
 Fish Audio includes `drama-3` and `drama-3-preview` for one-shot,
 single-speaker speech. The preview may change; `s2-pro` remains the default.
@@ -163,7 +167,7 @@ then becomes a select box that shows voice and style names while saving the
 corresponding ID. A saved ID that is missing from the latest list remains
 available as an unknown saved option. If the API is unreachable or returns no
 voices, the field falls back to editable voice or speaker ID input with a retry
-button. Providers without a voice-list API use that input immediately. Endpoint
+button. Aniwaffle keeps its built-in voice selector when lookup fails. Providers without a voice-list API use the text input immediately. Endpoint
 edits do not trigger another request; use the reload button when needed.
 Providers with speed control use a slider with the supported range and current
 multiplier shown. Provider credentials are used only by the Node server.

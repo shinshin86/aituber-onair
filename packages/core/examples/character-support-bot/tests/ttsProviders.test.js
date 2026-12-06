@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   EXCLUDED_SERVER_TTS_ENGINES,
   createVoiceServiceOptions,
@@ -6,6 +6,7 @@ import {
   getExcludedTtsProviderRecords,
   getTtsProvider,
   getTtsProviderRecords,
+  getTtsVoiceList,
   normalizeStoredTtsSettings,
   normalizeTtsProviderId,
   validateTtsSettings,
@@ -22,6 +23,7 @@ const EXPECTED_SERVER_ENGINES = [
   'cartesia',
   'inworld',
   'gradium',
+  'aniwaffle',
   'geminiTts',
   'openaiCompatible',
   'aivisSpeech',
@@ -31,6 +33,54 @@ const EXPECTED_SERVER_ENGINES = [
 ];
 
 describe('character support TTS providers', () => {
+  it('uses the Aniwaffle model and workspace voice for server synthesis', async () => {
+    const provider = getTtsProvider('aniwaffle');
+    expect(provider).toMatchObject({
+      defaultModel: 'waffle:0.1-preview',
+      defaultVoice: 'builtin_voice_051',
+      supportsVoiceList: true,
+    });
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        voices: [{ id: 'workspace-voice', name: 'Workspace voice' }],
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      const voices = await getTtsVoiceList({
+        provider: 'aniwaffle',
+        apiKey: 'test-only-key',
+      });
+      expect(fetchMock).toHaveBeenCalledWith(
+        'https://aniwaffle.com/v1/voices',
+        expect.objectContaining({
+          method: 'GET',
+          headers: { Authorization: 'Bearer test-only-key' },
+        }),
+      );
+      expect(voices).toEqual([
+        { id: 'workspace-voice', label: 'Workspace voice' },
+      ]);
+      const settings = validateTtsSettings({
+        provider: 'aniwaffle',
+        model: 'waffle:0.1-stereo-preview',
+        voice: voices[0].id,
+        apiKey: 'test-only-key',
+      });
+      expect(createVoiceServiceOptions(settings)).toMatchObject({
+        engineType: 'aniwaffle',
+        apiKey: 'test-only-key',
+        speaker: 'workspace-voice',
+        aniwaffleModel: 'waffle:0.1-stereo-preview',
+        aniwaffleApiUrl: 'https://aniwaffle.com/v1/tts',
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('enumerates every server audio engine plus the built-in mock', () => {
     expect(getTtsProviderRecords().map(({ provider }) => provider)).toEqual(
       EXPECTED_SERVER_ENGINES,

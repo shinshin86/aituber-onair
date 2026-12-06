@@ -1,4 +1,8 @@
-import { getOpenAiSpeakers, getTtsModelLabel } from './ttsModels';
+import {
+  ANIWAFFLE_VOICES,
+  getOpenAiSpeakers,
+  getTtsModelLabel,
+} from './ttsModels';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   getAdminProviders,
@@ -135,7 +139,11 @@ export default function AdminPage({
         const currentTtsProvider = providers.tts.find(
           (provider) => provider.provider === settings.tts.provider,
         );
-        if (currentTtsProvider?.supportsVoiceList) {
+        if (
+          currentTtsProvider?.supportsVoiceList &&
+          (currentTtsProvider.provider !== 'aniwaffle' ||
+            settings.tts.hasApiKey)
+        ) {
           setVoiceListStatus('loading');
           setVoiceLookupTarget({
             provider: currentTtsProvider.provider,
@@ -275,7 +283,7 @@ export default function AdminPage({
         : current,
     );
     setVoiceOptions([]);
-    if (provider.supportsVoiceList) {
+    if (provider.supportsVoiceList && provider.provider !== 'aniwaffle') {
       setVoiceListStatus('loading');
       setVoiceLookupTarget({
         provider: provider.provider,
@@ -394,8 +402,9 @@ export default function AdminPage({
       ttsEndpointReady &&
       (!selectedLlm?.supportsCustomEndpoint || draft.llm.endpoint.trim()),
   );
+  const isAniwaffle = draft?.tts.provider === 'aniwaffle';
   const voiceFieldMode =
-    draft?.tts.provider === 'openai'
+    draft?.tts.provider === 'openai' || isAniwaffle
       ? 'select'
       : resolveVoiceFieldMode(
           Boolean(selectedTts?.supportsVoiceList),
@@ -406,7 +415,9 @@ export default function AdminPage({
     draft?.tts.provider === 'openai'
       ? getOpenAiSpeakers(draft.tts.model).map((id) => ({ id, label: id }))
       : buildVoiceSelectOptions(
-          voiceOptions,
+          isAniwaffle && voiceOptions.length === 0
+            ? ANIWAFFLE_VOICES
+            : voiceOptions,
           draft?.tts.voice ?? '',
           t.admin.unknownSavedVoice,
         );
@@ -695,11 +706,24 @@ export default function AdminPage({
                       )}
                       {voiceListStatus === 'error' && (
                         <span className="is-error">
-                          {t.admin.voiceListUnavailable}
+                          {isAniwaffle
+                            ? t.admin.voiceListUnavailableUsingPresets
+                            : t.admin.voiceListUnavailable}
                         </span>
                       )}
                       {voiceListStatus !== 'loading' && (
-                        <button type="button" onClick={retryVoiceOptions}>
+                        <button
+                          type="button"
+                          onClick={retryVoiceOptions}
+                          disabled={
+                            isAniwaffle &&
+                            !draft.tts.apiKey.trim() &&
+                            !(
+                              savedSettings?.tts.provider === 'aniwaffle' &&
+                              savedSettings.tts.hasApiKey
+                            )
+                          }
+                        >
                           {voiceListStatus === 'error'
                             ? t.admin.retryVoices
                             : t.admin.reloadVoices}

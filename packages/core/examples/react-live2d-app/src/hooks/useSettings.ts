@@ -1,3 +1,8 @@
+import {
+  ANIWAFFLE_DEFAULT_MODEL,
+  ANIWAFFLE_DEFAULT_SPEAKER,
+  normalizeAniwaffleModel,
+} from '../lib/aniwaffle';
 import { migrateSavedLlmModel } from '../lib/llmModels';
 import { getOpenAiSpeakers } from '../lib/ttsModels';
 import {
@@ -239,6 +244,9 @@ function getDefaultSettings(): AppSettings {
       deepgramApiUrl: '/api/deepgram/v2/speak',
       deepgramVoiceListApiUrl: '/api/deepgram/v2/models',
       deepgramSpeed: '',
+      aniwaffleApiKey: '',
+      aniwaffleApiUrl: '',
+      aniwaffleModel: ANIWAFFLE_DEFAULT_MODEL,
       gradiumModel: 'default',
       gradiumApiKey: '',
       gradiumApiUrl: DEFAULT_GRADIUM_TTS_ENDPOINT,
@@ -328,12 +336,15 @@ function normalizeTtsSettings(tts: AppSettings['tts']): AppSettings['tts'] {
     ...tts,
     openAiModel,
     geminiTtsModel: tts.geminiTtsModel?.trim() || DEFAULT_GEMINI_TTS_MODEL,
+    aniwaffleModel: normalizeAniwaffleModel(tts.aniwaffleModel),
     cartesiaModel: tts.cartesiaModel?.trim() || DEFAULT_CARTESIA_MODEL,
     speaker:
       tts.engine === 'openai' &&
       !getOpenAiSpeakers(openAiModel).includes(tts.speaker)
         ? 'alloy'
-        : tts.speaker,
+        : tts.engine === 'aniwaffle'
+          ? tts.speaker?.trim() || ANIWAFFLE_DEFAULT_SPEAKER
+          : tts.speaker,
   };
 }
 
@@ -356,7 +367,13 @@ function loadSettings(): AppSettings {
             saved.llm?.openRouterDynamicFreeModels,
           ),
         },
-        tts: normalizeTtsSettings({ ...defaults.tts, ...saved.tts }),
+        tts: normalizeTtsSettings({
+          ...defaults.tts,
+          ...(saved.tts?.engine === 'aniwaffle' && {
+            speaker: ANIWAFFLE_DEFAULT_SPEAKER,
+          }),
+          ...saved.tts,
+        }),
         visual: {
           ...defaults.visual,
           ...saved.visual,
@@ -531,6 +548,7 @@ export function useSettings() {
       inworld: '',
       deepgram: 'flux-haley-en',
       gradium: 'YTpq7expH9539ERJ',
+      aniwaffle: ANIWAFFLE_DEFAULT_SPEAKER,
       // Preview voices are model-specific and must be chosen explicitly.
       openRouter: '',
       piperPlus: 'default',

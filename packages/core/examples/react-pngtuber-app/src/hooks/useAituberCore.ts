@@ -1,3 +1,4 @@
+import { ANIWAFFLE_DEFAULT_SPEAKER } from '../lib/aniwaffle';
 import {
   getOpenRouterRuntimeBlockReason,
   installOpenRouterRuntimeGuard,
@@ -5,6 +6,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AITuberOnAirCore,
+  ANIWAFFLE_TTS_API_URL,
   AITuberOnAirCoreEvent,
   getDefaultXaiReasoningEffort,
   isOpenAIReasoningModel,
@@ -181,6 +183,9 @@ function getTtsApiKey(
   if (settings.tts.engine === 'deepgram') {
     return settings.tts.deepgramApiKey || '';
   }
+  if (settings.tts.engine === 'aniwaffle') {
+    return settings.tts.aniwaffleApiKey?.trim() || '';
+  }
   if (settings.tts.engine === 'gradium') {
     return settings.tts.gradiumApiKey || '';
   }
@@ -206,6 +211,17 @@ function buildVoiceOptions(
   apiKey: string,
   onPlay: (audioBuffer: ArrayBuffer) => Promise<void>,
 ): VoiceServiceOptions {
+  if (tts.engine === 'aniwaffle') {
+    return {
+      engineType: 'aniwaffle',
+      apiKey,
+      speaker: tts.speaker.trim() || ANIWAFFLE_DEFAULT_SPEAKER,
+      aniwaffleModel: tts.aniwaffleModel,
+      aniwaffleApiUrl: tts.aniwaffleApiUrl?.trim() || ANIWAFFLE_TTS_API_URL,
+      onPlay,
+    };
+  }
+
   const parsedAivisCloudStyleId = Number.parseInt(
     tts.aivisCloudStyleId || '',
     10,
@@ -973,6 +989,8 @@ export function useAituberCore({
     settings.tts.webSpeechLanguage,
     settings.tts.openRouterModel,
     settings.tts.openRouterApiUrl,
+    settings.tts.aniwaffleModel,
+    settings.tts.aniwaffleApiUrl,
     ttsApiKey,
   ]);
 

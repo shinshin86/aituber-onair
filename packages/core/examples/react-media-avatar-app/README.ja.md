@@ -10,7 +10,14 @@ OpenRouter の音声設定で Voxtral TTS 3（`mistralai/voxtral-mini-tts-3-0`�
 
 Gemini 3.1・2.5 系の TTS プレビューは最短で2026年12月18日に提供終了予定です。[Gemini の提供終了予定](https://aistudio.google.com/docs/deprecations)。
 
-### Gemini 4 Neon までのモデル更新
+## Aniwaffle TTS
+
+**Aniwaffle** を選び、ワークスペースの API キーを入力して、組み込み音声を選びます。
+既定の音声は茉希（Maki）です。**話者一覧を取得**を押すと、ワークスペースで使える音声を選べます。
+既定のモデルは Waffle Mono 0.1 Preview です。Mono Flash と Stereo のプレビュー版も選べます。
+[モデルの詳細](https://aniwaffle.com/docs/models)
+
+## Gemini 4 Neon までのモデル更新
 
 Gemini 4 Neonは画像入力・ストリーミング・ツールに対応する有料の明示選択肢で、2つの経路で使えます。
 Gemini公式（`gemini-4-neon`、`MODEL_GEMINI_4_NEON`）は`low`（パッケージの初期値）・`medium`・`high`、

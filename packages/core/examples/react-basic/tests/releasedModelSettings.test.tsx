@@ -65,6 +65,57 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 describe('released model settings', () => {
+  it('loads Aniwaffle workspace voices and preserves a previously saved model', async () => {
+    localStorage.setItem(
+      'AITuberOnAirCore_example_react-basic-aniwaffle',
+      JSON.stringify({
+        model: 'waffle:0.1-flash-preview',
+        speaker: 'builtin_voice_062',
+      }),
+    );
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        voices: [{ id: 'workspace-voice', name: 'Workspace voice' }],
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    await act(async () => root.render(<App />));
+    await button('設定');
+    await button('音声設定');
+    await choose('voiceEngine', 'aniwaffle');
+
+    const model = container.querySelector<HTMLSelectElement>(
+      '#tts-aniwaffle-model',
+    )!;
+    const voice = () =>
+      container.querySelector<HTMLSelectElement>('#tts-aniwaffle-speaker')!;
+    expect(model.value).toBe('waffle:0.1-flash-preview');
+    expect(voice().value).toBe('builtin_voice_062');
+    expect(voice().options).toHaveLength(18);
+
+    const key = container.querySelector<HTMLInputElement>(
+      '#tts-aniwaffle-apikey',
+    )!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        'value',
+      )?.set?.call(key, 'test-only-key');
+      key.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await button('話者一覧を取得');
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://aniwaffle.com/v1/voices',
+      expect.objectContaining({
+        method: 'GET',
+        headers: { Authorization: 'Bearer test-only-key' },
+      }),
+    );
+    await choose('tts-aniwaffle-speaker', 'workspace-voice');
+    expect(voice().selectedOptions[0].text).toBe('Workspace voice');
+  });
+
   it.each([
     ['google/gemini-4-hydrogen', ['low', 'medium', 'high'], 'low'],
     [
