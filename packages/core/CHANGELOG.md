@@ -1,5 +1,14 @@
 # @aituber-onair/core
 
+## 0.26.38
+
+### Patch Changes
+
+- Re-export the Aniwaffle TTS engine, options, and endpoints from Voice 0.33.0.
+  The React speech settings and character support bot admin offer Waffle Mono
+  (default), Mono Flash, and Stereo previews, built-in voices, and workspace
+  voice lookup with an Aniwaffle API key.
+
 ## 0.26.37
 
 ### Patch Changes

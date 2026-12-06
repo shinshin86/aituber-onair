@@ -19,6 +19,7 @@ export type VoiceEngineType =
   | 'inworld'
   | 'deepgram'
   | 'gradium'
+  | 'aniwaffle'
   | 'openRouter'
   | 'piperPlus'
   | 'webSpeech'
@@ -175,6 +176,11 @@ export const VOICE_ENGINE_CONFIGS: Record<VoiceEngineType, VoiceEngineConfig> =
       needsApiKey: true,
       placeholder: 'Deepgram API key',
       defaultParams: { voiceListApiUrl: '/api/deepgram/v2/models' },
+    },
+    aniwaffle: {
+      name: 'Aniwaffle',
+      needsApiKey: true,
+      placeholder: 'awp_...',
     },
     gradium: {
       name: 'Gradium',

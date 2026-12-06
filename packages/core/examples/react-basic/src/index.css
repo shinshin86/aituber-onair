@@ -625,3 +625,19 @@ button:hover {
     align-self: start;
   }
 }
+
+.aniwaffle-settings .settings-field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.modal-content .aniwaffle-settings label,
+.aniwaffle-settings input,
+.aniwaffle-settings select {
+  margin: 0;
+}
+
+.aniwaffle-settings button {
+  justify-self: start;
+}

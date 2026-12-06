@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const {
   AIVIS_SPEECH_API_URL,
+  ANIWAFFLE_TTS_API_URL,
   CARTESIA_TTS_API_URL,
   ELEVENLABS_TTS_API_URL,
   FISH_AUDIO_TTS_API_URL,
@@ -184,6 +185,21 @@ const PROVIDER_METADATA = {
     models: [],
     voices: [],
     modelRequired: false,
+    voiceRequired: true,
+    acceptsApiKey: true,
+  },
+  aniwaffle: {
+    label: 'Aniwaffle',
+    defaultEndpoint: ANIWAFFLE_TTS_API_URL,
+    defaultModel: 'waffle:0.1-preview',
+    defaultVoice: 'builtin_voice_051',
+    models: [
+      'waffle:0.1-preview',
+      'waffle:0.1-flash-preview',
+      'waffle:0.1-stereo-preview',
+    ],
+    voices: [],
+    modelRequired: true,
     voiceRequired: true,
     acceptsApiKey: true,
   },
@@ -601,6 +617,12 @@ export const createVoiceServiceOptions = (currentSettings, onPlay) => {
       return {
         ...common,
         gradiumApiUrl: currentSettings.endpoint,
+      };
+    case 'aniwaffle':
+      return {
+        ...common,
+        aniwaffleApiUrl: currentSettings.endpoint,
+        aniwaffleModel: currentSettings.model,
       };
     case 'geminiTts':
       return {

@@ -137,6 +137,7 @@ interface TranslationRecord {
     loadingVoices: string;
     voicesLoaded: string;
     voiceListUnavailable: string;
+    voiceListUnavailableUsingPresets: string;
     groupId: string;
     enterGroupId: string;
     mockProviderLabel: string;
@@ -316,6 +317,8 @@ export const translations: Record<Language, TranslationRecord> = {
       voicesLoaded: '{count} voices loaded. Select a voice by name.',
       voiceListUnavailable:
         'The voice list is unavailable. Enter a voice or speaker ID manually.',
+      voiceListUnavailableUsingPresets:
+        'The workspace voice list is unavailable. You can still select a built-in voice.',
       groupId: 'Group ID',
       enterGroupId: 'Enter the MiniMax Group ID',
       mockProviderLabel: 'Built-in mock (development)',
@@ -491,6 +494,8 @@ export const translations: Record<Language, TranslationRecord> = {
       voicesLoaded: '{count}件の音声を取得しました。話者名から選択できます。',
       voiceListUnavailable:
         '音声一覧を取得できませんでした。音声または話者IDを直接入力してください。',
+      voiceListUnavailableUsingPresets:
+        'ワークスペースの音声一覧を取得できませんでした。組み込み音声は選択できます。',
       groupId: 'グループID',
       enterGroupId: 'MiniMaxのグループIDを入力',
       mockProviderLabel: '組み込みモック（開発用）',

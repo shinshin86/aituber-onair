@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   AIVIS_CLOUD_API_URL,
+  ANIWAFFLE_TTS_API_URL,
+  ANIWAFFLE_VOICES_API_URL,
   CARTESIA_TTS_API_URL,
   CARTESIA_VOICES_API_URL,
   ELEVENLABS_TTS_API_URL,
@@ -14,6 +16,9 @@ import {
   UNREAL_SPEECH_TTS_API_URL,
   XAI_TTS_API_URL,
   AivisCloudEngine,
+  AniwaffleEngine,
+  type AniwaffleModel,
+  type AniwaffleVoiceServiceOptions,
   CartesiaEngine,
   ElevenLabsEngine,
   FishAudioEngine,
@@ -61,6 +66,19 @@ import {
 } from '../src/index';
 
 describe('Core index voice re-exports', () => {
+  it('re-exports the Aniwaffle engine, endpoints, and option types', () => {
+    const model: AniwaffleModel = 'waffle:0.1-preview';
+    const options: AniwaffleVoiceServiceOptions = {
+      engineType: 'aniwaffle',
+      speaker: 'builtin_voice_051',
+      aniwaffleModel: model,
+      aniwaffleApiUrl: ANIWAFFLE_TTS_API_URL,
+    };
+    expect(new AniwaffleEngine().fetchAudio).toBeTypeOf('function');
+    expect(options.aniwaffleApiUrl).toBe('https://aniwaffle.com/v1/tts');
+    expect(ANIWAFFLE_VOICES_API_URL).toBe('https://aniwaffle.com/v1/voices');
+  });
+
   it('re-exports voice engine classes', () => {
     expect(typeof AivisCloudEngine).toBe('function');
     expect(typeof CartesiaEngine).toBe('function');

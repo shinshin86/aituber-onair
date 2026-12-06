@@ -98,6 +98,8 @@ import {
   type AivisSpeechQueryParameterOverrides,
 } from '@aituber-onair/core';
 import { installOpenRouterRuntimeGuard } from './lib/openRouterRuntime';
+import { AniwaffleSettings } from './components/AniwaffleSettings';
+import { loadAniwaffleSettings, saveAniwaffleSettings } from './lib/aniwaffle';
 import { LocalLlmSetup } from './components/LocalLlmSetup';
 import { LocalTtsSetup } from './components/LocalTtsSetup';
 
@@ -736,6 +738,8 @@ const App: React.FC = () => {
   // Voice settings state
   const [selectedVoiceEngine, setSelectedVoiceEngine] =
     useState<VoiceEngineType>(DEFAULT_VOICE_ENGINE);
+  const showVoiceEngineDetails =
+    selectedVoiceEngine !== 'none' && selectedVoiceEngine !== 'aniwaffle';
   const [voiceApiKeys, setVoiceApiKeys] = useState<Record<string, string>>({});
   const [minimaxGroupId, setMinimaxGroupId] = useState<string>('');
   const [minimaxModel, setMinimaxModel] =
@@ -837,6 +841,9 @@ const App: React.FC = () => {
   const deepgram = useDeepgramVoices(
     selectedVoiceEngine === 'deepgram',
     '/api/deepgram/v2/models',
+  );
+  const [aniwaffleSettings, setAniwaffleSettings] = useState(
+    loadAniwaffleSettings,
   );
   const [gradiumModel, setGradiumModel] = useState<GradiumModel>('default');
   const [gradiumOutputFormat, setGradiumOutputFormat] =
@@ -2112,7 +2119,10 @@ const App: React.FC = () => {
       }
 
       const config = VOICE_ENGINE_CONFIGS[selectedVoiceEngine];
-      const selectedSpeaker = selectedSpeakers[selectedVoiceEngine];
+      const selectedSpeaker =
+        selectedVoiceEngine === 'aniwaffle'
+          ? aniwaffleSettings.speaker
+          : selectedSpeakers[selectedVoiceEngine];
       const options: Record<string, unknown> = {
         engineType: selectedVoiceEngine,
         onComplete: () => {
@@ -2836,6 +2846,11 @@ const App: React.FC = () => {
           if (Number.isFinite(speed)) options.deepgramSpeed = speed;
           break;
         }
+        case 'aniwaffle':
+          options.aniwaffleModel = aniwaffleSettings.model;
+          options.aniwaffleApiUrl =
+            aniwaffleSettings.apiUrl.trim() || undefined;
+          break;
         case 'gradium': {
           options.gradiumModel = gradiumModel;
           options.gradiumOutputFormat = gradiumOutputFormat;
@@ -2966,6 +2981,9 @@ const App: React.FC = () => {
     }
 
     // set the configured flag to true
+    if (selectedVoiceEngine === 'aniwaffle') {
+      saveAniwaffleSettings(aniwaffleSettings);
+    }
     setIsConfigured(true);
 
     console.log('AITuberOnAirCore initialized with options:', aituberOptions);
@@ -4429,6 +4447,7 @@ const App: React.FC = () => {
                   </select>
 
                   {selectedVoiceEngine !== 'none' &&
+                    selectedVoiceEngine !== 'aniwaffle' &&
                     VOICE_ENGINE_CONFIGS[selectedVoiceEngine].needsApiKey && (
                       <>
                         <label
@@ -5890,6 +5909,30 @@ const App: React.FC = () => {
                       {deepgram.error && <p role="alert">{deepgram.error}</p>}
                     </div>
                   )}
+                  {selectedVoiceEngine === 'aniwaffle' && (
+                    <div className="aniwaffle-settings">
+                      <AniwaffleSettings
+                        {...aniwaffleSettings}
+                        apiKey={voiceApiKeys.aniwaffle}
+                        onApiKeyChange={(value) =>
+                          setVoiceApiKeys((prev) => ({
+                            ...prev,
+                            aniwaffle: value,
+                          }))
+                        }
+                        onApiUrlChange={(apiUrl) =>
+                          setAniwaffleSettings((prev) => ({ ...prev, apiUrl }))
+                        }
+                        onModelChange={(model) =>
+                          setAniwaffleSettings((prev) => ({ ...prev, model }))
+                        }
+                        onSpeakerChange={(speaker) =>
+                          setAniwaffleSettings((prev) => ({ ...prev, speaker }))
+                        }
+                      />
+                    </div>
+                  )}
+
                   {selectedVoiceEngine === 'gradium' && (
                     <div
                       style={{
@@ -7632,7 +7675,8 @@ const App: React.FC = () => {
                     selectedVoiceEngine !== 'fishAudio' &&
                     selectedVoiceEngine !== 'cartesia' &&
                     selectedVoiceEngine !== 'inworld' &&
-                    selectedVoiceEngine !== 'openRouter' && (
+                    selectedVoiceEngine !== 'openRouter' &&
+                    selectedVoiceEngine !== 'aniwaffle' && (
                       <>
                         <label
                           htmlFor="voiceSpeaker"
@@ -7801,7 +7845,7 @@ const App: React.FC = () => {
                       </>
                     )}
 
-                  {selectedVoiceEngine !== 'none' && (
+                  {showVoiceEngineDetails && (
                     <div
                       style={{
                         fontSize: '0.9em',

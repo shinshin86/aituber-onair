@@ -334,6 +334,12 @@ Chat 0.64.0 adds the OpenRouter public preview Mistral Large 4
 reasoning defaults to `none` for responsive chat. The model selected when
 switching to OpenRouter is unchanged.
 
+For Aniwaffle, select **Aniwaffle**, enter your workspace API key, and choose
+a built-in voice (Maki by default). Use **話者一覧を取得** to load the
+voices available to your workspace. Waffle Mono 0.1 Preview is the default
+model. Mono Flash and Stereo previews are also selectable. See the
+[Aniwaffle model guide](https://aniwaffle.com/docs/models).
+
 Chat 0.63.0 adds Claude Haiku 5.5 at the end of the Claude model list; the
 model selected when switching to Claude is unchanged. Claude requests now use
 `low` effort for faster replies.

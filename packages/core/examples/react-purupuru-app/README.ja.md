@@ -321,6 +321,11 @@ Fish Audio S1 は 2026-12-31 に提供終了、S2.1 Pro Free の無料期間は
 2026-11-30 までです。Gradium の beta は現在の default と同じモデルを指し、
 今後のベータ版に追従します。Voice Similarity は非推奨で無視されます。
 
+**Aniwaffle** を選び、ワークスペースの API キーを入力して、組み込み音声を選びます。
+既定の音声は茉希（Maki）です。**話者一覧を取得**を押すと、ワークスペースで使える音声を選べます。
+既定のモデルは Waffle Mono 0.1 Preview です。Mono Flash と Stereo のプレビュー版も選べます。
+[モデルの詳細](https://aniwaffle.com/docs/models)
+
 ### Sarashina and reasoning defaults
 
 Core 0.26.35、Chat 0.74.0、Voice 0.32.0 を使用します。Sarashina は Sakana AI と同様、

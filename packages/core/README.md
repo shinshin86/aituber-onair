@@ -1,5 +1,15 @@
 # AITuber OnAir Core
 
+### Aniwaffle speech in Voice 0.33.0
+
+Core 0.26.38 re-exports `AniwaffleEngine`, `AniwaffleModel`,
+`AniwaffleVoiceServiceOptions`, and the API URL constants. Set
+`voiceOptions.engineType` to `'aniwaffle'` with an Aniwaffle workspace API key
+and a `speaker` such as `'builtin_voice_051'`. Waffle Mono is the default.
+Set `aniwaffleModel` to choose Mono Flash or Stereo, or `aniwaffleApiUrl`
+to change the speech endpoint. The React examples list built-in voices and
+can look up workspace voices. See the [Voice setup guide](../voice/README.md#aniwaffle).
+
 ### Qwen4 35B A3B and MiniMax M4 in Chat 0.76.0
 
 Core 0.26.37 exports `MODEL_QWEN_QWEN_4_35B_A3B` (`qwen/qwen4-35b-a3b`) and
@@ -2354,9 +2364,9 @@ Deepgram Japanese presets are `flux-ayumi-ja`, `flux-hayato-ja`, `flux-nozomi-ja
 
 ### Sarashina and reasoning defaults
 
-This Core release uses Core 0.26.37 with Chat 0.76.0 and Voice 0.32.0. Sarashina is
+This Core release uses Core 0.26.38 with Chat 0.76.0 and Voice 0.33.0. Sarashina is
 shown but disabled for new browser selections, like Sakana AI. Avatar apps preserve saved provider, model and key values;
-the Basic example persists only catalog settings. The backend provider offers text-only
+the Basic example persists catalog settings and Aniwaffle model, voice, and endpoint settings. The backend provider offers text-only
 `sarashina3-nano` (default), `sarashina3-mini`, and `sarashina3.2-mini-thinking`;
 Guard is moderation-only and is not a chat choice. Sarashina is a free beta
 subject to [eligibility and data-use terms](https://sarashina.ai/terms).

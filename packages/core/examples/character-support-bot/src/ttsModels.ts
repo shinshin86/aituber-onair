@@ -1,3 +1,30 @@
+export const ANIWAFFLE_VOICES = Object.entries({
+  builtin_voice_051: '茉希 (Maki)',
+  builtin_voice_062: '凪 (Nagi)',
+  builtin_voice_065: '雪乃 (Yukino)',
+  builtin_voice_066: '麗華 (Reika)',
+  builtin_voice_048: '律香 (Ritsuka)',
+  builtin_voice_040: '直人 (Naoto)',
+  builtin_voice_041: '悠真 (Yuma)',
+  builtin_voice_046: '樹 (Itsuki)',
+  builtin_voice_052: '航生 (Kosei)',
+  builtin_voice_054: '岳 (Gaku)',
+  builtin_voice_056: '大悟 (Daigo)',
+  builtin_voice_058: '怜司 (Reiji)',
+  builtin_voice_059: '宗介 (Sosuke)',
+  builtin_voice_061: '健太 (Kenta)',
+  builtin_voice_039: 'Ellis (English)',
+  builtin_voice_053: 'Poppy (English)',
+  builtin_voice_057: 'Julian (English)',
+  builtin_voice_063: 'Indie (English)',
+}).map(([id, label]) => ({ id, label }));
+
+const ANIWAFFLE_MODELS: Record<string, string> = {
+  'waffle:0.1-preview': 'Waffle Mono 0.1 Preview',
+  'waffle:0.1-flash-preview': 'Waffle Mono 0.1 Flash Preview',
+  'waffle:0.1-stereo-preview': 'Waffle Stereo 0.1 Preview',
+};
+
 export const OPENAI_TTS_MODELS = ['tts-1', 'tts-1-hd', 'gpt-4o-mini-tts'];
 
 const OPENAI_SPEAKERS = [
@@ -25,6 +52,10 @@ export function getOpenAiSpeakers(model = 'tts-1'): string[] {
 }
 
 export function getTtsModelLabel(model: string, language: 'en' | 'ja'): string {
+  if (Object.prototype.hasOwnProperty.call(ANIWAFFLE_MODELS, model)) {
+    return ANIWAFFLE_MODELS[model];
+  }
+
   if (
     [
       'gemini-3.1-flash-tts-preview',

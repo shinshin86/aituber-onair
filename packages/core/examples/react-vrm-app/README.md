@@ -167,7 +167,7 @@ calling requires non-thinking mode.
 - Use TTS engines:
   `openai`, `geminiTts`, `openaiCompatible`, `voicevox`, `voicepeak`,
   `aivisSpeech`, `aivisCloud`, `minimax`, `xai`, `unrealSpeech`,
-  `elevenLabs`, `fishAudio`, `cartesia`, `inworld`, `gradium`, `piperPlus`,
+  `elevenLabs`, `fishAudio`, `cartesia`, `inworld`, `gradium`, `aniwaffle`, `piperPlus`,
   `webSpeech`, `none`
 - `geminiTts` defaults to `gemini-3.8-flash-tts` and exposes 30
   prebuilt voices plus style/audio-tag prompt input
@@ -533,6 +533,12 @@ Chat 0.64.0 adds the OpenRouter public preview Mistral Large 4
 (`mistralai/mistral-large-4-0`) after Pareto, with text and image input. Its
 reasoning defaults to `none` for responsive chat. The model selected when
 switching to OpenRouter is unchanged.
+
+For Aniwaffle, select **Aniwaffle**, enter your workspace API key, and choose
+a built-in voice (Maki by default). Use **話者一覧を取得** to load the
+voices available to your workspace. Waffle Mono 0.1 Preview is the default
+model. Mono Flash and Stereo previews are also selectable. See the
+[Aniwaffle model guide](https://aniwaffle.com/docs/models).
 
 Chat 0.63.0 adds Claude Haiku 5.5. The Claude list shows the newest models
 first, so switching the provider to Claude now selects Haiku 5.5 instead of

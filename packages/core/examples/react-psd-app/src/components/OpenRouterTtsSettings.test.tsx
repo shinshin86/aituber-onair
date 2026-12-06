@@ -60,6 +60,65 @@ async function choose(id: string, value: string) {
 }
 
 describe('OpenRouter TTS settings', () => {
+  it('loads Aniwaffle defaults and saves a fetched workspace voice', async () => {
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify({
+        tts: { engine: 'aniwaffle' },
+      }),
+    );
+    await act(async () => root.render(<Harness />));
+
+    expect(select('tts-engine').value).toBe('aniwaffle');
+    expect(select('tts-aniwaffle-model').value).toBe('waffle:0.1-preview');
+    expect(optionValues('tts-aniwaffle-model')).toEqual([
+      'waffle:0.1-preview',
+      'waffle:0.1-flash-preview',
+      'waffle:0.1-stereo-preview',
+    ]);
+    expect(select('tts-aniwaffle-speaker').value).toBe('builtin_voice_051');
+    const load = () =>
+      Array.from(container.querySelectorAll('button')).find(
+        (button) => button.textContent === '話者一覧を取得',
+      )!;
+    expect(load().disabled).toBe(true);
+
+    const key = container.querySelector<HTMLInputElement>(
+      '#tts-aniwaffle-apikey',
+    )!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        'value',
+      )?.set?.call(key, 'test-only-key');
+      key.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(load().disabled).toBe(false);
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        voices: [{ id: 'workspace-voice', name: 'Workspace voice' }],
+      }),
+    });
+    await act(async () => load().click());
+
+    const request = fetchMock.mock.calls.find(
+      ([url]) => url === 'https://aniwaffle.com/v1/voices',
+    );
+    expect(request?.[1]).toMatchObject({
+      method: 'GET',
+      headers: { Authorization: 'Bearer test-only-key' },
+    });
+    expect(optionValues('tts-aniwaffle-speaker')).toContain('workspace-voice');
+    await choose('tts-aniwaffle-speaker', 'workspace-voice');
+    await choose('tts-aniwaffle-model', 'waffle:0.1-stereo-preview');
+    expect(saved()).toMatchObject({
+      aniwaffleModel: 'waffle:0.1-stereo-preview',
+      speaker: 'workspace-voice',
+      aniwaffleApiKey: 'test-only-key',
+    });
+  });
+
   it.each([
     ['openai', 'gpt-5'],
     ['openai', 'gpt-5-mini'],
