@@ -5,10 +5,14 @@ import { fetchWithTimeout, throwApiError } from './internal/utils.js';
 import { VoiceEngine } from './VoiceEngine.js';
 
 /**
- * Waffle Mono is the API default. Waffle Stereo returns two channels and
- * supports position tags such as `<left:near>`.
+ * Waffle Mono is the API default. Waffle Mono Flash starts speaking sooner.
+ * Waffle Stereo returns two channels and supports position tags such as
+ * `<left:near>`.
  */
-export type AniwaffleModel = 'waffle:0.1-1111-beta' | 'waffle:0.1-stereo-beta';
+export type AniwaffleModel =
+  | 'waffle:0.1-preview'
+  | 'waffle:0.1-flash-preview'
+  | 'waffle:0.1-stereo-preview';
 
 const SAMPLE_RATE = 48000;
 

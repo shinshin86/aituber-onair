@@ -561,7 +561,7 @@ const voiceService = new VoiceService({
   speaker: 'builtin_voice_051',
   apiKey: process.env.ANIWAFFLE_API_KEY,
   // 任意: 既定の Waffle Mono の代わりに Waffle Stereo を使う
-  aniwaffleModel: 'waffle:0.1-stereo-beta',
+  aniwaffleModel: 'waffle:0.1-stereo-preview',
 });
 ```
 
@@ -569,7 +569,9 @@ const voiceService = new VoiceService({
   内蔵ボイスはすべてのワークスペースで使えます。
   `getVoiceEngineVoiceList('aniwaffle', { apiKey })` は内蔵ボイスと、
   ワークスペースでクローンしたボイスを返します。
-- `aniwaffleModel` を省略すると Waffle Mono です。`waffle:0.1-stereo-beta`
+- `aniwaffleModel` を省略すると Waffle Mono（`waffle:0.1-preview`）です。
+  `waffle:0.1-flash-preview` は話し始めがより速いモデルです。
+  `waffle:0.1-stereo-preview`
   は 2 チャンネルの音声を返し、`<left:near>` などの位置タグに対応します。
   [モデル](https://aniwaffle.com/docs/models)と
   [ステレオ](https://aniwaffle.com/docs/stereo)を参照してください。

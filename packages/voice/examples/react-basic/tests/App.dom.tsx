@@ -454,7 +454,7 @@ describe('Voice sample DOM flow with fake network and audio', () => {
       text: 'こんにちは',
       voice_id: 'builtin_voice_051',
       output_format: 'pcm_48000',
-      model: 'waffle:0.1-1111-beta',
+      model: 'waffle:0.1-preview',
     });
     const played = audio.played.mock.lastCall?.[0] as ArrayBuffer;
     expect(new TextDecoder().decode(played.slice(0, 4))).toBe('RIFF');
@@ -467,11 +467,11 @@ describe('Voice sample DOM flow with fake network and audio', () => {
     });
     await click(listButton('Aniwaffle'));
     expect(field('speaker').value).toBe('variant_fixture');
-    await change('aniwaffleModel', 'waffle:0.1-stereo-beta');
+    await change('aniwaffleModel', 'waffle:0.1-stereo-preview');
     await click(speakButton);
     expect(bodies[1]).toMatchObject({
       voice_id: 'variant_fixture',
-      model: 'waffle:0.1-stereo-beta',
+      model: 'waffle:0.1-stereo-preview',
     });
   });
 

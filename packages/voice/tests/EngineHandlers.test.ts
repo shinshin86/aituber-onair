@@ -239,12 +239,12 @@ const cases: HandlerCase[] = [
       engineType: 'aniwaffle',
       speaker: 'builtin_voice_051',
       aniwaffleApiUrl: 'https://example.com/v1/tts',
-      aniwaffleModel: 'waffle:0.1-stereo-beta',
+      aniwaffleModel: 'waffle:0.1-stereo-preview',
     },
     allowedUpdateKeys: ['aniwaffleApiUrl', 'aniwaffleModel'],
     expectedCalls: {
       setApiEndpoint: ['https://example.com/v1/tts'],
-      setModel: ['waffle:0.1-stereo-beta'],
+      setModel: ['waffle:0.1-stereo-preview'],
     },
   },
   {

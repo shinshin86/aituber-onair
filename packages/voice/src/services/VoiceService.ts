@@ -324,7 +324,7 @@ export interface AniwaffleVoiceServiceOptions
   engineType: 'aniwaffle';
   /** Custom Aniwaffle TTS endpoint URL */
   aniwaffleApiUrl?: string;
-  /** Waffle model; omit for Waffle Mono, or use waffle:0.1-stereo-beta for stereo */
+  /** Waffle model; omit for Waffle Mono, or use waffle:0.1-flash-preview or waffle:0.1-stereo-preview */
   aniwaffleModel?: AniwaffleModel;
 }
 

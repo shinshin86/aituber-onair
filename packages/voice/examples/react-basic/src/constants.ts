@@ -130,7 +130,7 @@ export const ENGINE_DEFAULTS = {
     acceptsApiKey: true,
     placeholder: 'awp_...',
     speaker: 'builtin_voice_051',
-    defaultModel: 'waffle:0.1-1111-beta' as AniwaffleModel,
+    defaultModel: 'waffle:0.1-preview' as AniwaffleModel,
   },
   geminiTts: {
     apiUrl: 'https://generativelanguage.googleapis.com/v1beta',
@@ -447,8 +447,9 @@ export const GRADIUM_MODELS: Record<GradiumModel, string> = {
 };
 
 export const ANIWAFFLE_MODELS: Record<AniwaffleModel, string> = {
-  'waffle:0.1-1111-beta': 'Waffle Mono 0.1 Beta (default)',
-  'waffle:0.1-stereo-beta': 'Waffle Stereo 0.1 Beta',
+  'waffle:0.1-preview': 'Waffle Mono 0.1 Preview (default)',
+  'waffle:0.1-flash-preview': 'Waffle Mono 0.1 Flash Preview',
+  'waffle:0.1-stereo-preview': 'Waffle Stereo 0.1 Preview',
 };
 
 /** Built-in Aniwaffle voices, available in every workspace. */

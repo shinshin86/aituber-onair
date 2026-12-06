@@ -541,7 +541,7 @@ describe('VoiceEngineAdapter', () => {
         speaker: 'builtin_voice_051',
         apiKey: 'awp_test',
         aniwaffleApiUrl: 'https://example.com/v1/tts',
-        aniwaffleModel: 'waffle:0.1-stereo-beta',
+        aniwaffleModel: 'waffle:0.1-stereo-preview',
         onPlay: vi.fn(),
       };
 
@@ -554,7 +554,7 @@ describe('VoiceEngineAdapter', () => {
         'https://example.com/v1/tts',
       );
       expect(mockEngine.setModel).toHaveBeenCalledWith(
-        'waffle:0.1-stereo-beta',
+        'waffle:0.1-stereo-preview',
       );
       expect(mockEngine.fetchAudio).toHaveBeenCalledWith(
         { style: 'happy', message: 'Aniwaffle test' },
@@ -576,7 +576,7 @@ describe('VoiceEngineAdapter', () => {
       const adapter = new VoiceEngineAdapter(options);
       adapter.updateOptions({
         aniwaffleApiUrl: 'https://example.com/v1/tts',
-        aniwaffleModel: 'waffle:0.1-stereo-beta',
+        aniwaffleModel: 'waffle:0.1-stereo-preview',
       });
       await adapter.speak({ text: 'Updated Aniwaffle options' });
 
@@ -584,7 +584,7 @@ describe('VoiceEngineAdapter', () => {
         'https://example.com/v1/tts',
       );
       expect(mockEngine.setModel).toHaveBeenCalledWith(
-        'waffle:0.1-stereo-beta',
+        'waffle:0.1-stereo-preview',
       );
     });
   });

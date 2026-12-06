@@ -65,7 +65,7 @@ describe('AniwaffleEngine', () => {
   it('sends the selected model and keeps both stereo channels', async () => {
     const fetchMock = mockPcmResponse(new Uint8Array(8), '2');
     const engine = new AniwaffleEngine();
-    engine.setModel('waffle:0.1-stereo-beta');
+    engine.setModel('waffle:0.1-stereo-preview');
 
     const audio = await engine.fetchAudio(
       { message: '<left:near>こっちだよ</left:near>', style: 'neutral' },
@@ -73,7 +73,7 @@ describe('AniwaffleEngine', () => {
       'awp_test',
     );
 
-    expect(sentBody(fetchMock).model).toBe('waffle:0.1-stereo-beta');
+    expect(sentBody(fetchMock).model).toBe('waffle:0.1-stereo-preview');
     expect(parseWavHeader(audio).channels).toBe(2);
   });
 

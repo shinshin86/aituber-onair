@@ -577,7 +577,7 @@ const voiceService = new VoiceService({
   speaker: 'builtin_voice_051',
   apiKey: process.env.ANIWAFFLE_API_KEY,
   // Optional: Waffle Stereo instead of the default Waffle Mono
-  aniwaffleModel: 'waffle:0.1-stereo-beta',
+  aniwaffleModel: 'waffle:0.1-stereo-preview',
 });
 ```
 
@@ -585,7 +585,9 @@ const voiceService = new VoiceService({
   `builtin_voice_051` work in every workspace.
   `getVoiceEngineVoiceList('aniwaffle', { apiKey })` returns the built-in
   voices and the workspace's own cloned voices.
-- Omit `aniwaffleModel` for Waffle Mono. `waffle:0.1-stereo-beta` returns
+- Omit `aniwaffleModel` for Waffle Mono (`waffle:0.1-preview`).
+  `waffle:0.1-flash-preview` starts speaking sooner.
+  `waffle:0.1-stereo-preview` returns
   two-channel audio and supports position tags such as `<left:near>`. See
   [models](https://aniwaffle.com/docs/models) and
   [stereo](https://aniwaffle.com/docs/stereo).
