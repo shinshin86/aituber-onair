@@ -3,6 +3,7 @@ import {
   getVoiceEngineVoiceList,
   resolveOpenAICompatibleSpeechEndpoint,
   type AivisSpeechQueryParameterOverrides,
+  type AniwaffleModel,
   type CartesiaLanguage,
   type CartesiaOutputContainer,
   type ElevenLabsApplyTextNormalization,
@@ -33,6 +34,8 @@ import { EngineParameters } from './components/EngineParameters';
 import { EngineSelector } from './components/EngineSelector';
 import { SpeakControls } from './components/SpeakControls';
 import {
+  ANIWAFFLE_MODELS,
+  ANIWAFFLE_VOICE_OPTIONS,
   ELEVENLABS_MODELS,
   ELEVENLABS_OUTPUT_FORMATS,
   ENGINE_DEFAULTS,
@@ -269,6 +272,9 @@ function App() {
   const [gradiumVoiceSimilarity, setGradiumVoiceSimilarity] = useState('');
   const [gradiumPaddingBonus, setGradiumPaddingBonus] = useState('');
   const [gradiumRewriteRules, setGradiumRewriteRules] = useState('');
+  const [aniwaffleModel, setAniwaffleModel] = useState<AniwaffleModel>(
+    ENGINE_DEFAULTS.aniwaffle.defaultModel,
+  );
   const [geminiTtsModel, setGeminiTtsModel] = useState<string>(
     ENGINE_DEFAULTS.geminiTts.defaultModel,
   );
@@ -541,6 +547,7 @@ function App() {
     setInworldDeliveryMode('default');
     setInworldTemperature('');
     setGradiumModel(ENGINE_DEFAULTS.gradium.defaultModel);
+    setAniwaffleModel(ENGINE_DEFAULTS.aniwaffle.defaultModel);
     setGradiumOutputFormat(ENGINE_DEFAULTS.gradium.defaultOutputFormat);
     setGradiumTemperature('');
     setGradiumVoiceSimilarity('');
@@ -607,6 +614,7 @@ function App() {
       engine !== 'openRouter' &&
       engine !== 'inworld' &&
       engine !== 'gradium' &&
+      engine !== 'aniwaffle' &&
       engine !== 'webSpeech'
     ) {
       return;
@@ -634,7 +642,10 @@ function App() {
             ? ENGINE_DEFAULTS.fishAudio.voicesApiUrl
             : engine === 'deepgram'
               ? ENGINE_DEFAULTS.deepgram.voicesApiUrl
-              : undefined,
+              : engine === 'aniwaffle' && apiUrl.trim()
+                ? // The voice list lives next to the configured TTS endpoint.
+                  new URL('voices', apiUrl.trim()).href
+                : undefined,
         language:
           engine === 'inworld'
             ? inworldVoiceLanguage
@@ -699,12 +710,14 @@ function App() {
         setSpeakerOptions([]);
         setSpeaker('');
       }
-      if (engine === 'xai') {
+      if (engine === 'xai' || engine === 'aniwaffle') {
+        const presets =
+          engine === 'xai' ? XAI_VOICE_OPTIONS : ANIWAFFLE_VOICE_OPTIONS;
         setSpeakerOptions([]);
         setSpeaker((currentSpeaker) =>
-          XAI_VOICE_OPTIONS.some((option) => option.id === currentSpeaker)
+          presets.some((option) => option.id === currentSpeaker)
             ? currentSpeaker
-            : String(ENGINE_DEFAULTS.xai.speaker),
+            : String(ENGINE_DEFAULTS[engine].speaker),
         );
       }
       setSpeakerFetchError(formatSpeakerFetchError(error));
@@ -1196,6 +1209,8 @@ function App() {
         if (!Number.isNaN(parsedTemperature)) {
           options.inworldTemperature = parsedTemperature;
         }
+      } else if (engine === 'aniwaffle') {
+        options.aniwaffleModel = aniwaffleModel;
       } else if (engine === 'gradium') {
         options.gradiumModel = gradiumModel;
         options.gradiumOutputFormat = gradiumOutputFormat;
@@ -1508,6 +1523,11 @@ function App() {
               options.gradiumApiUrl = apiUrl;
             }
             break;
+          case 'aniwaffle':
+            if (apiUrl !== ENGINE_DEFAULTS.aniwaffle.apiUrl) {
+              options.aniwaffleApiUrl = apiUrl;
+            }
+            break;
           case 'aivisSpeech':
             options.aivisSpeechApiUrl = apiUrl;
             break;
@@ -1773,6 +1793,13 @@ function App() {
                     value: inworldTemperature,
                     onChange: setInworldTemperature,
                   },
+                }}
+                aniwaffle={{
+                  model: {
+                    value: aniwaffleModel,
+                    onChange: setAniwaffleModel,
+                  },
+                  models: ANIWAFFLE_MODELS,
                 }}
                 gradium={{
                   model: {

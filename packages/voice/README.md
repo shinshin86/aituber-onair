@@ -60,7 +60,7 @@ pnpm install @aituber-onair/voice
 
 - **Multiple TTS Engine Support**  
   Compatible with VOICEVOX, VoicePeak, OpenAI TTS, OpenRouter TTS (explicit opt-in), xAI TTS, Unreal Speech,
-  ElevenLabs, Fish Audio, Cartesia, Deepgram Flux, Inworld, Gradium, Gemini TTS, MiniMax,
+  ElevenLabs, Fish Audio, Cartesia, Deepgram Flux, Inworld, Gradium, Aniwaffle, Gemini TTS, MiniMax,
   AivisSpeech, Aivis Cloud, Web Speech API, and more
 - **Unified Interface**  
   Single API for all supported TTS engines
@@ -565,6 +565,43 @@ list requests may fail if the Gradium API does not allow direct CORS access;
 use a backend proxy for production browser UIs that need dynamic Gradium voice
 selection.
 
+### Aniwaffle
+[Aniwaffle](https://aniwaffle.com) TTS (Waffle models) through the one-shot
+REST endpoint `POST https://aniwaffle.com/v1/tts`, using direct `fetch` calls.
+The engine requests 48 kHz 16-bit PCM and wraps it in a WAV, so browsers and
+Node.js play it without an extra decoder.
+
+```typescript
+const voiceService = new VoiceService({
+  engineType: 'aniwaffle',
+  speaker: 'builtin_voice_051',
+  apiKey: process.env.ANIWAFFLE_API_KEY,
+  // Optional: Waffle Stereo instead of the default Waffle Mono
+  aniwaffleModel: 'waffle:0.1-stereo-preview',
+});
+```
+
+- `speaker` is sent as `voice_id`. Built-in voices such as
+  `builtin_voice_051` work in every workspace.
+  `getVoiceEngineVoiceList('aniwaffle', { apiKey })` returns the built-in
+  voices and the workspace's own cloned voices.
+- Omit `aniwaffleModel` for Waffle Mono (`waffle:0.1-preview`).
+  `waffle:0.1-flash-preview` starts speaking sooner.
+  `waffle:0.1-stereo-preview` returns
+  two-channel audio and supports position tags such as `<left:near>`. See
+  [models](https://aniwaffle.com/docs/models) and
+  [stereo](https://aniwaffle.com/docs/stereo).
+- Emotion: `happy`, `sad`, `angry` and `surprised` wrap the line in the
+  matching Waffle tag, so `[happy] Hello!` is sent as `<happy>Hello!</happy>`.
+  `talk` and `neutral` send the text as is. A line that already contains
+  Waffle span tags, such as `<whispering>` or `<left:near>`, is sent
+  unchanged. See [emotion and sound tags](https://aniwaffle.com/docs/emotion-tags).
+- Square-bracket sound tags such as `[laughing]` are removed by the package's
+  emotion parser before they reach the engine, so they are not spoken.
+- The API accepts cross-origin requests, so the engine and voice list work
+  directly from the browser with the user's own API key.
+- Use `aniwaffleApiUrl` to override the default endpoint.
+
 ### OpenAI-Compatible TTS
 OpenAI-compatible speech endpoints for self-hosted servers such as Kokoro FastAPI.
 
@@ -982,6 +1019,11 @@ const voiceService = new VoiceService({
   - Voice controls: `gradiumTemperature`, `gradiumPaddingBonus`, `gradiumRewriteRules`
   - Deprecated compatibility option: `gradiumVoiceSimilarity` (`cfg_coef`); ignored by the current TTS model
 
+- **Aniwaffle**
+  - Endpoint: `aniwaffleApiUrl`
+  - Identity/model: `speaker`, `aniwaffleModel`
+  - Output: 48 kHz WAV (mono or stereo, set by the model)
+
 - **VOICEVOX**
   - Endpoint: `voicevoxApiUrl`
   - Scalars: `voicevoxSpeedScale`, `voicevoxPitchScale`, `voicevoxIntonationScale`, `voicevoxVolumeScale`
@@ -1092,6 +1134,12 @@ try {
 - Flagship voice presets provide readable names for browser speaker selectors
 - Dynamic voice-list lookups may require a backend proxy in browser apps if the provider blocks direct CORS access
 
+### Aniwaffle Features
+- Cloud TTS endpoint with Bearer API key authentication
+- Maps `happy`, `sad`, `angry` and `surprised` to Waffle emotion tags
+- Waffle Mono or Waffle Stereo through `aniwaffleModel`
+- Voice list includes built-in and workspace voices; works from the browser
+
 ### MiniMax Features
 - 24 language support with automatic detection
 - HD quality audio output
@@ -1197,7 +1245,7 @@ const voices = await getVoiceEngineVoiceList('elevenLabs', {
 
 `getVoiceEngineVoiceList()` returns normalized `{ id, label }` items for
 engines that expose list APIs: VOICEVOX, AivisSpeech, Aivis Cloud, xAI,
-ElevenLabs, Fish Audio, Cartesia, Deepgram Flux, Inworld, Gradium, and Web Speech API. Pass
+ElevenLabs, Fish Audio, Cartesia, Deepgram Flux, Inworld, Gradium, Aniwaffle, and Web Speech API. Pass
 local `apiUrl` for VOICEVOX-compatible servers, `apiKey` for cloud engines that
 require it, and `language` for Fish Audio, Cartesia, or Inworld filtering.
 

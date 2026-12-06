@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AivisCloudEngine } from '../src/engines/AivisCloudEngine';
+import { AniwaffleEngine } from '../src/engines/AniwaffleEngine';
 import { AivisSpeechEngine } from '../src/engines/AivisSpeechEngine';
 import { CartesiaEngine } from '../src/engines/CartesiaEngine';
 import { DeepgramEngine } from '../src/engines/DeepgramEngine';
@@ -33,6 +34,7 @@ const expectedEngineConstructors = {
   deepgram: DeepgramEngine,
   inworld: InworldEngine,
   gradium: GradiumEngine,
+  aniwaffle: AniwaffleEngine,
   geminiTts: GeminiTtsEngine,
   openaiCompatible: OpenAiCompatibleEngine,
   aivisSpeech: AivisSpeechEngine,

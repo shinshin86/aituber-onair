@@ -18,6 +18,7 @@ import type {
   GradiumModel,
   GradiumOutputFormat,
 } from '../engines/GradiumEngine.js';
+import type { AniwaffleModel } from '../engines/AniwaffleEngine.js';
 import type {
   InworldAudioEncoding,
   InworldModel,
@@ -317,6 +318,16 @@ export interface GradiumVoiceServiceOptions extends VoiceServiceCommonOptions {
   gradiumRewriteRules?: string;
 }
 
+export interface AniwaffleVoiceServiceOptions
+  extends VoiceServiceCommonOptions {
+  /** Engine type */
+  engineType: 'aniwaffle';
+  /** Custom Aniwaffle TTS endpoint URL */
+  aniwaffleApiUrl?: string;
+  /** Waffle model; omit for Waffle Mono, or use waffle:0.1-flash-preview or waffle:0.1-stereo-preview */
+  aniwaffleModel?: AniwaffleModel;
+}
+
 export interface GeminiTtsVoiceServiceOptions
   extends VoiceServiceCommonOptions {
   /** Engine type */
@@ -527,6 +538,7 @@ export type VoiceServiceOptions =
   | DeepgramVoiceServiceOptions
   | InworldVoiceServiceOptions
   | GradiumVoiceServiceOptions
+  | AniwaffleVoiceServiceOptions
   | GeminiTtsVoiceServiceOptions
   | OpenAiCompatibleVoiceServiceOptions
   | AivisSpeechVoiceServiceOptions
@@ -575,6 +587,9 @@ export type InworldVoiceServiceOptionsUpdate = Partial<
 export type GradiumVoiceServiceOptionsUpdate = Partial<
   Omit<GradiumVoiceServiceOptions, 'engineType'>
 >;
+export type AniwaffleVoiceServiceOptionsUpdate = Partial<
+  Omit<AniwaffleVoiceServiceOptions, 'engineType'>
+>;
 export type GeminiTtsVoiceServiceOptionsUpdate = Partial<
   Omit<GeminiTtsVoiceServiceOptions, 'engineType'>
 >;
@@ -613,6 +628,7 @@ export type VoiceServiceOptionsUpdate =
   | DeepgramVoiceServiceOptionsUpdate
   | InworldVoiceServiceOptionsUpdate
   | GradiumVoiceServiceOptionsUpdate
+  | AniwaffleVoiceServiceOptionsUpdate
   | GeminiTtsVoiceServiceOptionsUpdate
   | OpenAiCompatibleVoiceServiceOptionsUpdate
   | AivisSpeechVoiceServiceOptionsUpdate

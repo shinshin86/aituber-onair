@@ -15,6 +15,7 @@ const CLOUD_ENGINES = new Set<VoiceEngineType>([
   'deepgram',
   'inworld',
   'gradium',
+  'aniwaffle',
   'geminiTts',
   'aivisCloud',
   'minimax',
@@ -33,6 +34,7 @@ const CUSTOM_ENDPOINT_ENGINES = new Set<VoiceEngineType>([
   'deepgram',
   'inworld',
   'gradium',
+  'aniwaffle',
   'geminiTts',
 ]);
 
@@ -46,6 +48,7 @@ const VOICE_LIST_ENGINES = new Set<VoiceEngineType>([
   'deepgram',
   'inworld',
   'gradium',
+  'aniwaffle',
   'aivisSpeech',
   'aivisCloud',
   'webSpeech',
@@ -57,6 +60,7 @@ const EMOTION_ENGINES = new Set<VoiceEngineType>([
   'aivisSpeech',
   'aivisCloud',
   'minimax',
+  'aniwaffle',
   'none',
 ]);
 
@@ -74,6 +78,7 @@ const RUNTIME_BY_ENGINE: Record<VoiceEngineType, VoiceRuntime[]> = {
   deepgram: ['browser', 'node', 'server'],
   inworld: ['browser', 'node', 'server'],
   gradium: ['browser', 'node', 'server'],
+  aniwaffle: ['browser', 'node', 'server'],
   geminiTts: ['browser', 'node', 'server'],
   openaiCompatible: ['browser', 'node', 'server'],
   aivisSpeech: ['browser', 'node', 'server'],

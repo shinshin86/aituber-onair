@@ -24,6 +24,8 @@ export const INWORLD_TTS_API_URL = 'https://api.inworld.ai/tts/v1/voice';
 export const INWORLD_VOICES_API_URL = 'https://api.inworld.ai/voices/v1/voices';
 export const GRADIUM_TTS_API_URL = 'https://api.gradium.ai/api/post/speech/tts';
 export const GRADIUM_VOICES_API_URL = 'https://api.gradium.ai/api/voices/';
+export const ANIWAFFLE_TTS_API_URL = 'https://aniwaffle.com/v1/tts';
+export const ANIWAFFLE_VOICES_API_URL = 'https://aniwaffle.com/v1/voices';
 export const OPENAI_COMPATIBLE_TTS_API_URL =
   'http://localhost:8880/v1/audio/speech';
 
