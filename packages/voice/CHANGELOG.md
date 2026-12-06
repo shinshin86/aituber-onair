@@ -1,5 +1,11 @@
 # @aituber-onair/voice
 
+## 0.33.0
+
+### Minor Changes
+
+- [#463](https://github.com/shinshin86/aituber-onair/pull/463) Thanks [@tarafans](https://github.com/tarafans)! - Add the Aniwaffle TTS engine (`engineType: 'aniwaffle'`) with the Waffle Mono, Mono Flash, and Stereo models, 48 kHz WAV output, emotion tags, and a voice list. The React example adds Aniwaffle with built-in voices and a model selector.
+
 ## 0.32.0
 
 ### Minor Changes
