@@ -8,8 +8,9 @@ import {
 import { VoiceEngine } from './VoiceEngine.js';
 
 /**
- * S1 retires on 2026-12-31 and then routes to s2.1-pro. Migrate parenthesis
- * emotion tags to brackets yourself. s2.1-pro-free is free through 2026-11-30.
+ * S1 retires on 2026-12-31; Fish Audio then serves s1 requests with s3-pro.
+ * Migrate parenthesis emotion tags to brackets yourself.
+ * s2.1-pro-free is free through 2026-11-30.
  */
 export type FishAudioModel =
   | 's2.1-pro'

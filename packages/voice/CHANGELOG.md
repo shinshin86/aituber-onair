@@ -1,5 +1,11 @@
 # @aituber-onair/voice
 
+## Unreleased
+
+### Patch Changes
+
+- Correct the Fish Audio S1 retirement notice: Fish Audio will serve `s1` requests with `s3-pro` after December 31, 2026. The Voice engine default is unchanged.
+
 ## 0.33.0
 
 ### Minor Changes

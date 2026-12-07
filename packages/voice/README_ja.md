@@ -402,10 +402,11 @@ Drama 3 Preview は `fishAudioModel: 'drama-3-preview'` で指定できます。
 その上限内でページングします。
 
 `s2.1-pro-free` の無料提供は **2026-11-30** までです。非推奨の `s1` は
-**2026-12-31** に提供を終了し、その後のリクエストは `s2.1-pro` に転送されます。
+**2026-12-31** に提供を終了します。以降、`s1` を指定したリクエストは
+Fish Audio 側で `s3-pro` により処理されます。
 移行時は `(parenthesis)` 形式の感情タグを `[bracket]` 形式に変更してください。
-このエンジンはタグを自動変換しません。
-[Fish Audio の変更履歴](https://docs.fish.audio/developer-guide/getting-started/changelog)を参照してください。
+このエンジンはタグを自動変換しません。出力音量も変わる場合があります。
+詳しくは [Fish Audio の移行ガイド](https://docs.fish.audio/developer-guide/models-pricing/migrate-from-s1)を参照してください。
 
 ### Cartesia
 
