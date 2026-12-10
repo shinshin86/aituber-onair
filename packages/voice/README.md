@@ -390,6 +390,11 @@ route to `s2.1-pro`. When migrating, change `(parenthesis)` emotion tags to
 `[bracket]` tags yourself; this engine does not convert them.
 See the [Fish Audio changelog](https://docs.fish.audio/developer-guide/getting-started/changelog).
 
+Select `fishAudioModel: 's3-pro'` for [Fish Audio S3 Pro](https://fish.audio/blog/fish-audio-s3-pro/),
+which supports Japanese through the existing single-speaker HTTP route. Use a
+Fish Audio reference ID and API key. This is the native paid model, not the
+OpenRouter free route. The default remains `s2-pro`.
+
 Released models for directed performances are explicit choices. Select
 `fishAudioModel: 'drama-3'` for Drama 3, [released October 13, 2026](https://fish.audio/blog/fish-audio-drama-3/).
 The native [TTS endpoint](https://docs.fish.audio/api-reference/endpoint/openapi-v1/text-to-speech)
