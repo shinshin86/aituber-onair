@@ -785,6 +785,9 @@ export function EngineSelector({
             <option value="mistralai/voxtral-mini-tts-3-0">
               Voxtral TTS 3
             </option>
+            <option value="assemblyai/assemblyai-tts-1-1">
+              AssemblyAI TTS 1.1
+            </option>
           </select>
           {openRouterModel === 'mistralai/voxtral-mini-tts-3-0' ? (
             <p className="helper-text">
@@ -796,6 +799,11 @@ export function EngineSelector({
               One-shot MP3 speech using preset voices, including ono_anna for
               Japanese. Speed, instructions, and reference audio are not
               exposed.
+            </p>
+          ) : openRouterModel === 'assemblyai/assemblyai-tts-1-1' ? (
+            <p className="helper-text">
+              One-shot MP3 speech using the selected catalog voice’s language.
+              Language overrides and word timestamps are not exposed.
             </p>
           ) : openRouterModel.startsWith('elevenlabs/') ? (
             <p className="helper-text">

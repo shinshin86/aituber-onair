@@ -1,5 +1,11 @@
 # @aituber-onair/voice
 
+## Unreleased
+
+### Minor Changes
+
+- Add AssemblyAI TTS 1.1 as an explicit OpenRouter option for one-shot MP3 synthesis with model-specific catalog voices.
+
 ## 0.33.0
 
 ### Minor Changes

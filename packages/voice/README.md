@@ -210,6 +210,13 @@ Set `speaker` to a preset ID such as `voice_3133` (Haruto, Japanese), a catalog
 slug such as `en_paul_neutral`, or the ID returned by Mistral for a saved voice.
 The engine requests MP3 and omits the speed parameter. [OpenRouter model parameters](https://openrouter.ai/api/v1/audio/speech/models/mistralai/voxtral-mini-tts-3-0) · [Mistral voice list](https://docs.mistral.ai/studio/audio/text-to-speech/voices)
 
+[AssemblyAI TTS 1.1](https://openrouter.ai/assemblyai/assemblyai-tts-1-1/)
+(`assemblyai/assemblyai-tts-1-1`) is an explicit one-shot MP3 option. Use an
+`aai-...` voice slug from the model’s OpenRouter catalog, such as
+`aai-antonioluis`. Speech follows the selected voice’s language; select a
+voice for the language of your text. The integration does not expose language
+overrides or word timestamps and does not require a separate AssemblyAI key.
+
 Preview models are explicit compatibility options. This dedicated
 engine supports `microsoft/mai-voice-2.1` and
 `microsoft/mai-voice-2.1-flash` through OpenRouter's

@@ -224,6 +224,11 @@ For Japanese speech with Voxtral TTS 3, choose **Voxtral TTS 3**
 **Fetch model voices**, and select **Haruto (Japanese, voice_3133)**. Enter
 Japanese text and click **Speak** for MP3 playback.
 
+For **AssemblyAI TTS 1.1** (`assemblyai/assemblyai-tts-1-1`), enter your
+OpenRouter API key, click **Fetch model voices**, and choose a voice from the
+selected model’s catalog. Use text matching the voice’s language. Click **Speak**
+for one-shot MP3 playback. Language overrides and word timestamps are not exposed.
+
 Preview models require an explicit choice and are unsuitable as production
 defaults. This example offers `microsoft/mai-voice-2.1` and
 `microsoft/mai-voice-2.1-flash` through the dedicated `openRouter` engine.

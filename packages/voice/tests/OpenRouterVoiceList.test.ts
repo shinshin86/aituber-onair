@@ -140,6 +140,36 @@ describe('OpenRouter model-scoped voice list', () => {
     );
   });
 
+  it('lists AssemblyAI catalog slugs only for the exact model', async () => {
+    const model = 'assemblyai/assemblyai-tts-1-1';
+    mockModels({
+      data: [
+        { id: 'assemblyai/assemblyai-tts-1', supported_voices: ['aai-jane'] },
+        {
+          id: model,
+          supported_voices: [
+            'aai-antonioluis',
+            'aai-kanon',
+            'aai-kanon',
+            'aai- bad',
+            'george',
+            fullVoice,
+            null,
+          ],
+        },
+      ],
+    });
+    expect(
+      await getVoiceEngineVoiceList('openRouter', { openRouterModel: model }),
+    ).toEqual(
+      ['aai-antonioluis', 'aai-kanon'].map((id) => ({
+        id,
+        label: id,
+        metadata: { model },
+      })),
+    );
+  });
+
   it('uses all nine published Qwen presets from the exact model catalog', async () => {
     const model = 'qwen/qwen3-tts-1.7b';
     const presets = [
