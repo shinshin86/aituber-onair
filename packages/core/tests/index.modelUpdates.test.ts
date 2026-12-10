@@ -212,6 +212,7 @@ describe('Published provider defaults through Core', () => {
     expect(new core.OpenRouterChatServiceProvider().getFreeModels()).toEqual([
       'google/gemma-4-31b-it:free',
       'nvidia/nemotron-3.5-super-vl:free',
+      'meta/muse-ember-1.1:free',
     ]);
   });
 });

@@ -91,6 +91,7 @@ export const MODEL_ZAI_GLM_5_4 = 'z-ai/glm-5.4';
 export const MODEL_STEPFUN_STEP_5 = 'stepfun/step-5';
 
 export const MODEL_META_MUSE_EMBER = 'meta/muse-ember';
+export const MODEL_META_MUSE_EMBER_1_1_FREE = 'meta/muse-ember-1.1:free';
 export const MODEL_THINKINGMACHINES_INKLING_2_SMALL =
   'thinkingmachines/inkling-2-small';
 export const MODEL_THINKINGMACHINES_INKLING_2_MINI =
@@ -113,6 +114,7 @@ export const OPENROUTER_MODELS_WITHOUT_REASONING_BUDGET: readonly string[] = [
   MODEL_QWEN_QWEN_4_35B_A3B,
   MODEL_TENCENT_HY4_FLASH,
   MODEL_META_MUSE_EMBER,
+  MODEL_META_MUSE_EMBER_1_1_FREE,
   MODEL_THINKINGMACHINES_INKLING_2_SMALL,
   MODEL_NEX_AGI_NEX_N2_6,
   MODEL_INCLUSIONAI_LING_3_2_FLASH_FREE,
@@ -327,6 +329,10 @@ const OPENROUTER_MODEL_REASONING: Record<
   [MODEL_STEPFUN_STEP_5]: {
     efforts: ['max', 'xhigh', 'high', 'medium', 'low'],
     defaultEffort: 'low',
+  },
+  [MODEL_META_MUSE_EMBER_1_1_FREE]: {
+    efforts: ['max', 'xhigh', 'high', 'medium', 'low', 'minimal'],
+    defaultEffort: 'minimal',
   },
   [MODEL_META_MUSE_EMBER]: {
     efforts: ['max', 'xhigh', 'high', 'medium', 'low', 'minimal'],
@@ -670,11 +676,13 @@ const OPENROUTER_MODEL_REASONING: Record<
 export const OPENROUTER_FREE_MODELS = [
   MODEL_GOOGLE_GEMMA_4_31B_IT_FREE,
   MODEL_NVIDIA_NEMOTRON_3_5_SUPER_VL_FREE,
+  MODEL_META_MUSE_EMBER_1_1_FREE,
 ];
 
 // Vision supported models on OpenRouter
 export const OPENROUTER_VISION_SUPPORTED_MODELS = [
   MODEL_META_MUSE_EMBER,
+  MODEL_META_MUSE_EMBER_1_1_FREE,
   MODEL_THINKINGMACHINES_INKLING_2_SMALL,
   MODEL_THINKINGMACHINES_INKLING_2_MINI,
   MODEL_NEX_AGI_NEX_N2_6,

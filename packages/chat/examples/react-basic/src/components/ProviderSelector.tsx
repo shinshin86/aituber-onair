@@ -87,6 +87,7 @@ import {
   MODEL_QWEN_QWEN_4_35B_A3B,
   MODEL_META_MUSE_SPARK_1_3,
   MODEL_META_MUSE_EMBER,
+  MODEL_META_MUSE_EMBER_1_1_FREE,
   MODEL_THINKINGMACHINES_INKLING_2_SMALL,
   MODEL_THINKINGMACHINES_INKLING_2_MINI,
   MODEL_NVIDIA_NEMOTRON_3_5_LIGHTNING,
@@ -428,6 +429,12 @@ export const allModels: ProviderModel[] = [
   {
     id: MODEL_META_MUSE_EMBER,
     name: 'Muse Ember (OpenRouter)',
+    provider: 'openrouter',
+    default: false,
+  },
+  {
+    id: MODEL_META_MUSE_EMBER_1_1_FREE,
+    name: 'Muse Ember 1.1 (Free, OpenRouter)',
     provider: 'openrouter',
     default: false,
   },

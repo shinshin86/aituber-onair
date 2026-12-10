@@ -64,6 +64,7 @@ const routerModels = [
   models.MODEL_QWEN_QWEN_3_8_MAX_0902,
   models.MODEL_META_MUSE_SPARK_1_3,
   models.MODEL_META_MUSE_EMBER,
+  models.MODEL_META_MUSE_EMBER_1_1_FREE,
   models.MODEL_THINKINGMACHINES_INKLING_2_SMALL,
   models.MODEL_NEX_AGI_NEX_N2_6,
   models.MODEL_INCLUSIONAI_LING_3_2_FLASH_FREE,
@@ -678,6 +679,10 @@ describe('New model endpoint compatibility', () => {
     [models.MODEL_META_MUSE_EMBER, undefined, 'minimal'],
     [models.MODEL_META_MUSE_EMBER, 'none', 'minimal'],
     [models.MODEL_META_MUSE_EMBER, 'max', 'max'],
+    [models.MODEL_META_MUSE_EMBER_1_1_FREE, undefined, 'minimal'],
+    [models.MODEL_META_MUSE_EMBER_1_1_FREE, 'none', 'minimal'],
+    [models.MODEL_META_MUSE_EMBER_1_1_FREE, 'minimal', 'minimal'],
+    [models.MODEL_META_MUSE_EMBER_1_1_FREE, 'max', 'max'],
     [models.MODEL_THINKINGMACHINES_INKLING_2_SMALL, undefined, 'minimal'],
     [models.MODEL_THINKINGMACHINES_INKLING_2_SMALL, 'none', 'minimal'],
     [models.MODEL_THINKINGMACHINES_INKLING_2_SMALL, 'max', 'max'],
@@ -777,6 +782,12 @@ describe('New model endpoint compatibility', () => {
         name: 'lookup',
         input: {},
       });
+      if (model === models.MODEL_META_MUSE_EMBER_1_1_FREE) {
+        expect(body).toMatchObject({
+          tool_choice: 'auto',
+          reasoning: { effort: 'minimal', exclude: true },
+        });
+      }
       const allowed = models.getOpenRouterSupportedReasoningEfforts(model);
       if (allowed.length) expect(allowed).toContain(body.reasoning.effort);
       else expect(body.reasoning?.effort).toBeUndefined();
@@ -901,6 +912,7 @@ describe('New OpenRouter model controls', () => {
 
   it.each([
     models.MODEL_META_MUSE_EMBER,
+    models.MODEL_META_MUSE_EMBER_1_1_FREE,
     models.MODEL_THINKINGMACHINES_INKLING_2_SMALL,
     models.MODEL_NEX_AGI_NEX_N2_6,
     models.MODEL_INCLUSIONAI_LING_3_2_FLASH_FREE,

@@ -160,6 +160,12 @@ const modelCases = [
       'minimal',
     ],
     [
+      'Muse Ember 1.1 (Free, OpenRouter)',
+      'meta/muse-ember-1.1:free',
+      ['max', 'xhigh', 'high', 'medium', 'low', 'minimal'],
+      'minimal',
+    ],
+    [
       'Inkling 2 Small (OpenRouter)',
       'thinkingmachines/inkling-2-small',
       ['max', 'high', 'medium', 'low', 'minimal'],
