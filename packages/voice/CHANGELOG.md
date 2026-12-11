@@ -5,6 +5,12 @@
 ### Minor Changes
 
 - Add AssemblyAI TTS 1.1 as an explicit OpenRouter option for one-shot MP3 synthesis with model-specific catalog voices.
+- Add Fish Audio S3 Pro as an explicit model for one-shot speech through
+  the native Fish Audio engine. The default remains S2 Pro.
+
+### Patch Changes
+
+- Correct the Fish Audio S1 retirement notice: Fish Audio will serve `s1` requests with `s3-pro` after December 31, 2026. The Voice engine default is unchanged.
 
 ## 0.33.0
 

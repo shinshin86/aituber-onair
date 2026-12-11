@@ -576,7 +576,7 @@ describe('Voice sample DOM flow with fake network and audio', () => {
     expect(field('text').value).toBe('こんにちは');
   });
 
-  it.each(['drama-3', 'drama-3-preview'])(
+  it.each(['s3-pro', 'drama-3', 'drama-3-preview'])(
     'selects Fish %s explicitly through the real adapter and same-origin route',
     async (model) => {
       await change('engine', 'fishAudio');
@@ -586,6 +586,7 @@ describe('Voice sample DOM flow with fake network and audio', () => {
         (field('fishAudioModel') as HTMLSelectElement).options,
       );
       expect(modelOptions.map((option) => option.value)).toEqual([
+        's3-pro',
         's2.1-pro',
         's2.1-pro-free',
         's2-pro',
@@ -627,7 +628,10 @@ describe('Voice sample DOM flow with fake network and audio', () => {
       await change('speaker', 'fixture-fish-voice');
       await change('fishAudioFormat', 'wav');
       await change('fishAudioSpeed', '1.1');
-      const taggedText = '[calm] Hello <whisper>日本語 + & ?</whisper> [pause]';
+      const taggedText =
+        model === 's3-pro'
+          ? '[excited] こんにちは！'
+          : '[calm] Hello <whisper>日本語 + & ?</whisper> [pause]';
       await change('text', taggedText);
       const models: string[] = [];
       let expectedModel = 's2-pro';

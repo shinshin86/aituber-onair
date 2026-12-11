@@ -334,6 +334,7 @@ export const ELEVENLABS_MODELS: Record<string, string> = {
 };
 
 export const FISH_AUDIO_MODELS: Record<FishAudioModel, string> = {
+  's3-pro': 'S3 Pro — production model',
   's2.1-pro': 'S2.1 Pro — production model',
   's2.1-pro-free': 'S2.1 Pro Free — free through 2026-11-30, no SLA',
   's2-pro': 'S2 Pro — production model',

@@ -384,6 +384,13 @@ model/voice を取得できます。この統合では `s2-pro` を安定版の�
 `s2.1-pro-free` は明示選択のみ可能です。SLA 付きの本番 tier としては扱わないで
 ください。
 
+[Fish Audio S3 Pro](https://fish.audio/blog/fish-audio-s3-pro/) は
+`fishAudioModel: 's3-pro'` で選択できます。既存の単一話者向け HTTP 経由で
+日本語に対応し、Fish Audio の参照 ID と API キーを使用します。
+`s3-pro` は有料版です。Fish Audio が別途提供する無料版の `s3-pro-free`
+（2026-12-31 まで）は、この統合では選択肢に含めていません。
+既定値は `s2-pro` のままです。
+
 演出を重視する公開済みモデルも明示的に選択します。
 [2026年10月13日公開の Drama 3](https://fish.audio/blog/fish-audio-drama-3/) は
 `fishAudioModel: 'drama-3'` で指定できます。
@@ -409,10 +416,11 @@ Drama 3 Preview は `fishAudioModel: 'drama-3-preview'` で指定できます。
 その上限内でページングします。
 
 `s2.1-pro-free` の無料提供は **2026-11-30** までです。非推奨の `s1` は
-**2026-12-31** に提供を終了し、その後のリクエストは `s2.1-pro` に転送されます。
+**2026-12-31** に提供を終了します。以降、`s1` を指定したリクエストは
+Fish Audio 側で `s3-pro` により処理されます。
 移行時は `(parenthesis)` 形式の感情タグを `[bracket]` 形式に変更してください。
-このエンジンはタグを自動変換しません。
-[Fish Audio の変更履歴](https://docs.fish.audio/developer-guide/getting-started/changelog)を参照してください。
+このエンジンはタグを自動変換しません。出力音量も変わる場合があります。
+詳しくは [Fish Audio の移行ガイド](https://docs.fish.audio/developer-guide/models-pricing/migrate-from-s1)を参照してください。
 
 ### Cartesia
 
