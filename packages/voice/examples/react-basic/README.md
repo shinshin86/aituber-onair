@@ -492,6 +492,7 @@ For production applications, consider:
   Select an OpenAI model before its voice; only compatible voices appear and
   invalid selections reset to alloy when changing models.
 - Cartesia defaults to stable `sonic-3.6`; `sonic-3.5` remains selectable.
-- Fish Audio `s1` retires on 2026-12-31 and then routes to `s2.1-pro`.
+- Fish Audio retires `s1` on 2026-12-31 and then serves `s1` requests with
+  `s3-pro`. See the [migration guide](https://docs.fish.audio/developer-guide/models-pricing/migrate-from-s1).
   Convert parenthesis emotion tags to bracket tags when migrating; the engine
   does not do this automatically. `s2.1-pro-free` is free through 2026-11-30.
