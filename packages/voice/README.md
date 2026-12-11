@@ -213,9 +213,10 @@ The engine requests MP3 and omits the speed parameter. [OpenRouter model paramet
 [AssemblyAI TTS 1.1](https://openrouter.ai/assemblyai/assemblyai-tts-1-1/)
 (`assemblyai/assemblyai-tts-1-1`) is an explicit one-shot MP3 option. Use an
 `aai-...` voice slug from the model’s OpenRouter catalog, such as
-`aai-antonioluis`. Speech follows the selected voice’s language; select a
-voice for the language of your text. The integration does not expose language
-overrides or word timestamps and does not require a separate AssemblyAI key.
+`aai-antonioluis`. The model supports 25 languages with cross-lingual
+synthesis, so any catalog voice can speak any supported language. The
+integration does not expose language overrides or word timestamps and does not
+require a separate AssemblyAI key.
 
 Preview models are explicit compatibility options. This dedicated
 engine supports `microsoft/mai-voice-2.1` and

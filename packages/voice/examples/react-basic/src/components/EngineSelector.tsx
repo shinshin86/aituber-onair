@@ -802,8 +802,8 @@ export function EngineSelector({
             </p>
           ) : openRouterModel === 'assemblyai/assemblyai-tts-1-1' ? (
             <p className="helper-text">
-              One-shot MP3 speech using the selected catalog voice’s language.
-              Language overrides and word timestamps are not exposed.
+              One-shot MP3 speech; any catalog voice can speak the 25 supported
+              languages. Language overrides and word timestamps are not exposed.
             </p>
           ) : openRouterModel.startsWith('elevenlabs/') ? (
             <p className="helper-text">

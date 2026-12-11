@@ -226,7 +226,8 @@ Japanese text and click **Speak** for MP3 playback.
 
 For **AssemblyAI TTS 1.1** (`assemblyai/assemblyai-tts-1-1`), enter your
 OpenRouter API key, click **Fetch model voices**, and choose a voice from the
-selected model’s catalog. Use text matching the voice’s language. Click **Speak**
+selected model’s catalog. Any catalog voice can speak the model’s 25 supported
+languages. Click **Speak**
 for one-shot MP3 playback. Language overrides and word timestamps are not exposed.
 
 Preview models require an explicit choice and are unsuitable as production

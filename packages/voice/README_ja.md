@@ -210,7 +210,8 @@ Mistral に保存した音声を使う場合は、Mistral API が返した ID �
 [AssemblyAI TTS 1.1](https://openrouter.ai/assemblyai/assemblyai-tts-1-1/)
 （`assemblyai/assemblyai-tts-1-1`）は、明示選択で単発の MP3 合成に使えます。
 OpenRouter のモデル別カタログにある `aai-antonioluis` などの `aai-...` 音声 ID を指定します。
-文章の言語に合う音声を選んでください。言語の上書きや単語タイムスタンプには対応しません。
+25 言語に対応し、どの音声でも対応言語であれば話せます（クロスリンガル合成）。
+言語の上書きや単語タイムスタンプには対応しません。
 AssemblyAI の API キーは不要です。
 
 互換性のために残しているプレビューモデルも明示選択が必要です。この専用
