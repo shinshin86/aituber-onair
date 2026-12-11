@@ -150,6 +150,39 @@ describe('OpenRouterEngine', () => {
     },
   );
 
+  it('requests raw MP3 using an explicit AssemblyAI catalog voice', async () => {
+    const mp3 = Uint8Array.of(73, 68, 51, 1, 2).buffer;
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Headers({ 'content-type': 'audio/mpeg' }),
+      arrayBuffer: async () => mp3,
+    } as Response);
+    const model = 'assemblyai/assemblyai-tts-1-1';
+    const engine = createEngine(model);
+
+    for (const voice of ['', 'george', 'aai- bad', 'aai-kanon:other']) {
+      await expect(engine.fetchAudio(talk, voice, 'key')).rejects.toMatchObject(
+        { kind: 'configuration' },
+      );
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await expect(
+      engine.fetchAudio(talk, ' aai-antonioluis ', 'key'),
+    ).resolves.toBe(mp3);
+    expect(fetchMock).toHaveBeenCalledWith(
+      OPENROUTER_TTS_API_URL,
+      expect.objectContaining({ method: 'POST' }),
+    );
+    expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toEqual({
+      model,
+      input: 'Hello there!',
+      voice: 'aai-antonioluis',
+      response_format: 'mp3',
+    });
+  });
+
   it('trims surrounding whitespace from Voxtral voice IDs', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: true,

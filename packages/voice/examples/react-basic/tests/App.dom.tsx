@@ -292,6 +292,49 @@ describe('Provider maintenance flows with offline fixtures', () => {
   );
 });
 
+describe('AssemblyAI TTS 1.1 model and voice selection', () => {
+  it('requires an explicit voice from its OpenRouter catalog before playing MP3', async () => {
+    const model = 'assemblyai/assemblyai-tts-1-1';
+    await change('engine', 'openRouter');
+    await change('apiKey', 'fake-key');
+    await change('openRouterModel', model);
+    expect(button(speakButton).disabled).toBe(true);
+    expect(container.textContent).toContain('Language overrides');
+    routes.set(modelsRoute, () =>
+      jsonResponse({
+        data: [
+          { id: 'elevenlabs/eleven-v4', supported_voices: ['george'] },
+          { id: model, supported_voices: ['aai-antonioluis', 'aai-kanon'] },
+        ],
+      }),
+    );
+    await click(openRouterListButton);
+    const speaker = field('speaker') as HTMLSelectElement;
+    expect(Array.from(speaker.options).map((option) => option.value)).toEqual([
+      '',
+      'aai-antonioluis',
+      'aai-kanon',
+    ]);
+    expect(speaker.value).toBe('');
+    expect(button(speakButton).disabled).toBe(true);
+    await change('speaker', 'aai-antonioluis');
+    routes.set('POST https://openrouter.ai/api/v1/audio/speech', (init) => {
+      expect(JSON.parse(init.body as string)).toEqual({
+        model,
+        voice: 'aai-antonioluis',
+        input: field('text').value,
+        response_format: 'mp3',
+      });
+      return audioResponse();
+    });
+    await click(speakButton);
+    expect(audio.played).toHaveBeenCalledWith(mp3Bytes);
+    await change('openRouterModel', 'microsoft/mai-voice-2.1');
+    expect(speaker.value).toBe('');
+    expect(button(speakButton).disabled).toBe(true);
+  });
+});
+
 describe('Voxtral voice selection', () => {
   it('offers Haruto by name only when the selected catalog includes his voice ID', async () => {
     const model = 'mistralai/voxtral-mini-tts-3-0';
@@ -1118,6 +1161,7 @@ describe('OpenRouter public-preview model flow with offline fixtures', () => {
       'elevenlabs/eleven-v4-turbo',
       'qwen/qwen3-tts-1.7b',
       'mistralai/voxtral-mini-tts-3-0',
+      'assemblyai/assemblyai-tts-1-1',
     ]);
 
     await change('apiKey', 'fake-openrouter-key');

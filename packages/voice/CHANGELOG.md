@@ -4,6 +4,7 @@
 
 ### Minor Changes
 
+- Add AssemblyAI TTS 1.1 as an explicit OpenRouter option for one-shot MP3 synthesis with model-specific catalog voices.
 - Add Fish Audio S3 Pro as an explicit model for one-shot speech through
   the native Fish Audio engine. The default remains S2 Pro.
 

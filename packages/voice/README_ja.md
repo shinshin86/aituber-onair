@@ -207,6 +207,13 @@ Voxtral TTS 3 を使うには、`openRouterModel` に `mistralai/voxtral-mini-tt
 Mistral に保存した音声を使う場合は、Mistral API が返した ID を指定してください。
 音声は MP3 で取得します。速度パラメーターは送信しません。[OpenRouter のモデル仕様](https://openrouter.ai/api/v1/audio/speech/models/mistralai/voxtral-mini-tts-3-0)・[Mistral の話者一覧](https://docs.mistral.ai/studio/audio/text-to-speech/voices)
 
+[AssemblyAI TTS 1.1](https://openrouter.ai/assemblyai/assemblyai-tts-1-1/)
+（`assemblyai/assemblyai-tts-1-1`）は、明示選択で単発の MP3 合成に使えます。
+OpenRouter のモデル別カタログにある `aai-antonioluis` などの `aai-...` 音声 ID を指定します。
+25 言語に対応し、どの音声でも対応言語であれば話せます（クロスリンガル合成）。
+言語の上書きや単語タイムスタンプには対応しません。
+AssemblyAI の API キーは不要です。
+
 互換性のために残しているプレビューモデルも明示選択が必要です。この専用
 エンジンは `microsoft/mai-voice-2.1` と
 `microsoft/mai-voice-2.1-flash` を OpenRouter の
