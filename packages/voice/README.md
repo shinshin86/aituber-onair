@@ -391,6 +391,12 @@ that specify `s1` are served by Fish Audio as `s3-pro`. When migrating, change
 convert them. Output loudness may change. See the
 [Fish Audio migration guide](https://docs.fish.audio/developer-guide/models-pricing/migrate-from-s1).
 
+Select `fishAudioModel: 's3-pro'` for [Fish Audio S3 Pro](https://fish.audio/blog/fish-audio-s3-pro/),
+which supports Japanese through the existing single-speaker HTTP route. Use a
+Fish Audio reference ID and API key. `s3-pro` is the paid tier; Fish Audio's
+separate free `s3-pro-free` model (available through 2026-12-31) is not offered
+by this integration. The default remains `s2-pro`.
+
 Released models for directed performances are explicit choices. Select
 `fishAudioModel: 'drama-3'` for Drama 3, [released October 13, 2026](https://fish.audio/blog/fish-audio-drama-3/).
 The native [TTS endpoint](https://docs.fish.audio/api-reference/endpoint/openapi-v1/text-to-speech)

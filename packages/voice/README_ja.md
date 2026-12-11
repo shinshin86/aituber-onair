@@ -377,6 +377,13 @@ model/voice を取得できます。この統合では `s2-pro` を安定版の�
 `s2.1-pro-free` は明示選択のみ可能です。SLA 付きの本番 tier としては扱わないで
 ください。
 
+[Fish Audio S3 Pro](https://fish.audio/blog/fish-audio-s3-pro/) は
+`fishAudioModel: 's3-pro'` で選択できます。既存の単一話者向け HTTP 経由で
+日本語に対応し、Fish Audio の参照 ID と API キーを使用します。
+`s3-pro` は有料版です。Fish Audio が別途提供する無料版の `s3-pro-free`
+（2026-12-31 まで）は、この統合では選択肢に含めていません。
+既定値は `s2-pro` のままです。
+
 演出を重視する公開済みモデルも明示的に選択します。
 [2026年10月13日公開の Drama 3](https://fish.audio/blog/fish-audio-drama-3/) は
 `fishAudioModel: 'drama-3'` で指定できます。

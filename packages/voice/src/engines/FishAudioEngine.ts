@@ -13,6 +13,7 @@ import { VoiceEngine } from './VoiceEngine.js';
  * s2.1-pro-free is free through 2026-11-30.
  */
 export type FishAudioModel =
+  | 's3-pro'
   | 's2.1-pro'
   | 's2.1-pro-free'
   | 's2-pro'

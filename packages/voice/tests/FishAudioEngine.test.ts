@@ -9,7 +9,12 @@ afterEach(() => {
 });
 
 describe('FishAudioEngine', () => {
-  it.each<FishAudioModel>(['s2.1-pro-free', 'drama-3', 'drama-3-preview'])(
+  it.each<FishAudioModel>([
+    's3-pro',
+    's2.1-pro-free',
+    'drama-3',
+    'drama-3-preview',
+  ])(
     'sends the documented JSON request for %s and returns audio bytes',
     async (model) => {
       const audio = new Uint8Array([1, 2, 3]).buffer;
@@ -26,10 +31,13 @@ describe('FishAudioEngine', () => {
       engine.setLatency('low');
       engine.setSpeed(1.25);
 
+      const text =
+        model === 's3-pro'
+          ? '[excited] こんにちは！'
+          : '[quiet, thoughtful] こんにちは。<whisper>またね。</whisper>';
       const result = await engine.fetchAudio(
         {
-          message:
-            ' [quiet, thoughtful] こんにちは。<whisper>またね。</whisper> ',
+          message: ` ${text} `,
           style: 'happy',
         },
         'voice-model-id',
@@ -48,7 +56,7 @@ describe('FishAudioEngine', () => {
         }),
       );
       expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toEqual({
-        text: '[quiet, thoughtful] こんにちは。<whisper>またね。</whisper>',
+        text,
         reference_id: 'voice-model-id',
         format: 'mp3',
         latency: 'low',

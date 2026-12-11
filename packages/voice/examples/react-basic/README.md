@@ -153,15 +153,16 @@ The built files will be in the `dist/` directory and can be deployed to any stat
 # Vite proxies it to https://api.fish.audio/v1/tts.
 # Enter an API key, fetch the model/voice list, and select a reference ID.
 # S2 Pro is the sample default. The promotional free model is opt-in.
-# Select Drama 3 for the released drama-3 model and single-speaker speech.
+# Select S3 Pro or Drama 3 for single-speaker speech.
 # Drama 3 Preview is opt-in; behavior and availability may change.
-# Both choices use the existing HTTP route; the default stays S2 Pro.
+# These choices use the existing HTTP route; the default stays S2 Pro.
 # Production hosting must implement equivalent /api/fish-audio routes.
 ```
 
 The Fish Audio sample sends one reference ID and does not map `Talk.style` to
 model-specific direction or configure multi-speaker dialogue. The static build
 does not include a proxy server; keep API keys server-side in production.
+S3 Pro uses the paid native `s3-pro` model from the [Fish Audio announcement](https://fish.audio/blog/fish-audio-s3-pro/).
 The released `drama-3` ID is documented in the native
 [TTS API](https://docs.fish.audio/api-reference/endpoint/openapi-v1/text-to-speech)
 and the [October 13, 2026 announcement](https://fish.audio/blog/fish-audio-drama-3/).
