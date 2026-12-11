@@ -319,9 +319,10 @@ in effect. [Model catalog](https://openrouter.ai/api/v1/models),
 Additional explicit options (provider default unchanged):
 
 - `meta/muse-ember`: Muse Ember; image input, tools, streaming; mandatory max/xhigh/high/medium/low/minimal reasoning (default `minimal`).
+- `meta/muse-ember-1.1:free`: Muse Ember 1.1 (Free, OpenRouter); text and image input, tools, streaming; mandatory max/xhigh/high/medium/low/minimal reasoning (default `minimal`). [Free model rate limits](https://openrouter.ai/docs/api/reference/limits) apply.
 - `thinkingmachines/inkling-2-small`: Inkling 2 Small; image input, tools, streaming; mandatory max/high/medium/low/minimal reasoning (default `minimal`).
 
-Both models omit the reasoning token budget. [Muse Ember](https://openrouter.ai/meta/muse-ember?view=api), [Inkling 2 Small](https://openrouter.ai/thinkingmachines/inkling-2-small?view=api).
+These models omit the reasoning token budget. [Muse Ember 1.1 Free](https://openrouter.ai/meta/muse-ember-1.1%3Afree/), [Muse Ember](https://openrouter.ai/meta/muse-ember?view=api), [Inkling 2 Small](https://openrouter.ai/thinkingmachines/inkling-2-small?view=api).
 
 - `openai/gpt-6.1-terra`: GPT-6.1 Terra; image input, tools and streaming; none/low/medium/high/xhigh/max reasoning (package default `none`).
 

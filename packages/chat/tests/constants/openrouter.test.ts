@@ -20,6 +20,7 @@ import {
   MODEL_QWEN_QWEN_3_8_MAX_0902,
   MODEL_META_MUSE_SPARK_1_3,
   MODEL_META_MUSE_EMBER,
+  MODEL_META_MUSE_EMBER_1_1_FREE,
   MODEL_THINKINGMACHINES_INKLING_2_SMALL,
   MODEL_NEX_AGI_NEX_N2_6,
   MODEL_INCLUSIONAI_LING_3_2_FLASH_FREE,
@@ -205,6 +206,11 @@ describe('New explicit OpenRouter reasoning profiles', () => {
   it.each([
     [
       MODEL_META_MUSE_EMBER,
+      ['max', 'xhigh', 'high', 'medium', 'low', 'minimal'],
+      'minimal',
+    ],
+    [
+      MODEL_META_MUSE_EMBER_1_1_FREE,
       ['max', 'xhigh', 'high', 'medium', 'low', 'minimal'],
       'minimal',
     ],

@@ -1,5 +1,13 @@
 # @aituber-onair/chat
 
+## Unreleased
+
+### Added
+
+- Add Muse Ember 1.1 Free as an optional OpenRouter model for text, images,
+  streaming, and tools. It defaults to mandatory reasoning at `minimal`; the
+  OpenRouter model default is unchanged.
+
 ## 0.76.0
 
 ### Added

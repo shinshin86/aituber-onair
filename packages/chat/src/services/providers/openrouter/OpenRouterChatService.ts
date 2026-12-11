@@ -23,6 +23,7 @@ import {
   MODEL_QWEN_QWEN_3_8_MAX_0902,
   MODEL_META_MUSE_SPARK_1_3,
   MODEL_META_MUSE_EMBER,
+  MODEL_META_MUSE_EMBER_1_1_FREE,
   MODEL_THINKINGMACHINES_INKLING_2_SMALL,
   MODEL_THINKINGMACHINES_INKLING_2_MINI,
   MODEL_UPSTAGE_SOLAR_PRO4,
@@ -488,6 +489,7 @@ export class OpenRouterChatService implements ChatService {
             model !== MODEL_QWEN_QWEN_3_8_MAX_0902 &&
             model !== MODEL_META_MUSE_SPARK_1_3 &&
             model !== MODEL_META_MUSE_EMBER &&
+            model !== MODEL_META_MUSE_EMBER_1_1_FREE &&
             model !== MODEL_THINKINGMACHINES_INKLING_2_SMALL &&
             model !== MODEL_THINKINGMACHINES_INKLING_2_MINI &&
             model !== MODEL_UPSTAGE_SOLAR_PRO4 &&
