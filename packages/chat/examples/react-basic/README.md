@@ -549,9 +549,9 @@ Chat Completions. Existing provider defaults are preserved.
 GPT-6.3 Astra (`gpt-6.3-astra`, `MODEL_GPT_6_3_ASTRA`) is an opt-in model
 for the direct OpenAI provider. It supports text and image input, streaming,
 and function calling. Use an OpenAI API key with model access. Responses is
-the package default and is required for tools and MCP; tool-free requests
-can use Chat Completions. Custom endpoints with tools are rejected before
-sending. Reasoning supports `low`, `medium`, `high`, `xhigh`, and `max`;
+the package default, and this package sends tools and MCP through Responses,
+as it does for GPT-6.2; tool-free requests can use Chat Completions. Custom
+endpoints with tools are rejected before sending. Reasoning supports `low`, `medium`, `high`, `xhigh`, and `max`;
 `none` and `minimal` map to `low`, the package default. This integration does
 not expose audio input, video understanding, or persistent reasoning.
 See the [OpenAI model documentation](https://developers.openai.com/api/docs/models/gpt-6.3-astra).

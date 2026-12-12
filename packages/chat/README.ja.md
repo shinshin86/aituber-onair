@@ -300,7 +300,7 @@ Chat Completions形式を維持し、認証情報を別URLへ転送せず、こ�
 GPT-6.3 Astra（`gpt-6.3-astra`、`MODEL_GPT_6_3_ASTRA`）はOpenAI直接APIで
 明示選択でき、テキスト・画像入力、ストリーミング、関数呼び出しに対応します。
 利用にはモデルにアクセスできるOpenAI APIキーが必要です。既定はResponses APIで、
-ツールやMCPの利用にもResponsesが必要です。ツールなしならChat Completionsも使えます。
+GPT-6.2と同様に、このパッケージはツールやMCPをResponses経由で送信します。ツールなしならChat Completionsも使えます。
 カスタムエンドポイントでのツール利用は送信前に拒否します。推論レベルは
 `low`、`medium`、`high`、`xhigh`、`max`で、`none`と`minimal`は
 パッケージ既定の`low`へ補正します。この実装は音声入力、動画理解、
