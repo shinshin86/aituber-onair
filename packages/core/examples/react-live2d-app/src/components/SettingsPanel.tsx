@@ -164,6 +164,7 @@ const FISH_AUDIO_MODELS = [
   's1',
   'drama-3-preview',
   'drama-3',
+  's3-pro',
 ] as const;
 const FISH_AUDIO_FORMATS = ['mp3', 'wav', 'pcm', 'opus'] as const;
 const FISH_AUDIO_LATENCIES = ['normal', 'balanced', 'low'] as const;
@@ -2056,6 +2057,9 @@ export function SettingsPanel({
                     <option value="mistralai/voxtral-mini-tts-3-0">
                       Voxtral TTS 3
                     </option>
+                    <option value="assemblyai/assemblyai-tts-1-1">
+                      AssemblyAI TTS 1.1
+                    </option>
                   </select>
                   <p className="settings-field-hint">
                     MAIモデルは公開プレビュー版で、SLAはなく本番利用は推奨されていません。
@@ -2064,6 +2068,7 @@ export function SettingsPanel({
                     Qwen3 TTS 1.7BもMP3形式で、プリセット音声のみ使えます。
                     日本語にはono_annaを選んでください。速度・指示文・参照音声は設定できません。
                     Voxtral TTS 3の日本語音声にはHarutoを選べます。
+                    AssemblyAI TTS 1.1はMP3形式で、どの音声でも対応する25言語を話せます。
                     音声は選択したモデルのカタログから選んでください。
                   </p>
                 </div>

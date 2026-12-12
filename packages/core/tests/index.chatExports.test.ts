@@ -19,6 +19,7 @@ import {
   MODEL_STEPFUN_STEP_5,
   MODEL_XIAOMI_MIMO_V2_6_FLASH_MOPD,
   MODEL_META_MUSE_EMBER,
+  MODEL_META_MUSE_EMBER_1_1_FREE,
   OPENROUTER_MODELS_WITHOUT_REASONING_BUDGET,
   MODEL_THINKINGMACHINES_INKLING_2_SMALL,
   MODEL_NEX_AGI_NEX_N2_6,
@@ -282,6 +283,11 @@ describe('Core index chat re-exports', () => {
   it.each([
     [
       MODEL_META_MUSE_EMBER,
+      ['max', 'xhigh', 'high', 'medium', 'low', 'minimal'],
+      'minimal',
+    ],
+    [
+      MODEL_META_MUSE_EMBER_1_1_FREE,
       ['max', 'xhigh', 'high', 'medium', 'low', 'minimal'],
       'minimal',
     ],

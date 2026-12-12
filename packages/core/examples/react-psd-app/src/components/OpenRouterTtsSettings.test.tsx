@@ -190,6 +190,9 @@ describe('OpenRouter TTS settings', () => {
     expect(select('tts-fish-audio-model').textContent).toContain(
       '無料期間は2026-11-30まで・SLAなし',
     );
+    expect(
+      Array.from(select('tts-fish-audio-model').options, (o) => o.value),
+    ).toContain('s3-pro');
     await choose('tts-engine', 'gradium');
     expect(select('tts-gradium-model').textContent).toContain(
       '現在はdefaultの別名・今後のベータ版を利用',
@@ -262,6 +265,35 @@ describe('OpenRouter TTS settings', () => {
     });
     await choose('tts-openrouter-model', PRO);
     expect(voices.textContent).not.toContain('Haruto');
+  });
+
+  it('lists AssemblyAI TTS 1.1 voices from its own catalog', async () => {
+    const assemblyai = 'assemblyai/assemblyai-tts-1-1';
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: [
+          {
+            id: assemblyai,
+            supported_voices: ['aai-antonioluis', 'aai-kanon'],
+          },
+          { id: PRO, supported_voices: ['aai-other'] },
+        ],
+      }),
+    });
+    await act(async () => root.render(<Harness />));
+    await choose('tts-openrouter-model', assemblyai);
+    const voices = select('tts-openrouter-speaker');
+    expect(Array.from(voices.options, (option) => option.value)).toEqual([
+      '',
+      'aai-antonioluis',
+      'aai-kanon',
+    ]);
+    await choose('tts-openrouter-speaker', 'aai-kanon');
+    expect(saved()).toMatchObject({
+      openRouterModel: assemblyai,
+      speaker: 'aai-kanon',
+    });
   });
 
   it('lists Qwen3 TTS presets and preselects ono_anna for Japanese', async () => {

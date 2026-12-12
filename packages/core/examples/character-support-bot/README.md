@@ -150,7 +150,7 @@ Aniwaffle uses a server-side workspace key. Select Waffle Mono (the default),
 Mono Flash, or Stereo and choose a built-in voice or reload the workspace
 voice list from the speech settings.
 
-Fish Audio includes `drama-3` and `drama-3-preview` for one-shot,
+Fish Audio includes `s3-pro`, `drama-3`, and `drama-3-preview` for one-shot,
 single-speaker speech. The preview may change; `s2-pro` remains the default.
 
 Browser-only PiperPlus and Web Speech are excluded. The `none` engine is also

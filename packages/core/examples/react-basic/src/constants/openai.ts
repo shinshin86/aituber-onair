@@ -1,4 +1,5 @@
 import {
+  MODEL_GPT_6_3_ASTRA,
   MODEL_GPT_6_2_SOL,
   MODEL_GPT_6_2_ASTRA,
   MODEL_GPT_6_1_TERRA,
@@ -19,6 +20,7 @@ import {
 // OpenAI models list
 export const openaiModels = [
   MODEL_GPT_5_6_LUNA,
+  MODEL_GPT_6_3_ASTRA,
   MODEL_GPT_6_2_SOL,
   MODEL_GPT_6_2_ASTRA,
   MODEL_GPT_6_1_SOL,

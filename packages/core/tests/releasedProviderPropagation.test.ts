@@ -178,7 +178,7 @@ describe('Published providers available through Core', () => {
     });
   });
 
-  it.each(['drama-3-preview', 'drama-3'] satisfies FishAudioModel[])(
+  it.each(['drama-3-preview', 'drama-3', 's3-pro'] satisfies FishAudioModel[])(
     'synthesizes Fish Audio %s through Core and preserves runtime model switching',
     async (model) => {
       const fetch = vi

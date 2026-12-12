@@ -1,5 +1,11 @@
 # AITuber OnAir Core
 
+### Chat 0.77.0・Voice 0.34.0
+
+Core 0.26.39 から `MODEL_GPT_6_3_ASTRA`（`gpt-6.3-astra`）と `MODEL_META_MUSE_EMBER_1_1_FREE`（`meta/muse-ember-1.1:free`）をインポートできます。GPT-6.3 Astra は明示的に選ぶ OpenAI のモデルで、テキスト・画像入力、ストリーミング、ツール呼び出しに対応します。既定では Responses API と推論 `low` を使い、推論は `low`、`medium`、`high`、`xhigh`、`max` から選べます。Muse Ember 1.1 Free は利用上限のある OpenRouter の無料モデルで、画像入力、ストリーミング、ツール呼び出しに対応します。推論は必須で、既定値は `minimal` です。React Basic のモデル設定でどちらも選べます。
+
+OpenRouter の音声設定がある React サンプルでは、AssemblyAI TTS 1.1（`assemblyai/assemblyai-tts-1-1`）を選べます。音声はモデル別の一覧から選びます。どの音声でもこのモデルが対応する25言語を話せます。出力形式は MP3 です。Fish Audio の Model 欄には S3 Pro（`s3-pro`）を追加しました。既定値は `s2-pro` のままです。Fish Audio は 2026-12-31 に `s1` の提供を終了し、その後 `s1` を指定したリクエストは `s3-pro` で処理されます。丸括弧の感情タグは自動で変換されないため、角括弧へ書き換えてください。[Fish Audio の移行ガイド](https://docs.fish.audio/developer-guide/models-pricing/migrate-from-s1)
+
 ### Voice 0.33.0 の Aniwaffle 対応
 
 Core 0.26.38 から `AniwaffleEngine`、`AniwaffleModel`、
@@ -154,7 +160,7 @@ TTS 設定を持つ全10 React サンプルでは、Vite の dev / preview proxy
 
 ### OpenRouter TTS の設定
 
-`engineType: 'openRouter'`、API キー、`openRouterModel`、モデルの音声一覧にある `speaker` ID を指定します。Voxtral TTS 3 で日本語の MP3 音声を生成するには、モデルを `mistralai/voxtral-mini-tts-3-0` に設定し、一覧から Haruto（`voice_3133`）を選びます。Microsoft の MAI モデルは SLA のない公開プレビュー版で、2026年10月1日時点の一覧に日本語音声はありませんでした。
+`engineType: 'openRouter'`、API キー、`openRouterModel`、モデルの音声一覧にある `speaker` ID を指定します。Voxtral TTS 3 で日本語の MP3 音声を生成するには、モデルを `mistralai/voxtral-mini-tts-3-0` に設定し、一覧から Haruto（`voice_3133`）を選びます。AssemblyAI TTS 1.1（`assemblyai/assemblyai-tts-1-1`）は MP3 を返し、一覧のどの音声でも対応する25言語を話せます。Microsoft の MAI モデルは SLA のない公開プレビュー版で、2026年10月1日時点の一覧に日本語音声はありませんでした。
 
 Core は `OpenRouterEngine`、`OpenRouterTtsModel`、設定型、`OPENROUTER_TTS_API_URL`、`OPENROUTER_MODELS_API_URL` を再エクスポートします。`getVoiceEngineVoiceList('openRouter', { openRouterModel })` は指定したモデルの音声一覧を返します。React サンプルでは、音声設定でモデルを選ぶと、そのモデルで使える音声を選べます。チャットにも OpenRouter を使う場合は同じ API キーを利用できます。
 
@@ -1390,7 +1396,7 @@ AITuberOnAirCoreは以下の音声エンジンに対応しています：
 - **xAI TTS**: codec、sample rate、bit rate を切り替え可能な xAI の音声合成
 - **Unreal Speech**: Unreal Speech v8 `/stream` エンドポイントを使う音声合成。bitrate、speed、pitch、codec、temperature を指定可能
 - **ElevenLabs**: ElevenLabs Text to Speech API。model、output format、language code、voice settings、text normalization を指定可能
-- **Fish Audio**: S2 Proを既定とする単一話者・一括生成の音声合成。`drama-3`と`drama-3-preview`の明示選択、出力形式、latency、speed、参照音声一覧の取得に対応
+- **Fish Audio**: S2 Proを既定とする単一話者・一括生成の音声合成。`s3-pro`、`drama-3`、`drama-3-preview`の明示選択、出力形式、latency、speed、参照音声一覧の取得に対応
 - **Cartesia**: Sonic 3.5 を既定とする Cartesia synchronous TTS。language、output、音声一覧の取得に対応
 - **Inworld**: Inworld TTS REST API。model、audio encoding、sample rate、bitrate、language、delivery mode、temperature を指定可能
 - **Gradium**: Gradium REST TTS API。プリセット voice、output format、temperature、similarity、padding、rewrite rules を指定可能
@@ -2237,7 +2243,7 @@ Deepgramの日本語音声は`flux-ayumi-ja`、`flux-hayato-ja`、`flux-nozomi-j
 
 ### Sarashina and reasoning defaults
 
-Core 0.26.38、Chat 0.76.0、Voice 0.33.0 を使用します。Sarashina は Sakana AI と同様、
+Core 0.26.39、Chat 0.77.0、Voice 0.34.0 を使用します。Sarashina は Sakana AI と同様、
 ブラウザで新しく選べない状態で表示します。アバター例の保存済みプロバイダー、モデル、キーは維持します。Basic はカタログ設定と Aniwaffle のモデル、音声、エンドポイントを保存します。
 バックエンドではテキスト専用の `sarashina3-nano`（既定）、`sarashina3-mini`、
 `sarashina3.2-mini-thinking` を利用できます。Guard はモデレーション専用なので含めません。

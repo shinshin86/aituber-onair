@@ -124,6 +124,11 @@ describe('released model settings', () => {
       'minimal',
     ],
     [
+      'meta/muse-ember-1.1:free',
+      ['max', 'xhigh', 'high', 'medium', 'low', 'minimal'],
+      'minimal',
+    ],
+    [
       'thinkingmachines/inkling-2-small',
       ['max', 'high', 'medium', 'low', 'minimal'],
       'minimal',
@@ -406,6 +411,23 @@ describe('released model settings', () => {
       ...container.querySelectorAll<HTMLOptionElement>('#model option'),
     ].find((option) => option.value === 'deepseek-v4-1-flash-1017');
     expect(label?.textContent).toBe('deepseek-v4-1-flash-1017 (preview)');
+  });
+
+  it('propagates Chat 0.77 GPT-6.3 Astra with Responses by default', async () => {
+    await refreshCatalog(true);
+    await act(async () => root.render(<App />));
+    await button('設定');
+    const options = () =>
+      [...container.querySelectorAll<HTMLOptionElement>('#model option')].map(
+        (option) => option.value,
+      );
+    expect(options()).toContain('gpt-6.3-astra');
+    await choose('model', 'gpt-6.3-astra');
+    expect(
+      container.querySelector<HTMLSelectElement>('#gpt5EndpointPreference')!
+        .value,
+    ).toBe('responses');
+    expect(container.textContent).toContain('GPT-6.3 Astra exposes low');
   });
 
   it('shows Sarashina disabled and labels Claude Opus 5.5 effort correctly', async () => {
