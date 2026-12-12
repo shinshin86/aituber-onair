@@ -5,6 +5,7 @@ import {
   MODEL_GPT_5_5,
   MODEL_GPT_5_6,
   MODEL_GPT_6_1_SOL,
+  MODEL_GPT_6_3_ASTRA,
   isGPT62Model,
   MODEL_GPT_6_2_SOL,
   MODEL_GPT_6_2_ASTRA,
@@ -94,6 +95,8 @@ export class OpenAIChatServiceProvider
       // GPT-5.4 Pro is Responses API only
       shouldUseResponsesAPI = true;
     } else if (
+      modelName === MODEL_GPT_6_3_ASTRA ||
+      visionModel === MODEL_GPT_6_3_ASTRA ||
       isGPT62Model(modelName) ||
       isGPT62Model(visionModel) ||
       modelName === MODEL_GPT_6_1_SOL ||
@@ -154,6 +157,7 @@ export class OpenAIChatServiceProvider
       MODEL_GPT_5_4,
       MODEL_GPT_5_5,
       MODEL_GPT_5_6,
+      MODEL_GPT_6_3_ASTRA,
       MODEL_GPT_6_2_SOL,
       MODEL_GPT_6_2_ASTRA,
       MODEL_GPT_6_1_SOL,

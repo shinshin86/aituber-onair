@@ -4,6 +4,7 @@ import {
   ENDPOINT_OPENAI_RESPONSES_API,
   OpenAIReasoningEffort,
   MODEL_GPT_6_1_SOL,
+  MODEL_GPT_6_3_ASTRA,
   isGPT62Model,
   normalizeGPT62ReasoningEffort,
   MODEL_GPT_6_1_TERRA,
@@ -111,7 +112,8 @@ export function buildOpenAIRequestBody({
   }
   if (
     (model === MODEL_GPT_6_ASTRA ||
-      (provider === 'openai' && model === MODEL_GPT_6_1_SOL)) &&
+      (provider === 'openai' &&
+        (model === MODEL_GPT_6_1_SOL || model === MODEL_GPT_6_3_ASTRA))) &&
     (!reasoning_effort ||
       reasoning_effort === 'none' ||
       reasoning_effort === 'minimal')
@@ -126,7 +128,8 @@ export function buildOpenAIRequestBody({
 
   if (
     provider === 'openai' &&
-    (isGPT62Model(model) ||
+    (model === MODEL_GPT_6_3_ASTRA ||
+      isGPT62Model(model) ||
       model === MODEL_GPT_6_1_SOL ||
       model === MODEL_GPT_6_1_TERRA) &&
     (tools.length > 0 || mcpServers.length > 0) &&
@@ -137,6 +140,7 @@ export function buildOpenAIRequestBody({
       'gpt-6.1-terra': 'GPT-6.1 Terra',
       'gpt-6.2-sol': 'GPT-6.2 Sol',
       'gpt-6.2-astra': 'GPT-6.2 Astra',
+      [MODEL_GPT_6_3_ASTRA]: 'GPT-6.3 Astra',
     };
     throw new Error(
       `${modelLabel[model]} tool calling requires the OpenAI Responses API endpoint: ` +

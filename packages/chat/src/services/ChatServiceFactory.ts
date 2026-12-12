@@ -10,6 +10,7 @@ import { DEFAULT_CHAT_SERVICE_PROVIDERS } from './providers/index.js';
 import type { ChatProviderCapabilities } from '../types/capabilities.js';
 import {
   MODEL_GPT_6_1_SOL,
+  MODEL_GPT_6_3_ASTRA,
   isGPT62Model,
   MODEL_GPT_6_1_TERRA,
   MODEL_GPT_6_ASTRA,
@@ -151,7 +152,9 @@ export class ChatServiceFactory {
         providerName === 'openai' && model && isGPT62Model(model)
           ? ['low', 'medium']
           : providerName === 'openai' &&
-              (model === MODEL_GPT_6_1_SOL || model === MODEL_GPT_6_ASTRA)
+              (model === MODEL_GPT_6_3_ASTRA ||
+                model === MODEL_GPT_6_1_SOL ||
+                model === MODEL_GPT_6_ASTRA)
             ? ['low', 'medium', 'high', 'xhigh', 'max']
             : providerName === 'openai' && model === MODEL_GPT_6_SOL
               ? ['none', 'low', 'medium', 'high', 'xhigh', 'max']

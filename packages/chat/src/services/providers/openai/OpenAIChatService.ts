@@ -1,6 +1,7 @@
 import { ChatService } from '../../ChatService.js';
 import {
   MODEL_GPT_6_1_SOL,
+  MODEL_GPT_6_3_ASTRA,
   isGPT62Model,
   MODEL_GPT_6_1_TERRA,
   MODEL_GPT_6_ASTRA,
@@ -87,7 +88,9 @@ export class OpenAIChatService implements ChatService {
     // Never rewrite a custom endpoint to avoid redirecting credentials.
     const modelToolsRequireResponses =
       provider === 'openai' &&
-      (isGPT62Model(model) ||
+      (model === MODEL_GPT_6_3_ASTRA ||
+        visionModel === MODEL_GPT_6_3_ASTRA ||
+        isGPT62Model(model) ||
         isGPT62Model(visionModel) ||
         model === MODEL_GPT_6_1_SOL ||
         visionModel === MODEL_GPT_6_1_SOL ||

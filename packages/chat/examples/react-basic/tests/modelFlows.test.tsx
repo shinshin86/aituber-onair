@@ -282,6 +282,15 @@ const modelCases = [
       initialEffort: defaultEffort,
     }),
   ),
+  {
+    provider: 'OpenAI',
+    label: 'GPT-6.3 Astra',
+    model: 'gpt-6.3-astra',
+    endpoint: OPENAI_RESPONSES,
+    control: '#reasoning-effort',
+    efforts: mandatoryEfforts,
+    initialEffort: 'low',
+  },
   ...['Sol', 'Astra'].map((name) => ({
     provider: 'OpenAI',
     label: `GPT-6.2 ${name}`,

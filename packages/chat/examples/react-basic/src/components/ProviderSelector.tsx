@@ -103,6 +103,7 @@ import {
   MODEL_GPT_6_1_SOL,
   MODEL_GPT_6_2_SOL,
   MODEL_GPT_6_2_ASTRA,
+  MODEL_GPT_6_3_ASTRA,
   isGPT62Model,
   normalizeGPT62ReasoningEffort,
   MODEL_GPT_6_ASTRA,
@@ -485,6 +486,12 @@ export const allModels: ProviderModel[] = [
   {
     id: MODEL_GPT_5_5,
     name: 'GPT-5.5',
+    provider: 'openai',
+    default: false,
+  },
+  {
+    id: MODEL_GPT_6_3_ASTRA,
+    name: 'GPT-6.3 Astra',
     provider: 'openai',
     default: false,
   },
@@ -1692,6 +1699,7 @@ export default function ProviderSelector({
       selectedModel === MODEL_GPT_6_ASTRA);
   const isResponsesPreferredModel =
     isResponsesOnlyModel ||
+    selectedModel === MODEL_GPT_6_3_ASTRA ||
     isGPT62Model(selectedModel) ||
     selectedModel === MODEL_GPT_6_1_SOL ||
     selectedModel === MODEL_GPT_6_1_TERRA ||
@@ -2191,7 +2199,8 @@ export default function ProviderSelector({
                     This model uses Responses API for full tool support.
                   </span>
                 )}
-                {(isGPT62Model(selectedModel) ||
+                {(selectedModel === MODEL_GPT_6_3_ASTRA ||
+                  isGPT62Model(selectedModel) ||
                   selectedModel === MODEL_GPT_6_1_SOL ||
                   selectedModel === MODEL_GPT_6_1_TERRA) && (
                   <span className="helper-text">
