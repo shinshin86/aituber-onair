@@ -4,6 +4,9 @@
 
 ### Added
 
+- Add GPT-6.3 Astra as an opt-in direct OpenAI Chat model for text, images,
+  streaming, and function tools. Responses and `low` reasoning are the model
+  defaults; the provider default model is unchanged.
 - Add Muse Ember 1.1 Free as an optional OpenRouter model for text, images,
   streaming, and tools. It defaults to mandatory reasoning at `minimal`; the
   OpenRouter model default is unchanged.

@@ -4,6 +4,7 @@ import {
   MODEL_GPT_6_1_SOL,
   MODEL_GPT_6_2_SOL,
   MODEL_GPT_6_2_ASTRA,
+  MODEL_GPT_6_3_ASTRA,
   isGPT62Model,
   MODEL_GPT_6_1_TERRA,
   MODEL_GPT_5_NANO,
@@ -63,6 +64,12 @@ const textOutput = [
 
 // Mocked transports only: no provider API requests are made by these tests.
 describe.each([
+  {
+    model: MODEL_GPT_6_3_ASTRA,
+    id: 'gpt-6.3-astra',
+    label: 'GPT-6.3 Astra',
+    none: false,
+  },
   {
     model: MODEL_GPT_6_2_SOL,
     id: 'gpt-6.2-sol',
