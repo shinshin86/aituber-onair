@@ -37,7 +37,7 @@
   },
   "dependencies": {
     "@aituber-onair/chat": "^0.77.0",
-    "@aituber-onair/voice": "^0.33.0"
+    "@aituber-onair/voice": "^0.34.0"
   },
   "peerDependencies": {
     "@pixiv/three-vrm": "^1.0.9"
