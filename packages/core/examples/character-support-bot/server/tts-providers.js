@@ -148,6 +148,7 @@ const PROVIDER_METADATA = {
       's1',
       'drama-3-preview',
       'drama-3',
+      's3-pro',
     ],
     voices: [],
     modelRequired: true,

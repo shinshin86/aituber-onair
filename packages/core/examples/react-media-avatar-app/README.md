@@ -1,5 +1,17 @@
 # Media Avatar Chat
 
+### Chat 0.77.0 and Voice 0.34.0
+
+Core 0.26.39 uses Chat 0.77.0 and Voice 0.34.0. OpenAI chat supports
+`gpt-6.3-astra` with text and image input, streaming, and tool calls; it uses
+the Responses API and `low` reasoning by default. OpenRouter chat supports
+`meta/muse-ember-1.1:free`, a rate-limited free model with image input.
+
+For OpenRouter speech, select AssemblyAI TTS 1.1
+(`assemblyai/assemblyai-tts-1-1`) and choose a voice from its catalog. Any
+voice can speak the model's 25 supported languages; audio is MP3. Fish Audio's
+Model selector adds S3 Pro (`s3-pro`); `s2-pro` remains the default.
+
 ### Chat 0.74.0 and Voice 0.32.0
 
 Core 0.26.35 uses Chat 0.74.0 and Voice 0.32.0. OpenRouter chat supports three

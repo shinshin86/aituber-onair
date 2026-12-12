@@ -1,5 +1,11 @@
 # Mesh Avatar Chat
 
+### Chat 0.77.0・Voice 0.34.0
+
+Core 0.26.39 は Chat 0.77.0 と Voice 0.34.0 を使います。OpenAI では `gpt-6.3-astra` を使えます。テキスト・画像入力、ストリーミング、ツール呼び出しに対応し、既定では Responses API と推論 `low` を使います。OpenRouter では、画像入力に対応する利用上限付きの無料モデル `meta/muse-ember-1.1:free` を使えます。
+
+OpenRouter の音声設定で AssemblyAI TTS 1.1（`assemblyai/assemblyai-tts-1-1`）を選び、モデル別の一覧から音声を選びます。どの音声でもこのモデルが対応する25言語を話せます。出力形式は MP3 です。Fish Audio の Model 欄には S3 Pro（`s3-pro`）を追加しました。既定値は `s2-pro` のままです。
+
 ### Chat 0.74.0・Voice 0.32.0
 
 Core 0.26.35 は Chat 0.74.0 と Voice 0.32.0 を使います。OpenRouter では、ストリーミングとツール呼び出しに対応するモデルが3つ増えました。

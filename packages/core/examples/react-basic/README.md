@@ -1,5 +1,20 @@
 # React Basic Example - AITuber OnAir Core
 
+### Chat 0.77.0 and Voice 0.34.0
+
+In the chat settings, select `gpt-6.3-astra` under OpenAI. It accepts text and
+images and supports streaming and tool calls. The endpoint starts on Responses
+API and reasoning starts at `low`; `medium`, `high`, `xhigh`, and `max` are
+also available. Under OpenRouter, `meta/muse-ember-1.1:free` is a rate-limited
+free model with image input, streaming, and tool calls. Its reasoning starts at
+`minimal`.
+
+In the speech settings, select AssemblyAI TTS 1.1
+(`assemblyai/assemblyai-tts-1-1`) under OpenRouter and choose a voice from its
+catalog. Any voice can speak the model's 25 supported languages; audio is MP3.
+Fish Audio's Model selector adds S3 Pro (`s3-pro`); `s2-pro` remains the
+default.
+
 ### Qwen4 35B A3B and MiniMax M4 in Chat 0.76.0
 
 In the chat settings, select `qwen/qwen4-35b-a3b` or `minimax/minimax-m4`
@@ -117,7 +132,7 @@ Providers whose APIs must not be called directly from this browser example are
 shown disabled: currently Sakana AI and Sarashina. Sarashina API keys must stay
 on a protected backend; use a Node/backend integration.
 
-Core 0.26.38 uses published Chat 0.76.0 and Voice 0.33.0. Select
+Core 0.26.39 uses published Chat 0.77.0 and Voice 0.34.0. Select
 `deepseek-flash` for DeepSeek-V4.1-Flash-1017; this rolling API ID follows
 provider updates. Fish Audio's Model selector includes `drama-3` and
 `drama-3-preview` for one-shot, single-speaker speech. The preview may change;
@@ -901,7 +916,7 @@ Deepgram offers Haley (English) and Ayumi, Hayato, Nozomi, and Sayaka (Japanese)
 
 ### Sarashina and reasoning defaults
 
-This example uses Core 0.26.38 with Chat 0.76.0 and Voice 0.33.0. Sarashina is
+This example uses Core 0.26.39 with Chat 0.77.0 and Voice 0.34.0. Sarashina is
 shown but disabled for new browser selections, like Sakana AI. Avatar apps preserve saved provider, model and key values;
 the Basic example persists catalog settings and Aniwaffle model, voice, and endpoint settings. The backend provider offers text-only
 `sarashina3-nano` (default), `sarashina3-mini`, and `sarashina3.2-mini-thinking`;

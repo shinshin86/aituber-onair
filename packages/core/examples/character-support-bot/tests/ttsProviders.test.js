@@ -149,7 +149,7 @@ describe('character support TTS providers', () => {
     });
   });
 
-  it.each(['drama-3-preview', 'drama-3'])(
+  it.each(['drama-3-preview', 'drama-3', 's3-pro'])(
     'accepts Fish Audio %s from admin settings and preserves the reference voice',
     (model) => {
       const provider = getTtsProvider('fishAudio');

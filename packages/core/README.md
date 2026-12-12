@@ -1,5 +1,23 @@
 # AITuber OnAir Core
 
+### Chat 0.77.0 and Voice 0.34.0
+
+Core 0.26.39 exports `MODEL_GPT_6_3_ASTRA` (`gpt-6.3-astra`) and
+`MODEL_META_MUSE_EMBER_1_1_FREE` (`meta/muse-ember-1.1:free`). GPT-6.3 Astra is
+an opt-in OpenAI model for text and image input, streaming, and tool calls. It
+uses the Responses API and `low` reasoning by default, and offers `low`,
+`medium`, `high`, `xhigh`, and `max`. Muse Ember 1.1 Free is a rate-limited
+free OpenRouter model with image input, streaming, and tool calls. It requires
+reasoning and defaults to `minimal`. Select either in React Basic.
+
+Every React example with OpenRouter speech settings adds AssemblyAI TTS 1.1
+(`assemblyai/assemblyai-tts-1-1`). Choose a voice from the model's catalog; any
+voice can speak the model's 25 supported languages, and audio is MP3. Fish
+Audio's Model selector adds S3 Pro (`s3-pro`); `s2-pro` remains the default.
+Fish Audio retires `s1` on 2026-12-31 and then serves `s1` requests with
+`s3-pro`. Convert parenthesis emotion tags to bracket tags yourself. See the
+[Fish Audio migration guide](https://docs.fish.audio/developer-guide/models-pricing/migrate-from-s1).
+
 ### Aniwaffle speech in Voice 0.33.0
 
 Core 0.26.38 re-exports `AniwaffleEngine`, `AniwaffleModel`,
@@ -267,7 +285,9 @@ to production when switching back to Gradium.
 Set `engineType: 'openRouter'`, your API key, an explicit `openRouterModel`,
 and a `speaker` ID from that model's catalog. For Japanese MP3 speech with
 Voxtral TTS 3, use `mistralai/voxtral-mini-tts-3-0` and select Haruto
-(`voice_3133`) if listed. The Microsoft MAI models are public previews
+(`voice_3133`) if listed. AssemblyAI TTS 1.1
+(`assemblyai/assemblyai-tts-1-1`) returns MP3, and any of its catalog voices can
+speak its 25 supported languages. The Microsoft MAI models are public previews
 without an SLA. Their October 1, 2026 catalogs listed no Japanese voices.
 
 Core re-exports `OpenRouterEngine`, `OpenRouterTtsModel`, the option types,
@@ -1507,7 +1527,7 @@ Possible use cases for `chatLogUpdated` include:
 - **xAI TTS**: xAI text-to-speech with selectable codec, sample rate, and bit rate options.
 - **Unreal Speech**: Unreal Speech v8 `/stream` endpoint with bitrate, speed, pitch, codec, and temperature options.
 - **ElevenLabs**: ElevenLabs Text to Speech API with model, output format, language code, voice settings, and text normalization options.
-- **Fish Audio**: Fish Audio one-shot, single-speaker TTS with explicit `drama-3` and `drama-3-preview` model choices, S2 Pro by default, configurable output/latency options, and reference-voice list discovery.
+- **Fish Audio**: Fish Audio one-shot, single-speaker TTS with explicit `s3-pro`, `drama-3`, and `drama-3-preview` model choices, S2 Pro by default, configurable output/latency options, and reference-voice list discovery.
 - **Cartesia**: Cartesia synchronous TTS with Sonic 3.5 / 3.6, language/output controls, and voice-list discovery.
 - **Deepgram Flux**: English/Japanese one-shot MP3 speech with a public voice catalog and optional speed control.
 - **Inworld**: Inworld TTS REST API with selectable model, audio encoding, sample rate, bitrate, language, delivery mode, and temperature options.
@@ -2364,7 +2384,7 @@ Deepgram Japanese presets are `flux-ayumi-ja`, `flux-hayato-ja`, `flux-nozomi-ja
 
 ### Sarashina and reasoning defaults
 
-This Core release uses Core 0.26.38 with Chat 0.76.0 and Voice 0.33.0. Sarashina is
+This Core release uses Core 0.26.39 with Chat 0.77.0 and Voice 0.34.0. Sarashina is
 shown but disabled for new browser selections, like Sakana AI. Avatar apps preserve saved provider, model and key values;
 the Basic example persists catalog settings and Aniwaffle model, voice, and endpoint settings. The backend provider offers text-only
 `sarashina3-nano` (default), `sarashina3-mini`, and `sarashina3.2-mini-thinking`;

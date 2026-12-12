@@ -60,6 +60,7 @@ import {
   isKimiReasoningEffortModel,
   isResponsesOnlyGPT5Model,
   MODEL_GPT_6_1_SOL,
+  MODEL_GPT_6_3_ASTRA,
   isGPT62Model,
   normalizeGPT62ReasoningEffort,
   MODEL_GPT_6_ASTRA,
@@ -319,6 +320,7 @@ const FISH_AUDIO_MODELS: FishAudioModel[] = [
   's1',
   'drama-3-preview',
   'drama-3',
+  's3-pro',
 ];
 const FISH_AUDIO_FORMATS: FishAudioFormat[] = ['mp3', 'wav', 'pcm', 'opus'];
 const FISH_AUDIO_LATENCIES: FishAudioLatency[] = ['normal', 'balanced', 'low'];
@@ -1852,7 +1854,9 @@ const App: React.FC = () => {
   useEffect(() => {
     if (
       chatProvider === 'openai' &&
-      (model === MODEL_GPT_6_1_SOL || isGPT62Model(model))
+      (model === MODEL_GPT_6_1_SOL ||
+        model === MODEL_GPT_6_3_ASTRA ||
+        isGPT62Model(model))
     ) {
       setGpt5EndpointPreference('responses');
     }
@@ -4374,6 +4378,13 @@ const App: React.FC = () => {
                             medium, high, xhigh, and max reasoning.
                           </p>
                         )}
+                        {model === MODEL_GPT_6_3_ASTRA && (
+                          <p>
+                            Responses API is the default and is used for tools.
+                            GPT-6.3 Astra exposes low, medium, high, xhigh, and
+                            max reasoning; none and minimal map to low.
+                          </p>
+                        )}
                         {isGPT62Model(model) && (
                           <p>
                             Responses API is the default and is required for
@@ -5489,6 +5500,9 @@ const App: React.FC = () => {
                         <option value="mistralai/voxtral-mini-tts-3-0">
                           Voxtral TTS 3
                         </option>
+                        <option value="assemblyai/assemblyai-tts-1-1">
+                          AssemblyAI TTS 1.1
+                        </option>
                       </select>
                       <div
                         style={{
@@ -5503,6 +5517,7 @@ const App: React.FC = () => {
                         Qwen3 TTS 1.7BもMP3形式で、プリセット音声のみ使えます。
                         日本語にはono_annaを選んでください。速度・指示文・参照音声は設定できません。
                         Voxtral TTS 3の日本語音声にはHarutoを選べます。
+                        AssemblyAI TTS 1.1はMP3形式で、どの音声でも対応する25言語を話せます。
                         音声は選択したモデルのカタログから選んでください。
                       </div>
                       <label htmlFor="openRouterSpeaker">Voice:</label>

@@ -1,5 +1,19 @@
 # @aituber-onair/core
 
+## 0.26.39
+
+### Patch Changes
+
+- Update to Chat 0.77.0 and Voice 0.34.0. Re-export `MODEL_GPT_6_3_ASTRA`
+  (`gpt-6.3-astra`) and `MODEL_META_MUSE_EMBER_1_1_FREE`
+  (`meta/muse-ember-1.1:free`) and add both to the Basic model pickers.
+  GPT-6.3 Astra defaults to the Responses API and `low` reasoning; Muse Ember
+  1.1 Free requires reasoning and defaults to `minimal`.
+- Add AssemblyAI TTS 1.1 (`assemblyai/assemblyai-tts-1-1`) to every React
+  example with OpenRouter speech settings, and Fish Audio S3 Pro (`s3-pro`) to
+  the React examples and the character support bot admin. `s2-pro` remains the
+  Fish Audio default.
+
 ## 0.26.38
 
 ### Patch Changes

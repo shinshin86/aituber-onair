@@ -17,6 +17,8 @@ describe('Released Chat and Voice model exports', () => {
     'MODEL_GEMINI_4_HYDROGEN',
     'MODEL_GPT_6_2_SOL',
     'MODEL_GPT_6_2_ASTRA',
+    'MODEL_GPT_6_3_ASTRA',
+    'MODEL_META_MUSE_EMBER_1_1_FREE',
     'isGPT62Model',
     'normalizeGPT62ReasoningEffort',
     'MODEL_MISTRAL_DEEPSEEK_V4_1_FLASH_1017',
@@ -280,6 +282,9 @@ describe('Published Chat 0.72 transport through Core', () => {
     [core.MODEL_GPT_6_2_SOL, undefined, 'low'],
     [core.MODEL_GPT_6_2_ASTRA, 'none', 'low'],
     [core.MODEL_GPT_6_2_ASTRA, 'medium', 'medium'],
+    [core.MODEL_GPT_6_3_ASTRA, undefined, 'low'],
+    [core.MODEL_GPT_6_3_ASTRA, 'minimal', 'low'],
+    [core.MODEL_GPT_6_3_ASTRA, 'max', 'max'],
   ] as const)(
     'sends %s with effort %s normalized to %s over Responses',
     async (model, requested, expected) => {
@@ -298,6 +303,16 @@ describe('Published Chat 0.72 transport through Core', () => {
       expect(JSON.parse(request.body).reasoning).toEqual({ effort: expected });
     },
   );
+
+  it('exposes Chat 0.77 GPT-6.3 Astra through Core', () => {
+    const model = core.MODEL_GPT_6_3_ASTRA;
+    expect(model).toBe('gpt-6.3-astra');
+    expect(core.AITuberOnAirCore.getSupportedModels('openai')).toContain(model);
+    expect(
+      core.AITuberOnAirCore.getVisionSupportLevelForModel('openai', model),
+    ).toBe('supported');
+    expect(core.getDefaultReasoningEffortForOpenAIModel(model)).toBe('low');
+  });
 
   it('exposes GPT-6.2 and Mistral DeepSeek capabilities through Core', () => {
     for (const model of [core.MODEL_GPT_6_2_SOL, core.MODEL_GPT_6_2_ASTRA]) {
