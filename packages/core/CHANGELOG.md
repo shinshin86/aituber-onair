@@ -1,5 +1,18 @@
 # @aituber-onair/core
 
+## 0.26.40
+
+### Patch Changes
+
+- Update to Chat 0.78.0. Re-export `MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1214`
+  (`deepseek/deepseek-v4.1-flash-1214`) and `MODEL_INCLUSIONAI_LING_3_2_FLASH`
+  (`inclusionai/ling-3.2-flash`) and add both to the Basic model picker. Flash
+  1214 defaults to `none` reasoning; Ling has no effort setting.
+- Label the direct `deepseek-flash` model as DeepSeek V4.1 Flash 1214 in the
+  React examples. The model ID and provider defaults are unchanged.
+- Remove direct Gemini 4 Argon and OpenRouter Ling 3.0 Flash VL from the Basic
+  model pickers. Their constants remain exported.
+
 ## 0.26.39
 
 ### Patch Changes

@@ -1,5 +1,18 @@
 # React Basic Example - AITuber OnAir Core
 
+### Chat 0.78.0
+
+Core 0.26.40 uses Chat 0.78.0 and Voice 0.34.0. OpenRouter chat supports
+`deepseek/deepseek-v4.1-flash-1214` and the paid `inclusionai/ling-3.2-flash`,
+both with text and image input, streaming, and tool calls. Flash 1214 reasoning
+defaults to `none`; Ling has no effort setting. The direct `deepseek-flash` ID
+now serves DeepSeek V4.1 Flash 1214.
+
+Direct `gemini-4-argon` and OpenRouter `inclusionai/ling-3.0-flash-vl` are no
+longer offered for new selection. From December 15, 2026,
+[Google routes direct Argon requests to Carbon at Carbon rates](https://aistudio.google.com/docs/deprecations).
+OpenRouter `google/gemini-4-argon` remains available.
+
 ### Chat 0.77.0 and Voice 0.34.0
 
 In the chat settings, select `gpt-6.3-astra` under OpenAI. It accepts text and
@@ -74,7 +87,7 @@ is an explicit public-preview option with image input, streaming, and tools;
 no reasoning control is sent because none is documented. Mistral tool calls
 now continue correctly in follow-up requests. Provider defaults are unchanged.
 
-Gemini 4 models (currently Argon, Carbon, Hydrogen, and Neon) are explicit,
+Gemini 4 models (currently Carbon, Hydrogen, and Neon; Argon via OpenRouter) are explicit,
 image-capable choices with mandatory thinking. Select `low` (package default),
 `medium`, or `high`; provider default models are unchanged.
 Hydrogen (`gemini-4-hydrogen`, OpenRouter `google/gemini-4-hydrogen`) is
@@ -104,7 +117,7 @@ file inputs are not added. See the [Chat documentation](../../../chat/README.md)
 
 Claude Fable 5.2
 (`claude-fable-5-2`, OpenRouter `anthropic/claude-fable-5.2`), Gemini 4 Argon
-(`gemini-4-argon`, OpenRouter `google/gemini-4-argon`), and Mistral-hosted
+(OpenRouter `google/gemini-4-argon`), and Mistral-hosted
 GLM-5.3 Flash (`zai-glm-5-3-flash`) are explicit image-capable options.
 Fable and Argon support low/medium/high effort; Fable also supports xhigh/max.
 Mistral GLM Flash supports low/high/max. All three start at low for responsive
@@ -132,8 +145,8 @@ Providers whose APIs must not be called directly from this browser example are
 shown disabled: currently Sakana AI and Sarashina. Sarashina API keys must stay
 on a protected backend; use a Node/backend integration.
 
-Core 0.26.39 uses published Chat 0.77.0 and Voice 0.34.0. Select
-`deepseek-flash` for DeepSeek-V4.1-Flash-1017; this rolling API ID follows
+Core 0.26.40 uses published Chat 0.78.0 and Voice 0.34.0. Select
+`deepseek-flash` for DeepSeek-V4.1-Flash-1214; this rolling API ID follows
 provider updates. Fish Audio's Model selector includes `drama-3` and
 `drama-3-preview` for one-shot, single-speaker speech. The preview may change;
 `s2-pro` remains the default. Voice 0.27.0's empty-audio and Piper Plus model
@@ -916,7 +929,7 @@ Deepgram offers Haley (English) and Ayumi, Hayato, Nozomi, and Sayaka (Japanese)
 
 ### Sarashina and reasoning defaults
 
-This example uses Core 0.26.39 with Chat 0.77.0 and Voice 0.34.0. Sarashina is
+This example uses Core 0.26.40 with Chat 0.78.0 and Voice 0.34.0. Sarashina is
 shown but disabled for new browser selections, like Sakana AI. Avatar apps preserve saved provider, model and key values;
 the Basic example persists catalog settings and Aniwaffle model, voice, and endpoint settings. The backend provider offers text-only
 `sarashina3-nano` (default), `sarashina3-mini`, and `sarashina3.2-mini-thinking`;

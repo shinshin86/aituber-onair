@@ -60,9 +60,10 @@ describe('Released Chat and Voice model exports', () => {
     'MODEL_ANTHROPIC_CLAUDE_HAIKU_5_5',
     'MODEL_INCEPTION_MERCURY_3',
     'MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1017',
+    'MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1214',
+    'MODEL_INCLUSIONAI_LING_3_2_FLASH',
     'MODEL_MOONSHOTAI_KIMI_K3_1_PRO',
     'MODEL_MINIMAX_M3_1_FLASH',
-    'MODEL_INCLUSIONAI_LING_3_0_FLASH_VL',
     'MODEL_GPT_6_1_SOL',
     'MODEL_GLM_5_3_FLASHX',
     'MODEL_MISTRAL_ZAI_GLM_5_3',
@@ -120,6 +121,7 @@ describe('Released Chat and Voice model exports', () => {
     'MODEL_NEX_AGI_NEX_N2_6',
     'MODEL_NEX_AGI_NEX_N2_5_PRO',
     'MODEL_INCLUSIONAI_LING_3_2_FLASH_FREE',
+    'MODEL_INCLUSIONAI_LING_3_0_FLASH_VL',
   ] as const)('re-exports retired %s with its Chat capabilities', (name) => {
     const model = core[name];
     expect(model).toBe(chat[name]);

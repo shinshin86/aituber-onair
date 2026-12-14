@@ -135,6 +135,12 @@ describe('released model settings', () => {
     ],
     ['google/gemini-4-neon', ['xhigh', 'high', 'medium', 'low'], 'low'],
     ['tencent/hy4-flash', [], undefined],
+    ['inclusionai/ling-3.2-flash', [], undefined],
+    [
+      'deepseek/deepseek-v4.1-flash-1214',
+      ['max', 'high', 'low', 'none'],
+      'none',
+    ],
     ['z-ai/glm-5.4', ['max', 'high', 'low'], 'low'],
     ['stepfun/step-5', ['max', 'xhigh', 'high', 'medium', 'low'], 'low'],
     [
@@ -246,6 +252,7 @@ describe('released model settings', () => {
       'nex-agi/nex-n2.5-pro',
       'nex-agi/nex-n2.6',
       'inclusionai/ling-3.2-flash:free',
+      'inclusionai/ling-3.0-flash-vl',
     ];
     vi.stubGlobal(
       'fetch',
@@ -317,14 +324,13 @@ describe('released model settings', () => {
     );
     expect(options()).toEqual(['deepseek-flash', 'deepseek-v4-pro']);
     await choose('chatProvider', 'gemini');
-    expect(options()).toContain('gemini-4-argon');
+    expect(options()).not.toContain('gemini-4-argon');
     expect(options()).toContain('gemini-4-carbon');
     expect(options()).toContain('gemini-4-hydrogen');
     expect(options()).toContain('gemini-4-neon');
     expect(options()).not.toContain('gemini-2.5-pro');
     expect(options()).not.toContain('gemini-2.5-flash');
     for (const model of [
-      'gemini-4-argon',
       'gemini-4-carbon',
       'gemini-4-hydrogen',
       'gemini-4-neon',
