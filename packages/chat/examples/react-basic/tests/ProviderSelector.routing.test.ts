@@ -6,7 +6,7 @@ import { act, createElement } from 'react';
 import { type Root, createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  MODEL_INCLUSIONAI_LING_3_0_FLASH_VL,
+  MODEL_INCLUSIONAI_LING_3_2_FLASH,
   ChatServiceFactory,
   OPENAI_DEPRECATED_MODELS,
   OPENROUTER_DEPRECATED_MODELS,
@@ -91,8 +91,8 @@ const additions = [
   {
     provider: 'openrouter',
     providerLabel: 'OpenRouter',
-    model: MODEL_INCLUSIONAI_LING_3_0_FLASH_VL,
-    label: 'Ling 3.0 Flash VL',
+    model: MODEL_INCLUSIONAI_LING_3_2_FLASH,
+    label: 'Ling 3.2 Flash',
     defaultModel: MODEL_GOOGLE_GEMMA_4_31B_IT_FREE,
     defaultLabel: 'Gemma 4 31B IT (Free)',
     endpoint: ENDPOINT_OPENROUTER_API,
@@ -572,7 +572,7 @@ describe('Retired model choices', () => {
   it.each([
     ['openai', OPENAI_DEPRECATED_MODELS],
     ['openrouter', OPENROUTER_DEPRECATED_MODELS],
-    ['gemini', ['gemini-2.5-pro', 'gemini-2.5-flash']],
+    ['gemini', ['gemini-4-argon', 'gemini-2.5-pro', 'gemini-2.5-flash']],
     ['deepseek', DEEPSEEK_DEPRECATED_MODELS],
     ['mistral', MISTRAL_DEPRECATED_MODELS],
   ] as const)(
@@ -589,7 +589,7 @@ describe('Retired model choices', () => {
     await renderApp();
     await click(button('DeepSeek', 'provider'));
     expect(
-      button('DeepSeek V4.1 Flash 1017', 'model').getAttribute('aria-pressed'),
+      button('DeepSeek V4.1 Flash 1214', 'model').getAttribute('aria-pressed'),
     ).toBe('true');
     expect(container.textContent).not.toContain('DeepSeek V4 Flash Vision Exp');
   });
@@ -628,7 +628,6 @@ it('hides retired OpenRouter choices even when a fetched catalog still lists the
 });
 
 it.each([
-  ['Gemini 4 Argon', 'gemini-4-argon'],
   ['Gemini 4 Carbon', 'gemini-4-carbon'],
   ['Gemini 4 Hydrogen', 'gemini-4-hydrogen'],
   ['Gemini 4 Neon', 'gemini-4-neon'],
