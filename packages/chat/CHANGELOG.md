@@ -1,6 +1,6 @@
 # @aituber-onair/chat
 
-## Unreleased
+## 0.78.0
 
 ### Added
 
