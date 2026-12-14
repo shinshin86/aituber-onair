@@ -1506,7 +1506,7 @@ export function SettingsPanel({
                     <option key={m} value={m}>
                       {settings.llm.provider === 'deepseek' &&
                       m === 'deepseek-flash'
-                        ? 'DeepSeek V4.1 Flash 1017 (deepseek-flash)'
+                        ? 'DeepSeek V4.1 Flash 1214 (deepseek-flash)'
                         : getLlmModelLabel(settings.llm.provider, m)}
                     </option>
                   ))}

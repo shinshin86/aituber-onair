@@ -1,5 +1,11 @@
 # ぷるぷるPNGTuber Chat
 
+### Chat 0.78.0
+
+Core 0.26.40 は Chat 0.78.0 と Voice 0.34.0 を使います。OpenRouter では `deepseek/deepseek-v4.1-flash-1214` と有料の `inclusionai/ling-3.2-flash` を使えます。どちらもテキスト・画像入力、ストリーミング、ツール呼び出しに対応します。Flash 1214 の推論の既定値は `none` で、Ling に推論レベルの設定はありません。DeepSeek の API を直接使う場合の `deepseek-flash` は、DeepSeek V4.1 Flash 1214 を指すようになりました。
+
+直接 Gemini API の `gemini-4-argon` と OpenRouter の `inclusionai/ling-3.0-flash-vl` は、新規の選択肢から外しました。2026年12月15日以降、[Google は Argon への直接リクエストを Carbon で処理し、Carbon の料金を適用します](https://aistudio.google.com/docs/deprecations)。OpenRouter の `google/gemini-4-argon` は引き続き使えます。
+
 ### Chat 0.77.0・Voice 0.34.0
 
 Core 0.26.39 は Chat 0.77.0 と Voice 0.34.0 を使います。OpenAI では `gpt-6.3-astra` を使えます。テキスト・画像入力、ストリーミング、ツール呼び出しに対応し、既定では Responses API と推論 `low` を使います。OpenRouter では、画像入力に対応する利用上限付きの無料モデル `meta/muse-ember-1.1:free` を使えます。
@@ -40,7 +46,7 @@ Mistral経由のDeepSeek V4.1 Flash 1017（`deepseek-v4-1-flash-1017`）は、�
 推論の制御は公開ドキュメントがないため送信しません。Mistralのツール呼び出しは後続リクエストでも継続できるよう修正しました。
 プロバイダーの初期モデルは変わりません。
 
-Gemini 4モデル（現在はArgon・Carbon・Hydrogen・Neon）は画像入力に対応する明示選択肢で、思考は必須です。
+Gemini 4モデル（現在はCarbon・Hydrogen・Neon、OpenRouter経由ではArgonも利用可）は画像入力に対応する明示選択肢で、思考は必須です。
 `low`（パッケージの初期値）・`medium`・`high`を選べます。プロバイダーの初期モデルは変わりません。
 Hydrogen（`gemini-4-hydrogen`、OpenRouterでは`google/gemini-4-hydrogen`）は、
 直接Gemini APIのレート制限付き無料枠で利用できます。OpenRouter版は有料です。
@@ -65,7 +71,7 @@ long decodeと自動継続生成は実装していません。
 詳しくは[Chatのドキュメント](../../../chat/README.ja.md)を参照してください。
 
 Claude Fable 5.2（`claude-fable-5-2`、OpenRouterでは`anthropic/claude-fable-5.2`）、
-Gemini 4 Argon（`gemini-4-argon`、OpenRouterでは`google/gemini-4-argon`）、
+Gemini 4 Argon（OpenRouterの`google/gemini-4-argon`）、
 Mistral版GLM-5.3 Flash（`zai-glm-5-3-flash`）を明示選択できます。いずれも画像入力に対応し、
 effort初期値は会話の応答時間を抑えるため`low`です。Fableはlow/medium/high/xhigh/max、
 Argonはlow/medium/high、Mistral版GLM Flashはlow/high/maxに対応します。
@@ -90,8 +96,8 @@ Mistral Medium 3.5、OpenRouter Mercury 2.5/3・Kimi K2.5・GPT Latestは新規�
 現在は Sakana AI と Sarashina が該当します。Sarashina の API キーは保護された
 バックエンドで管理し、Node.js などのサーバー環境から利用してください。
 
-Core 0.26.35は、公開済みのChat 0.74.0とVoice 0.32.0を利用します。
-DeepSeek-V4.1-Flash-1017には`deepseek-flash`を指定してください。
+Core 0.26.40は、公開済みのChat 0.78.0とVoice 0.34.0を利用します。
+DeepSeek-V4.1-Flash-1214には`deepseek-flash`を指定してください。
 同じIDのまま、提供元の更新によって利用するモデルが変わる場合があります。
 Fish AudioのModel欄では、単一話者・一括生成向けの`drama-3`と
 `drama-3-preview`を選択できます。プレビュー版は仕様や提供状況が変わる

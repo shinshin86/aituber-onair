@@ -321,7 +321,7 @@ Mistral経由のDeepSeek V4.1 Flash 1017（`deepseek-v4-1-flash-1017`）は、�
 推論の制御は公開ドキュメントがないため送信しません。Mistralのツール呼び出しは後続リクエストでも継続できるよう修正しました。
 プロバイダーの初期モデルは変わりません。
 
-Gemini 4モデル（現在はArgon・Carbon・Hydrogen・Neon）は画像入力に対応する明示選択肢で、思考は必須です。
+Gemini 4モデル（現在はCarbon・Hydrogen・Neon、OpenRouter経由ではArgonも利用可）は画像入力に対応する明示選択肢で、思考は必須です。
 `low`（パッケージの初期値）・`medium`・`high`を選べます。プロバイダーの初期モデルは変わりません。
 Hydrogen（`gemini-4-hydrogen`、OpenRouterでは`google/gemini-4-hydrogen`）は、
 直接Gemini APIのレート制限付き無料枠で利用できます。OpenRouter版は有料です。

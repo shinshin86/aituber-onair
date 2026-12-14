@@ -290,7 +290,7 @@ is an explicit public-preview option with image input, streaming, and tools;
 no reasoning control is sent because none is documented. Mistral tool calls
 now continue correctly in follow-up requests. Provider defaults are unchanged.
 
-Gemini 4 models (currently Argon, Carbon, Hydrogen, and Neon) are explicit,
+Gemini 4 models (currently Carbon, Hydrogen, and Neon; Argon via OpenRouter) are explicit,
 image-capable choices with mandatory thinking. Select `low` (package default),
 `medium`, or `high`; provider default models are unchanged.
 Hydrogen (`gemini-4-hydrogen`, OpenRouter `google/gemini-4-hydrogen`) is
