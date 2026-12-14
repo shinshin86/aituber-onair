@@ -51,7 +51,6 @@ describe('GeminiChatServiceProvider', () => {
         MODEL_GEMINI_4_NEON,
         MODEL_GEMINI_4_CARBON,
         MODEL_GEMINI_4_HYDROGEN,
-        MODEL_GEMINI_4_ARGON,
         MODEL_GEMINI_3_8_FLASH,
         MODEL_GEMINI_3_6_FLASH,
         MODEL_GEMINI_3_5_FLASH_LITE,
@@ -69,6 +68,7 @@ describe('GeminiChatServiceProvider', () => {
       expect(models).not.toContain(MODEL_GEMINI_3_1_FLASH_LITE_PREVIEW);
       expect(models).not.toContain(MODEL_GEMINI_3_PRO_PREVIEW);
       expect(models).not.toContain(MODEL_GEMINI_2_5_FLASH_LITE_PREVIEW_06_17);
+      expect(models).not.toContain(MODEL_GEMINI_4_ARGON);
       expect(models).not.toContain(MODEL_GEMINI_3_7_FLASH);
       expect(models).not.toContain(MODEL_GEMINI_3_5_FLASH);
       expect(models).not.toContain(MODEL_GEMINI_2_5_PRO);

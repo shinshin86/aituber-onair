@@ -1,14 +1,14 @@
 export const DEEPSEEK_API_BASE_URL = 'https://api.deepseek.com';
 export const ENDPOINT_DEEPSEEK_CHAT_COMPLETIONS_API = `${DEEPSEEK_API_BASE_URL}/chat/completions`;
 
-/** Rolling API ID, served by DeepSeek-V4.1-Flash-1017 as of 2026-10-17. */
+/** Rolling API ID, served by DeepSeek-V4.1-Flash-1214 as of 2026-12-14. */
 export const MODEL_DEEPSEEK_FLASH = 'deepseek-flash';
 
 // DeepSeek V4 models
-/** @deprecated Original model retired on October 17, 2026; requests route to DeepSeek-V4.1-Flash-1017. Use MODEL_DEEPSEEK_FLASH. */
+/** @deprecated Original model retired on October 17, 2026; requests route to DeepSeek-V4.1-Flash-1214. Use MODEL_DEEPSEEK_FLASH. */
 export const MODEL_DEEPSEEK_V4_FLASH = 'deepseek-v4-flash';
 export const MODEL_DEEPSEEK_V4_PRO = 'deepseek-v4-pro';
-/** @deprecated Original model retired on October 17, 2026; requests route to DeepSeek-V4.1-Flash-1017. Use MODEL_DEEPSEEK_FLASH. */
+/** @deprecated Original model retired on October 17, 2026; requests route to DeepSeek-V4.1-Flash-1214. Use MODEL_DEEPSEEK_FLASH. */
 export const MODEL_DEEPSEEK_V4_FLASH_VISION_EXP =
   'deepseek-v4-flash-vision-exp';
 

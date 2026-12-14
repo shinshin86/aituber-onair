@@ -5,6 +5,7 @@ export const ENDPOINT_GEMINI_API = 'https://generativelanguage.googleapis.com';
 export const MODEL_GEMMA_4_31B_IT = 'gemma-4-31b-it';
 export const MODEL_GEMMA_4_26B_A4B_IT = 'gemma-4-26b-a4b-it';
 export const MODEL_GEMINI_3_8_FLASH = 'gemini-3.8-flash';
+/** @deprecated Google routes requests to gemini-4-carbon from December 15, 2026. */
 export const MODEL_GEMINI_4_ARGON = 'gemini-4-argon';
 export const MODEL_GEMINI_4_CARBON = 'gemini-4-carbon';
 export const MODEL_GEMINI_4_NEON = 'gemini-4-neon';
@@ -36,7 +37,6 @@ export const GEMINI_RECOMMENDED_MODELS = [
   MODEL_GEMINI_4_NEON,
   MODEL_GEMINI_4_CARBON,
   MODEL_GEMINI_4_HYDROGEN,
-  MODEL_GEMINI_4_ARGON,
   MODEL_GEMINI_3_8_FLASH,
   MODEL_GEMINI_3_6_FLASH,
   MODEL_GEMINI_3_5_FLASH_LITE,
@@ -49,6 +49,7 @@ export const GEMINI_RECOMMENDED_MODELS = [
 ];
 
 export const GEMINI_DEPRECATED_MODELS = [
+  MODEL_GEMINI_4_ARGON,
   MODEL_GEMINI_2_5_PRO,
   MODEL_GEMINI_2_5_FLASH,
   MODEL_GEMINI_3_7_FLASH,

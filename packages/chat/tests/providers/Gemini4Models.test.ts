@@ -81,14 +81,16 @@ describe.each(GEMINI_4_MODELS)(
       reasoning_effort?: 'minimal' | 'low' | 'medium' | 'high',
     ) => createService(model, responseLength, reasoning_effort);
 
-    it('is explicit and image-capable through both providers, preserving defaults', () => {
+    it('preserves explicit vision access and lists only active models, preserving defaults', () => {
       for (const [provider, providerModel, defaultModel] of [
         ['gemini', model, MODEL_GEMINI_3_1_FLASH_LITE],
         ['openrouter', openRouterModel, MODEL_GOOGLE_GEMMA_4_31B_IT_FREE],
       ] as const) {
-        expect(ChatServiceFactory.getSupportedModels(provider)).toContain(
-          providerModel,
-        );
+        expect(
+          ChatServiceFactory.getSupportedModels(provider).includes(
+            providerModel,
+          ),
+        ).toBe(providerModel !== MODEL_GEMINI_4_ARGON);
         const capabilities =
           ChatServiceFactory.getProviderCapabilities(provider)!;
         expect(capabilities.defaultModel).toBe(defaultModel);

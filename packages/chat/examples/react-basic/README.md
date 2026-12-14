@@ -169,13 +169,11 @@ built-in model status is `available`.
 
 **Gemini**
 
-- Gemini 4 models (currently Argon, Carbon, Hydrogen, and Neon) are explicit image-capable options.
-- Gemini 4 Argon (`gemini-4-argon`) is a paid option;
-  the provider default is unchanged. Thinking cannot be disabled. Select
-  `low` (package default), `medium`, or `high`; Google defaults to `medium`.
-- Gemini 4 Carbon (`gemini-4-carbon`) is an explicit paid option with the
-  same thinking controls and caps as Argon. It spends more thinking tokens per
-  turn, so expect slower replies than Argon.
+- Gemini 4 models (currently Carbon, Hydrogen, and Neon) are explicit image-capable options.
+- Gemini 4 Carbon (`gemini-4-carbon`, `MODEL_GEMINI_4_CARBON`) requires the paid tier.
+  Google defaults to `medium` thinking.
+- The package retains `gemini-4-argon` (`MODEL_GEMINI_4_ARGON`) for compatibility.
+  From December 15, 2026, [Google routes Argon requests to Carbon at Carbon rates](https://aistudio.google.com/docs/deprecations).
 - Gemini 4 Neon (`gemini-4-neon`, `MODEL_GEMINI_4_NEON`) is an explicit paid
   option with `low` (package default), `medium`, and `high` thinking. As with
   other Gemini 4 models whose GenerateContent REST enum for `xhigh` is not
@@ -200,10 +198,10 @@ built-in model status is `available`.
   The undocumented REST enum for `xhigh` is not exposed.
 - Gemini 4 output caps include thinking. Even short response-length presets use
   an implicit cap of at least 32,768; request short answers in your prompt.
-  Direct Argon/Carbon requests are capped at 32,768 non-streaming / 65,536 streaming;
+  Direct Carbon requests are capped at 32,768 non-streaming / 65,536 streaming;
   Hydrogen permits 65,536 in both modes. Explicit lower caller limits are preserved.
   Automatic continuation and long decode are not implemented.
-- Models: Gemini 4 Hydrogen (explicit, free tier available), Gemini 4 Carbon (explicit paid option), Gemini 4 Argon (explicit paid option), Gemini 3.8 Flash, Gemini 3.6 Flash, Gemini 3.5 Flash-Lite, Gemini 3.1 Flash-Lite, Gemini 3.1 Pro Preview, Gemini 3 Flash Preview, Gemini 2.5 Flash Lite, Gemma 4 31B IT, Gemma 4 26B A4B IT
+- Models: Gemini 4 Hydrogen (explicit, free tier available), Gemini 4 Carbon (explicit paid option), Gemini 3.8 Flash, Gemini 3.6 Flash, Gemini 3.5 Flash-Lite, Gemini 3.1 Flash-Lite, Gemini 3.1 Pro Preview, Gemini 3 Flash Preview, Gemini 2.5 Flash Lite, Gemma 4 31B IT, Gemma 4 26B A4B IT
 - Vision: Supported for all listed Gemini models. Deprecated lifecycle models, including Gemini 3.7 Flash and Gemini 3.5 Flash, remain selectable with a deprecated label for explicit compatibility.
 - Reasoning Effort: Gemini 3 models default to their lowest supported effort. Minimal-capable Flash/Flash-Lite models expose Minimal/Low/Medium/High; models without Minimal expose Low/Medium/High. The latter currently includes Gemini 3.8 Flash, Gemini 3.7 Flash, and Gemini 3 Pro. Gemini 2.5 uses `thinkingBudget`, so this control is disabled for 2.5 models. The [generateContent reference](https://ai.google.dev/api/generate-content#ThinkingConfig) restricts `thinkingLevel` to Gemini 3 and later; Interactions API settings are not used here.
 - Best for: Fast responses and multimodal chat. The lowest supported thinking level keeps latency and hidden-token usage low.
@@ -328,11 +326,14 @@ These models omit the reasoning token budget. [Muse Ember 1.1 Free](https://open
 
 - `anthropic/claude-haiku-5.5`: Claude Haiku 5.5 (OpenRouter); image input; none, low, medium, high, xhigh, max (default `none`).
 - `deepseek/deepseek-v4.1-flash-1017`: DeepSeek V4.1 Flash 1017 (OpenRouter); image input; none, low, high, max (default `none`).
+- `deepseek/deepseek-v4.1-flash-1214`: DeepSeek V4.1 Flash 1214 (OpenRouter); image input; none, low, high, max (default `none`).
 - `moonshotai/kimi-k3.1-pro`: Kimi K3.1 Pro (OpenRouter); image input; none, low, high, max (default `none`).
 - `minimax/minimax-m3.1-flash`: MiniMax M3.1 Flash; image input; low, medium, high, xhigh, max (default `low`).
-- `inclusionai/ling-3.0-flash-vl`: Ling 3.0 Flash VL; image input; no reasoning effort or token budget.
+- `inclusionai/ling-3.2-flash`: Ling 3.2 Flash; image input; no reasoning effort or token budget.
 
-These additions support tools and streaming. MiniMax requires reasoning. Ling 3.0 Flash VL uses a paid ID.
+These additions support tools and streaming. MiniMax requires reasoning. Ling 3.2 Flash uses a paid ID.
+
+OpenRouter lists December 15, 2026 as the expiration date for `inclusionai/ling-3.0-flash-vl`. Its constant remains exported. The paid `inclusionai/ling-3.2-flash` ID is distinct from the retired `:free` variant.
 
 - Models: Current text-chat candidates from the public catalog, with unverified curated fallback IDs when discovery is unavailable
 - Vision: Requires both catalog image-input metadata and exact SDK model support
@@ -365,14 +366,14 @@ These additions support tools and streaming. MiniMax requires reasoning. Ling 3.
 - The legacy K2 thinking control starts at `disabled` for responsive chat. K2.7 Code models require thinking and keep it enabled; K3 models use reasoning effort instead of this control.
 
 **DeepSeek**
-- Models: DeepSeek V4.1 Flash 1017 (`deepseek-flash`, text/vision default) and V4 Pro. Retired Flash aliases remain exported for explicit compatibility but are not selectable.
+- Models: DeepSeek V4.1 Flash 1214 (`deepseek-flash`, text/vision default) and V4 Pro. Retired Flash aliases remain exported for explicit compatibility but are not selectable.
 - Vision: Supported for `deepseek-flash` and the legacy vision alias.
 - Reasoning Effort: Current Flash exposes None/Low/High/Max; V4 Pro exposes None/High/Max. None is the package default for responsive chat. Thinking with tool calling is not supported yet.
 - Best for: DeepSeek's OpenAI-compatible API without manually configuring an endpoint
 
 The direct DeepSeek selector labels `deepseek-flash` as DeepSeek V4.1 Flash
-1017. The [official API guide](https://api-docs.deepseek.com/) documents this
-rolling ID for the October 17, 2026 update; it follows future provider updates
+1214. The [official API guide](https://api-docs.deepseek.com/) documents this
+rolling ID for the December 14, 2026 update; it follows future provider updates
 as well. Search/Fetch APIs are not exposed by this example.
 
 **Mistral**
@@ -533,7 +534,7 @@ Common extensions:
 ### Additional model options
 
 The model selector includes GPT-6.1 Terra, GPT-6.1 Sol, GPT-6 Astra, GPT-6 Sol, and GPT-6 Luna (native
-OpenAI), Claude Fable 5.1/5.2, and DeepSeek V4.1 Flash 1017 (`deepseek-flash`). Astra
+OpenAI), Claude Fable 5.1/5.2, and DeepSeek V4.1 Flash 1214 (`deepseek-flash`). Astra
 uses Responses and starts at low reasoning; GPT-6 Sol and GPT-6 Luna use Responses
 and default to none for responsive chat. Fable 5.1/5.2 always thinks and uses automatic
 tool selection. DeepSeek tools require reasoning to be set to none.

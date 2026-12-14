@@ -124,6 +124,12 @@ const modelCases = [
       'none',
     ],
     [
+      'DeepSeek V4.1 Flash 1214 (OpenRouter)',
+      'deepseek/deepseek-v4.1-flash-1214',
+      ['none', 'low', 'high', 'max'],
+      'none',
+    ],
+    [
       'Kimi K3.1 Pro (OpenRouter)',
       'moonshotai/kimi-k3.1-pro',
       ['none', 'low', 'high', 'max'],
@@ -213,7 +219,7 @@ const modelCases = [
   })),
   {
     provider: 'DeepSeek',
-    label: 'DeepSeek V4.1 Flash 1017',
+    label: 'DeepSeek V4.1 Flash 1214',
     model: 'deepseek-flash',
     endpoint: DEEPSEEK,
     control: '#deepseek-reasoning-effort',
@@ -758,9 +764,9 @@ describe('React sample model-to-transport flows (mock network only)', () => {
     expect(container.querySelectorAll('.message.assistant')).toHaveLength(2);
   });
 
-  it('Ling 3.0 Flash VL streams repeated replies and recovers from HTTP errors without unsupported settings', async () => {
+  it('Ling 3.2 Flash streams repeated replies and recovers from HTTP errors without unsupported settings', async () => {
     await chooseButton('.provider-item', 'OpenRouter');
-    await chooseButton('.model-item', 'Ling 3.0 Flash VL');
+    await chooseButton('.model-item', 'Ling 3.2 Flash');
     await change('#api-key', FAKE_KEY);
     expect(container.querySelector('#openrouter-reasoning-effort')).toBeNull();
     expect(
@@ -794,7 +800,7 @@ describe('React sample model-to-transport flows (mock network only)', () => {
     expect(requests).toHaveLength(3);
     for (const { url, body } of requests) {
       expect(url).toBe(OPENROUTER);
-      expect(body.model).toBe('inclusionai/ling-3.0-flash-vl');
+      expect(body.model).toBe('inclusionai/ling-3.2-flash');
       expect(body.stream).toBe(true);
       expect(body.reasoning).toEqual({ exclude: true });
       expect(body.reasoning_effort).toBeUndefined();
@@ -808,18 +814,18 @@ describe('React sample model-to-transport flows (mock network only)', () => {
     expect(container.querySelectorAll('.message.assistant')).toHaveLength(2);
   });
 
-  it('restores reasoning controls after switching away from Ling 3.0 Flash VL', async () => {
+  it('restores reasoning controls after switching away from Ling 3.2 Flash', async () => {
     await selectModel(modelCases[2]);
     await change('#api-key', FAKE_KEY);
     await change('#openrouter-reasoning-effort', 'high');
     await change('#openrouter-reasoning-max-tokens', '1024');
-    await chooseButton('.model-item', 'Ling 3.0 Flash VL');
+    await chooseButton('.model-item', 'Ling 3.2 Flash');
     expect(container.querySelector('#openrouter-reasoning-effort')).toBeNull();
     expect(
       container.querySelector('#openrouter-reasoning-max-tokens'),
     ).toBeNull();
     await completeReply(OPENROUTER);
-    expect(requests.at(-1)!.body.model).toBe('inclusionai/ling-3.0-flash-vl');
+    expect(requests.at(-1)!.body.model).toBe('inclusionai/ling-3.2-flash');
     expect(requests.at(-1)!.body.reasoning).toEqual({ exclude: true });
     await chooseButton('.model-item', 'GPT-6.1 Sol');
     expect(

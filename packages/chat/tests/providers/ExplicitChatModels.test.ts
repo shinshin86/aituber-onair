@@ -4,10 +4,12 @@ import {
   MODEL_ANTHROPIC_CLAUDE_HAIKU_5_5,
   MODEL_INCEPTION_MERCURY_3,
   MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1017,
+  MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1214,
   MODEL_MOONSHOTAI_KIMI_K3_1_PRO,
   MODEL_MINIMAX_M3_1_FLASH,
   MODEL_UNBIASED_PARETO_26_10,
   MODEL_INCLUSIONAI_LING_3_0_FLASH_VL,
+  MODEL_INCLUSIONAI_LING_3_2_FLASH,
   MODEL_NEX_AGI_NEX_N2_5_PRO,
   getDefaultOpenRouterReasoningEffort,
   getOpenRouterSupportedReasoningEfforts,
@@ -61,6 +63,12 @@ const candidates = [
   },
   {
     provider: 'openrouter',
+    model: MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1214,
+    endpoint: ENDPOINT_OPENROUTER_API,
+    vision: true,
+  },
+  {
+    provider: 'openrouter',
     model: MODEL_MOONSHOTAI_KIMI_K3_1_PRO,
     endpoint: ENDPOINT_OPENROUTER_API,
     vision: true,
@@ -80,6 +88,12 @@ const candidates = [
   {
     provider: 'openrouter',
     model: MODEL_INCLUSIONAI_LING_3_0_FLASH_VL,
+    endpoint: ENDPOINT_OPENROUTER_API,
+    vision: true,
+  },
+  {
+    provider: 'openrouter',
+    model: MODEL_INCLUSIONAI_LING_3_2_FLASH,
     endpoint: ENDPOINT_OPENROUTER_API,
     vision: true,
   },
@@ -227,6 +241,11 @@ describe.each(candidates)(
                       type: 'function',
                       function: { name: 'lookup', arguments: '{}' },
                     },
+                    {
+                      id: 'call-2',
+                      type: 'function',
+                      function: { name: 'lookup', arguments: '{"value":2}' },
+                    },
                   ],
                 },
                 finish_reason: 'tool_calls',
@@ -264,6 +283,7 @@ describe.each(candidates)(
                 MODEL_ANTHROPIC_CLAUDE_HAIKU_5_5,
                 MODEL_INCEPTION_MERCURY_3,
                 MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1017,
+                MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1214,
                 MODEL_MOONSHOTAI_KIMI_K3_1_PRO,
                 MODEL_MINIMAX_M3_1_FLASH,
                 MODEL_NEX_AGI_NEX_N2_5_PRO,
@@ -277,6 +297,12 @@ describe.each(candidates)(
         id: 'call-1',
         name: 'lookup',
         input: {},
+      });
+      expect(result.blocks).toContainEqual({
+        type: 'tool_use',
+        id: 'call-2',
+        name: 'lookup',
+        input: { value: 2 },
       });
     });
 
@@ -293,6 +319,12 @@ describe.each(candidates)(
                     id: 'call-1',
                     type: 'function',
                     function: { name: 'lookup', arguments: '{' },
+                  },
+                  {
+                    index: 1,
+                    id: 'call-2',
+                    type: 'function',
+                    function: { name: 'lookup', arguments: '{"value":2}' },
                   },
                 ],
               },
@@ -345,6 +377,12 @@ describe.each(candidates)(
         name: 'lookup',
         input: {},
       });
+      expect(result.blocks).toContainEqual({
+        type: 'tool_use',
+        id: 'call-2',
+        name: 'lookup',
+        input: { value: 2 },
+      });
     });
 
     it.each([401, 429, 500])(
@@ -393,6 +431,7 @@ describe.each(candidates)(
             MODEL_ANTHROPIC_CLAUDE_HAIKU_5_5,
             MODEL_INCEPTION_MERCURY_3,
             MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1017,
+            MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1214,
             MODEL_MOONSHOTAI_KIMI_K3_1_PRO,
             MODEL_MINIMAX_M3_1_FLASH,
             MODEL_NEX_AGI_NEX_N2_5_PRO,
@@ -410,6 +449,7 @@ describe.each(candidates)(
             MODEL_ANTHROPIC_CLAUDE_HAIKU_5_5,
             MODEL_INCEPTION_MERCURY_3,
             MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1017,
+            MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1214,
             MODEL_MOONSHOTAI_KIMI_K3_1_PRO,
             MODEL_MINIMAX_M3_1_FLASH,
             MODEL_NEX_AGI_NEX_N2_5_PRO,

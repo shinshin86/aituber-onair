@@ -1,5 +1,23 @@
 # @aituber-onair/chat
 
+## Unreleased
+
+### Added
+
+- Add DeepSeek V4.1 Flash 1214 and paid Ling 3.2 Flash as opt-in OpenRouter
+  models for text, images, streaming, and tools. Flash 1214 defaults to
+  `none` reasoning. Ling omits reasoning effort and token budget.
+
+### Changed
+
+- Update the direct DeepSeek Flash label to 1214. The rolling `deepseek-flash`
+  ID and all provider defaults are unchanged.
+
+### Deprecated
+
+- Remove direct Gemini 4 Argon and OpenRouter Ling 3.0 Flash VL from model
+  lists and selectors while retaining their exports.
+
 ## 0.77.0
 
 ### Added
