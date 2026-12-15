@@ -1,5 +1,14 @@
 # create-aituber-onair
 
+## 0.3.1
+
+### Patch Changes
+
+- Updated generated starter templates to depend on
+  `@aituber-onair/core@^0.26.41`, which adds the Strata local LLM preset.
+- The local LLM setup in each starter now highlights the preset you clicked,
+  even when two presets share the same default URL (Strata and llama.cpp).
+
 ## 0.3.0
 
 ### Minor Changes
