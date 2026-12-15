@@ -1,5 +1,13 @@
 # @aituber-onair/core
 
+## 0.26.41
+
+### Patch Changes
+
+- Update to Chat 0.79.0 and add Strata to the local server presets in the
+  React examples. Selecting Strata or llama.cpp highlights the chosen server
+  even though both use the same default URL.
+
 ## 0.26.40
 
 ### Patch Changes

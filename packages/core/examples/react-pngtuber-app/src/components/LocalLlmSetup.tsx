@@ -38,6 +38,7 @@ export function LocalLlmSetup({
     requestState,
     resolved,
     selectedPreset,
+    setPresetId,
     setManualModel,
     testConnection,
   } = useLocalLlmSetup({ endpoint, model, apiKey, onModelChange });
@@ -59,6 +60,7 @@ export function LocalLlmSetup({
               aria-pressed={selectedPreset?.id === preset.id}
               disabled={disabled}
               onClick={() => {
+                setPresetId(preset.id);
                 onEndpointChange(preset.baseUrl);
                 onEndpointCommit(preset.baseUrl);
               }}
