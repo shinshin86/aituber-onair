@@ -377,6 +377,7 @@ describe('Core index chat re-exports', () => {
       'lmStudio',
       'llamaCpp',
       'vllm',
+      'strata',
     ]);
     expect(() =>
       resolveOpenAICompatibleEndpoint('http://localhost:11434/api/chat'),

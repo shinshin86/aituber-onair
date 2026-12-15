@@ -663,6 +663,27 @@ describe('React sample model-to-transport flows (mock network only)', () => {
     },
   );
 
+  it('keeps same-URL local presets distinct until the endpoint changes', async () => {
+    await chooseButton('.provider-item', 'OpenAI-Compatible');
+    const active = () =>
+      element('.local-llm-presets [aria-pressed="true"]').textContent;
+    const endpoint = '#openai-compatible-endpoint';
+    for (const label of ['llama.cpp', 'Strata', 'llama.cpp']) {
+      const button = [
+        ...container.querySelectorAll<HTMLButtonElement>(
+          '.local-llm-presets button',
+        ),
+      ].find((item) => item.textContent === label);
+      await act(async () => button!.click());
+      expect(active()).toBe(label);
+      expect(element<HTMLInputElement>(endpoint).value).toBe(
+        'http://127.0.0.1:8080/v1',
+      );
+    }
+    await change(endpoint, 'http://localhost:8000/v1');
+    expect(active()).toBe('Custom');
+  });
+
   it('selects each MiMo Flash variant with its own ID and omits inherited reasoning controls', async () => {
     await chooseButton('.provider-item', 'OpenRouter');
     await chooseButton('.model-item', 'Kimi K2.6 (OpenRouter)');

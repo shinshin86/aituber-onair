@@ -599,7 +599,8 @@ const connection = await testOpenAICompatibleConnection({
 ```
 
 `OPENAI_COMPATIBLE_LOCAL_PRESETS` contains default URLs for Ollama, LM Studio,
-llama.cpp, and vLLM. Model discovery uses `GET /models` without generating
+llama.cpp, vLLM, and Strata. Strata and llama.cpp both default to
+`http://127.0.0.1:8080/v1`. Model discovery uses `GET /models` without generating
 tokens. See the [local LLM guide](../../docs/local-llm.md) for setup and CORS.
 
 `reasoning_effort` options differ per model:

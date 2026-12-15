@@ -4,6 +4,7 @@ import {
   listOpenAICompatibleModels,
   resolveOpenAICompatibleEndpoint,
   testOpenAICompatibleConnection,
+  type OpenAICompatibleLocalPresetId,
   type OpenAICompatibleEndpointError,
   type OpenAICompatibleConnectionResult,
 } from '@aituber-onair/chat';
@@ -59,9 +60,23 @@ export default function LocalLlmSetup({
     }
   }, [endpoint]);
 
-  const selectedPreset = OPENAI_COMPATIBLE_LOCAL_PRESETS.find(
-    (preset) => preset.baseUrl === resolved.value?.baseUrl,
+  // Strata and llama.cpp share a default URL.
+  const [presetId, setPresetId] = useState<
+    OpenAICompatibleLocalPresetId | undefined
+  >(
+    () =>
+      OPENAI_COMPATIBLE_LOCAL_PRESETS.find(
+        (preset) => preset.baseUrl === resolved.value?.baseUrl,
+      )?.id,
   );
+  const selectedPreset = OPENAI_COMPATIBLE_LOCAL_PRESETS.find(
+    (preset) =>
+      preset.id === presetId && preset.baseUrl === resolved.value?.baseUrl,
+  );
+
+  useEffect(() => {
+    if (!selectedPreset) setPresetId(undefined);
+  }, [selectedPreset]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: Changing endpoint must clear results and abort the previous request.
   useEffect(() => {
@@ -154,7 +169,10 @@ export default function LocalLlmSetup({
               className={`action-button ${selectedPreset?.id === preset.id ? 'local-llm-preset-active' : ''}`}
               aria-pressed={selectedPreset?.id === preset.id}
               disabled={disabled}
-              onClick={() => onEndpointChange(preset.baseUrl)}
+              onClick={() => {
+                setPresetId(preset.id);
+                onEndpointChange(preset.baseUrl);
+              }}
             >
               {preset.label}
             </button>

@@ -3,7 +3,8 @@ export type OpenAICompatibleLocalPresetId =
   | 'ollama'
   | 'lmStudio'
   | 'llamaCpp'
-  | 'vllm';
+  | 'vllm'
+  | 'strata';
 
 export interface OpenAICompatibleLocalPreset {
   id: OpenAICompatibleLocalPresetId;
@@ -48,6 +49,14 @@ export const OPENAI_COMPATIBLE_LOCAL_PRESETS: readonly OpenAICompatibleLocalPres
         'https://docs.vllm.ai/en/latest/serving/online_serving/openai_compatible_server/',
       corsHint:
         'All origins are allowed by default; use --allowed-origins to restrict them.',
+    },
+    {
+      id: 'strata',
+      label: 'Strata',
+      baseUrl: 'http://127.0.0.1:8080/v1',
+      docsUrl: 'https://github.com/Niko1221/Strata/blob/main/docs/AI_SETUP.md',
+      corsHint:
+        'Loopback origins are allowed by default. Add other origins to cors_origins or trusted_origins.',
     },
   ];
 
