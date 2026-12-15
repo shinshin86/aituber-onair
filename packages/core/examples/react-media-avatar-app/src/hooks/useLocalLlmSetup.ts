@@ -4,11 +4,14 @@ import {
   listOpenAICompatibleModels,
   resolveOpenAICompatibleEndpoint,
   testOpenAICompatibleConnection,
+  type OpenAICompatibleLocalPresetId,
   type OpenAICompatibleConnectionResult,
   type OpenAICompatibleEndpointError,
 } from '@aituber-onair/core';
 
 export const MANUAL_MODEL_OPTION = '__manual__';
+
+const PRESET_KEY = 'react-media-avatar-app-local-llm-preset';
 
 type RequestState =
   | { kind: 'idle' }
@@ -76,9 +79,27 @@ export function useLocalLlmSetup({
     }
   }, [endpoint]);
 
+  const [presetId, setPresetId] = useState<
+    OpenAICompatibleLocalPresetId | undefined
+  >(() => {
+    const matches = OPENAI_COMPATIBLE_LOCAL_PRESETS.filter(
+      (preset) => preset.baseUrl === resolved.value?.baseUrl,
+    );
+    const saved = localStorage.getItem(PRESET_KEY);
+    if (saved) return matches.find((preset) => preset.id === saved)?.id;
+    // A URL alone cannot distinguish Strata from llama.cpp.
+    return matches.length === 1 ? matches[0].id : undefined;
+  });
   const selectedPreset = OPENAI_COMPATIBLE_LOCAL_PRESETS.find(
-    (preset) => preset.baseUrl === resolved.value?.baseUrl,
+    (preset) =>
+      preset.id === presetId && preset.baseUrl === resolved.value?.baseUrl,
   );
+  if (presetId && !selectedPreset) setPresetId(undefined);
+
+  useEffect(() => {
+    if (selectedPreset) localStorage.setItem(PRESET_KEY, selectedPreset.id);
+    else localStorage.removeItem(PRESET_KEY);
+  }, [selectedPreset]);
 
   useEffect(() => {
     return () => {
@@ -162,6 +183,7 @@ export function useLocalLlmSetup({
     requestState,
     resolved,
     selectedPreset,
+    setPresetId,
     setManualModel,
     testConnection,
   };
