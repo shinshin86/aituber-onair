@@ -64,13 +64,30 @@ describe('resolveOpenAICompatibleEndpoint', () => {
     }
   });
 
-  it('has the four documented local presets', () => {
+  it('has the documented local presets', () => {
     expect(OPENAI_COMPATIBLE_LOCAL_PRESETS.map((preset) => preset.id)).toEqual([
       'ollama',
       'lmStudio',
       'llamaCpp',
       'vllm',
+      'strata',
     ]);
+  });
+
+  it('distinguishes Strata from llama.cpp at the same default URL', () => {
+    const strata = OPENAI_COMPATIBLE_LOCAL_PRESETS.find(
+      (p) => p.id === 'strata',
+    );
+    const llama = OPENAI_COMPATIBLE_LOCAL_PRESETS.find(
+      (p) => p.id === 'llamaCpp',
+    );
+    expect(strata).toMatchObject({
+      label: 'Strata',
+      baseUrl: 'http://127.0.0.1:8080/v1',
+      docsUrl: 'https://github.com/Niko1221/Strata/blob/main/docs/AI_SETUP.md',
+      corsHint: expect.stringContaining('cors_origins'),
+    });
+    expect(strata?.baseUrl).toBe(llama?.baseUrl);
   });
 });
 

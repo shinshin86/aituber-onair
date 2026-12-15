@@ -580,7 +580,7 @@ const connection = await testOpenAICompatibleConnection({
 // Pass endpoint.chatCompletionsUrl to the openai-compatible provider.
 ```
 
-`OPENAI_COMPATIBLE_LOCAL_PRESETS` には Ollama、LM Studio、llama.cpp、vLLM の標準 URL が入っています。モデル一覧は文章を生成せず `GET /models` で取得します。起動方法と CORS 設定は[ローカル LLM ガイド](../../docs/local-llm.ja.md)を参照してください。
+`OPENAI_COMPATIBLE_LOCAL_PRESETS` には Ollama、LM Studio、llama.cpp、vLLM、Strata の標準 URL が入っています。Strata と llama.cpp の標準 URL はどちらも `http://127.0.0.1:8080/v1` です。モデル一覧は文章を生成せず `GET /models` で取得します。起動方法と CORS 設定は[ローカル LLM ガイド](../../docs/local-llm.ja.md)を参照してください。
 
 `reasoning_effort` の選択肢はモデルによって異なります。
 - `gpt-5.6` / `gpt-5.6-sol` / `gpt-5.6-terra` / `gpt-5.6-luna`:

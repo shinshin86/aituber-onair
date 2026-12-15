@@ -1,5 +1,12 @@
 # @aituber-onair/chat
 
+## 0.79.0
+
+### Added
+
+- Add a Strata preset for local OpenAI-compatible servers. The React example
+  keeps Strata and llama.cpp selections distinct even when their URLs match.
+
 ## 0.78.0
 
 ### Added

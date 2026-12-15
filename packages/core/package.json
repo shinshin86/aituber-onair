@@ -36,7 +36,7 @@
     "directory": "packages/core"
   },
   "dependencies": {
-    "@aituber-onair/chat": "^0.78.0",
+    "@aituber-onair/chat": "^0.79.0",
     "@aituber-onair/voice": "^0.34.0"
   },
   "peerDependencies": {

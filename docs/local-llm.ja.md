@@ -1,6 +1,6 @@
 # ローカル LLM を使う
 
-AITuber OnAir は、OpenAI 互換の Chat Completions API を備えたローカルまたはセルフホストのサーバーに接続できます。React サンプルの LLM 設定で **OpenAI-Compatible** を選ぶと、Ollama、LM Studio、llama.cpp、vLLM のボタンが表示されます。ボタンを押すと、そのサーバーの標準 URL が入力されます。URL は `http://localhost:11434/v1` のようなベース URL、`http://localhost:11434` のようなオリジンだけ、`/v1/chat/completions` まで含む完全な URL のどれで入力してもかまいません。入力欄の下に、実際にリクエストを送る URL が表示されます。続けて **Fetch models** でモデル一覧を取得してモデルを選び、**Test connection** で接続を確認してから会話を始めてください。
+AITuber OnAir は、OpenAI 互換の Chat Completions API を備えたローカルまたはセルフホストのサーバーに接続できます。React サンプルの LLM 設定で **OpenAI-Compatible** を選ぶと、Ollama、LM Studio、llama.cpp、vLLM、Strata のボタンが表示されます。ボタンを押すと、そのサーバーの標準 URL が入力されます。URL は `http://localhost:11434/v1` のようなベース URL、`http://localhost:11434` のようなオリジンだけ、`/v1/chat/completions` まで含む完全な URL のどれで入力してもかまいません。入力欄の下に、実際にリクエストを送る URL が表示されます。続けて **Fetch models** でモデル一覧を取得してモデルを選び、**Test connection** で接続を確認してから会話を始めてください。
 
 Ollama のローカルサーバーでは、[標準の `/api` API](https://docs.ollama.com/api/introduction) と [OpenAI 互換の `/v1` API](https://docs.ollama.com/api/openai-compatibility) を追加の切り替えなしで利用できます。Ollama の主なチャット用 API は `/api/chat` ですが、AITuber OnAir は OpenAI 互換の `/v1` を使います。
 
@@ -26,6 +26,7 @@ React サンプルでは **Fetch models** で同じ一覧を取得でき、取�
 | [LM Studio](https://lmstudio.ai/docs/developer/openai-compat) | **LM Studio** | `http://localhost:1234/v1` | ローカルサーバーを起動し、[`/v1/models`](https://lmstudio.ai/docs/developer/openai-compat/models) で ID を確認します。ブラウザから使う場合は [`lms server start --cors`](https://lmstudio.ai/docs/cli/serve/server-start) で起動します。このフラグを付けないと CORS は無効です。 |
 | [llama.cpp server](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) | **llama.cpp** | `http://127.0.0.1:8080/v1` | チャット対応の GGUF を `llama-server` で読み込みます。`/v1/models` にモデル ID が返ります。短い ID にしたい場合は `--alias` を使えます。資料上の `--cors-origins` の初期値は `*`（すべての Origin を許可）です。許可先を絞る場合はこのフラグを指定します。 |
 | [vLLM](https://docs.vllm.ai/en/latest/serving/online_serving/openai_compatible_server/) | **vLLM** | `http://localhost:8000/v1` | `vllm serve <model-id>` で起動し、`/v1/models` で提供中の ID を確認します。CORS は [`--allowed-origins`](https://docs.vllm.ai/en/latest/cli/serve/) で設定でき、資料上の初期値は `['*']` です。 |
+| [Strata](https://github.com/Niko1221/Strata) | **Strata** | `http://127.0.0.1:8080/v1` | `strata launch` で起動し、`/v1/models` で提供中のモデルを確認します。llama.cpp と標準 URL が同じなので、クリックした方のボタンが選択状態になります。初期設定ではループバックからの接続に API キーは不要です。他のオリジンは `cors_origins` または `trusted_origins` に追加します。`--access lan` を指定すると、既定で API キーが生成されます。 |
 
 ブラウザ向けに CORS を設定するときは、必要な Origin だけを許可してください。CLI には CORS 設定は不要です。HTTPS で配信したアプリから HTTP のローカル URL に接続する場合は、ブラウザの混在コンテンツ制限も確認してください。
 
