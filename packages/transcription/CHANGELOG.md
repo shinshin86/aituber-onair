@@ -1,5 +1,22 @@
 # @aituber-onair/transcription
 
+## 0.0.5
+
+### Added
+
+- Added the experimental `local-haas` provider for Japanese speech recognition
+  in the browser. It runs Haas-ja-v1.0-Ternary in a worker, prefers WebGPU,
+  and falls back to WebAssembly. Set `device: 'wasm'` for CPU-only inference.
+  Audio stays on the device and no API key is required.
+- Added model download progress and SHA-256 verification. The browser
+  downloads the 166.54 MiB checkpoint from Hugging Face on first use and
+  caches it when Cache Storage is available.
+- Added Local Haas microphone and short audio file controls to the browser
+  example. The public session API continues to accept microphone input only.
+- Bundled the ONNX Runtime Web WASM binary (about 23 MiB) and included
+  license texts and third-party notices in the npm package and example
+  build. Model weights are downloaded separately.
+
 ## 0.0.4
 
 ### Added

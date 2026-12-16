@@ -68,6 +68,15 @@ jobs:
           npm pack --pack-destination "$RUNNER_TEMP/comment-intelligence-package"
           echo "tarball=$(find "$RUNNER_TEMP/comment-intelligence-package" -name '*.tgz' -print -quit)" >> "$GITHUB_OUTPUT"
 
+      - name: Pack Transcription
+        id: pack-transcription
+        working-directory: packages/transcription
+        run: |
+          npm run build:package
+          mkdir -p "$RUNNER_TEMP/transcription-package"
+          npm pack --pack-destination "$RUNNER_TEMP/transcription-package"
+          echo "tarball=$(find "$RUNNER_TEMP/transcription-package" -name '*.tgz' -print -quit)" >> "$GITHUB_OUTPUT"
+
       - name: Pack create-aituber-onair
         id: pack
         working-directory: packages/create-aituber-onair
@@ -84,3 +93,4 @@ jobs:
           "${{ steps.pack-core.outputs.tarball }}"
           "${{ steps.pack-kizuna.outputs.tarball }}"
           "${{ steps.pack-comment-intelligence.outputs.tarball }}"
+          "${{ steps.pack-transcription.outputs.tarball }}"

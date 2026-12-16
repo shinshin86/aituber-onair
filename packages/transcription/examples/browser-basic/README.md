@@ -51,6 +51,8 @@ To test without a microphone, select a browser-decodable recording (up to
 same worker directly for files. The public session API accepts microphone
 input only.
 
+![Local Haas showing the Japanese transcript of a short recording](./local-haas.png)
+
 ## Local Whisper worker URL
 
 This example aliases the package entry to `src/index.ts`, so the published
