@@ -1,3 +1,5 @@
+// Adapted from StudioYebisu's haas.py (Apache-2.0) to use fft.js and typed arrays.
+// See THIRD_PARTY_NOTICES.md for sources and changes.
 import FFT from 'fft.js';
 
 // NeMo speech features: centered 25 ms windows every 10 ms at 16 kHz.

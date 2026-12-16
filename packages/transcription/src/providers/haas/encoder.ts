@@ -1,5 +1,5 @@
-// Browser implementation of the FastConformer in StudioYebisu's
-// Haas-ja-v1.0-Ternary (Apache-2.0). See the model attribution in README.md.
+// Adapted from StudioYebisu's haas.py (Apache-2.0) for ONNX Runtime Web.
+// See THIRD_PARTY_NOTICES.md for sources and changes.
 import { onnx } from 'onnx-proto';
 import { InferenceSession, Tensor } from 'onnxruntime-web/webgpu';
 import { logMel, positions } from './features';

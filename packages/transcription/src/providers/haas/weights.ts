@@ -1,3 +1,5 @@
+// Adapted from StudioYebisu's packing.py (Apache-2.0) for browser loading and
+// 2-bit repacking. See THIRD_PARTY_NOTICES.md for sources and changes.
 import { Reader } from 'protobufjs/minimal';
 import type { TranscriptionProgress } from '../../types';
 

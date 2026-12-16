@@ -76,9 +76,11 @@ Only `local-whisper` and `local-haas` emit `onProgress` during initialization.
 ### Local Haas (Japanese, experimental)
 
 Local Haas runs [Haas-ja-v1.0-Ternary](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.0-Ternary)
-in a browser worker. This community model from StudioYebisu is a ternary
-conversion of Third Intelligence's [Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0)
-under Apache-2.0. The worker downloads the 166.54 MiB checkpoint from Hugging Face,
+in a browser worker. StudioYebisu created this unofficial ternary conversion
+of Third Intelligence's [Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0).
+Both models and their upstream inference scripts are distributed under the
+[Apache License 2.0](./licenses/Apache-2.0.txt). The worker
+downloads the 166.54 MiB checkpoint from Hugging Face on first use,
 verifies its SHA-256 and caches it when Cache Storage is available. The worker
 repacks ternary encoder weights into 2-bit blocks for ONNX Runtime Web. The
 package ships the worker and WASM runtime (about 23 MiB), without the model.
@@ -113,6 +115,11 @@ If your bundler moves worker assets, copy `dist/local-haas.worker.js` and
 the matching `dist/ort-wasm-simd-threaded.asyncify-*.wasm` to the same public
 directory and set `workerUrl` to the worker URL. The worker loads the WASM
 file relative to itself. The example also accepts short files for testing.
+
+When distributing the worker and WASM, include the package's [MIT license](./LICENSE),
+[third-party notices](./THIRD_PARTY_NOTICES.md) and `licenses/` directory.
+The notices identify the upstream models and Python scripts, describe the
+browser port and explain what to include if you host the checkpoint yourself.
 
 ### Local Whisper
 

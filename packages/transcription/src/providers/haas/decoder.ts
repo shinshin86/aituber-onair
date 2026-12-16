@@ -1,3 +1,5 @@
+// Adapted from StudioYebisu's haas.py (Apache-2.0) for typed-array decoding.
+// See THIRD_PARTY_NOTICES.md for sources and changes.
 import type { Weights } from './weights';
 
 const BLANK = 3072;

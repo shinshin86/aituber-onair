@@ -1,3 +1,7 @@
+/*!
+ * Includes a TypeScript adaptation of StudioYebisu's Haas-ja-v1.0-Ternary
+ * inference scripts (Apache-2.0). See THIRD_PARTY_NOTICES.md and licenses/.
+ */
 import { env } from 'onnxruntime-web/webgpu';
 import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url';
 import type {

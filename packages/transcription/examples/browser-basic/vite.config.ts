@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
@@ -8,6 +9,29 @@ const packageEntry = fileURLToPath(
 
 export default defineConfig({
   root: exampleRoot,
+  plugins: [
+    {
+      name: 'transcription-license-notices',
+      apply: 'build',
+      generateBundle() {
+        const root = new URL('../../', import.meta.url);
+        const licenses = readdirSync(new URL('licenses/', root)).filter(
+          (name) => name.endsWith('.txt')
+        );
+        for (const fileName of [
+          'LICENSE',
+          'THIRD_PARTY_NOTICES.md',
+          ...licenses.map((name) => `licenses/${name}`),
+        ]) {
+          this.emitFile({
+            type: 'asset',
+            fileName,
+            source: readFileSync(new URL(fileName, root)),
+          });
+        }
+      },
+    },
+  ],
   optimizeDeps: {
     include: [
       'onnxruntime-web/webgpu',

@@ -14,7 +14,14 @@
     },
     "./package.json": "./package.json"
   },
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md",
+    "README.ja.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "licenses/*.txt"
+  ],
   "sideEffects": false,
   "scripts": {
     "build": "npm run build:package && npm run example:build",

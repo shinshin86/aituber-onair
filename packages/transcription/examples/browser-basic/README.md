@@ -42,6 +42,10 @@ wait for microphone access and the listening indicator before speaking.
 Pause to finalize a turn. The first run downloads about 167 MiB of model
 data from Hugging Face and a 23 MiB WASM runtime. Audio stays in the browser.
 
+The production build copies `LICENSE`, [`THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md)
+and `licenses/` into `dist/`. Keep them with the worker and WASM when deploying
+the example. The build does not include the model weights.
+
 To test without a microphone, select a browser-decodable recording (up to
 30 seconds and 20 MiB) and click **Transcribe file**. This sample uses the
 same worker directly for files. The public session API accepts microphone

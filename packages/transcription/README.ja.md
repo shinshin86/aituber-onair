@@ -79,10 +79,12 @@ API キーや文字起こし用のサーバーは不要です。
 
 初回は Hugging Face から [Haas-ja-v1.0-Ternary](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.0-Ternary)
 （166.54 MiB）を取得します。これは StudioYebisu が Third Intelligence の
-[Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) を三値化した非公式版です（Apache-2.0）。
-SHA-256 で内容を確認し、Cache Storage が使える場合は
+[Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) を三値化した非公式版です。
+元モデルと三値版の重み、付属の推論コードには [Apache License 2.0](./licenses/Apache-2.0.txt) が適用されます。
+Worker は SHA-256 で内容を確認し、Cache Storage が使える場合は
 次回のために保存します。Worker 内でエンコーダーの三値の重みを 2 ビットに詰め替え、
-ONNX Runtime Web で計算します。パッケージには Worker と WASM（約 23 MiB）が含まれます。
+ONNX Runtime Web で計算します。npm パッケージには Worker と WASM（約 23 MiB）が含まれます。
+モデルの重みは含まれません。
 
 ```ts
 import { createRealtimeTranscriptionSession } from '@aituber-onair/transcription';
@@ -112,6 +114,11 @@ WASM で再試行します。GPU をアバターの描画に使いたい場合�
 バンドラーが Worker の場所を変更する場合は、`dist/local-haas.worker.js` と
 `dist/ort-wasm-simd-threaded.asyncify-*.wasm` を同じ公開ディレクトリに置き、
 `workerUrl` に Worker の URL を指定してください。サンプルでは短い音声ファイルも試せます。
+
+Worker と WASM を配布するときは、パッケージの [MIT ライセンス](./LICENSE)、
+[第三者の権利表示](./THIRD_PARTY_NOTICES.md)、`licenses/` ディレクトリを一緒に配布してください。
+第三者の権利表示には、モデルと推論コードの出典、ブラウザへの移植に伴う変更点、
+モデルを自分のサーバーから配布する場合の注意事項を記載しています。
 
 ### Local Whisper
 
