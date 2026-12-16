@@ -23,6 +23,7 @@ export const MODEL_OPENAI_GPT_6_1_TERRA = 'openai/gpt-6.1-terra';
 export const MODEL_OPENAI_GPT_6_1_SOL = 'openai/gpt-6.1-sol';
 export const MODEL_OPENAI_GPT_6_2_SOL = 'openai/gpt-6.2-sol';
 export const MODEL_OPENAI_GPT_6_2_ASTRA = 'openai/gpt-6.2-astra';
+export const MODEL_OPENAI_GPT_6_3_ASTRA = 'openai/gpt-6.3-astra';
 export const MODEL_OPENAI_GPT_6_SOL = 'openai/gpt-6-sol';
 export const MODEL_OPENAI_GPT_6_LUNA = 'openai/gpt-6-luna';
 export const MODEL_ANTHROPIC_CLAUDE_SONNET_5_5 = 'anthropic/claude-sonnet-5.5';
@@ -114,6 +115,7 @@ export const OPENROUTER_MODELS_WITHOUT_REASONING_BUDGET: readonly string[] = [
   MODEL_THINKINGMACHINES_INKLING_2_MINI,
   MODEL_OPENAI_GPT_6_2_SOL,
   MODEL_OPENAI_GPT_6_2_ASTRA,
+  MODEL_OPENAI_GPT_6_3_ASTRA,
   MODEL_QWEN_QWEN_4_MAX,
   MODEL_QWEN_QWEN_4_35B_A3B,
   MODEL_TENCENT_HY4_FLASH,
@@ -592,6 +594,10 @@ const OPENROUTER_MODEL_REASONING: Record<
     efforts: ['max', 'xhigh', 'high', 'medium', 'low'],
     defaultEffort: 'low',
   },
+  [MODEL_OPENAI_GPT_6_3_ASTRA]: {
+    efforts: ['max', 'xhigh', 'high', 'medium', 'low'],
+    defaultEffort: 'low',
+  },
   [MODEL_OPENAI_GPT_6_SOL]: {
     efforts: ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
     defaultEffort: 'none',
@@ -732,6 +738,7 @@ export const OPENROUTER_VISION_SUPPORTED_MODELS = [
   MODEL_OPENAI_GPT_6_1_SOL,
   MODEL_OPENAI_GPT_6_2_SOL,
   MODEL_OPENAI_GPT_6_2_ASTRA,
+  MODEL_OPENAI_GPT_6_3_ASTRA,
   MODEL_OPENAI_GPT_6_SOL,
   MODEL_OPENAI_GPT_6_LUNA,
   MODEL_ANTHROPIC_CLAUDE_SONNET_5_5,

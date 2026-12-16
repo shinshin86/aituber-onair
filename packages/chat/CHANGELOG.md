@@ -1,5 +1,13 @@
 # @aituber-onair/chat
 
+## Unreleased
+
+### Added
+
+- Add GPT-6.3 Astra as an opt-in OpenRouter model with image input, streaming,
+  and function tools. Reasoning defaults to `low`; provider defaults
+  are unchanged.
+
 ## 0.79.0
 
 ### Added

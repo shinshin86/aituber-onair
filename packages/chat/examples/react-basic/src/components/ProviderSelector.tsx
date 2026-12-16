@@ -155,6 +155,7 @@ import {
   MODEL_OPENAI_GPT_6_1_SOL,
   MODEL_OPENAI_GPT_6_2_SOL,
   MODEL_OPENAI_GPT_6_2_ASTRA,
+  MODEL_OPENAI_GPT_6_3_ASTRA,
   MODEL_OPENAI_GPT_6_SOL,
   MODEL_OPENAI_GPT_6_LUNA,
   MODEL_ANTHROPIC_CLAUDE_SONNET_5_5,
@@ -558,6 +559,12 @@ export const allModels: ProviderModel[] = [
   {
     id: MODEL_OPENAI_GPT_6_2_ASTRA,
     name: 'GPT-6.2 Astra (OpenRouter)',
+    provider: 'openrouter',
+    default: false,
+  },
+  {
+    id: MODEL_OPENAI_GPT_6_3_ASTRA,
+    name: 'GPT-6.3 Astra (OpenRouter)',
     provider: 'openrouter',
     default: false,
   },

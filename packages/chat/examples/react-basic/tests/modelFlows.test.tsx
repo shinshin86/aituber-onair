@@ -203,6 +203,12 @@ const modelCases = [
       'low',
     ],
     [
+      'GPT-6.3 Astra (OpenRouter)',
+      'openai/gpt-6.3-astra',
+      ['max', 'xhigh', 'high', 'medium', 'low'],
+      'low',
+    ],
+    [
       'Inkling 2 Mini (OpenRouter)',
       'thinkingmachines/inkling-2-mini',
       ['max', 'high', 'medium', 'low', 'minimal', 'none'],

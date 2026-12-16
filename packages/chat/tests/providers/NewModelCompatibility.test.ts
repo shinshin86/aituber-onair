@@ -43,6 +43,7 @@ const jsonResponse = (data: unknown) =>
 const dataEvent = (data: unknown) => `data: ${JSON.stringify(data)}\n\n`;
 
 const routerModels = [
+  models.MODEL_OPENAI_GPT_6_3_ASTRA,
   models.MODEL_OPENAI_GPT_6_1_TERRA,
   models.MODEL_ANTHROPIC_CLAUDE_HAIKU_5_5,
   models.MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1017,
@@ -788,6 +789,14 @@ describe('New model endpoint compatibility', () => {
         expect(body).toMatchObject({
           tool_choice: 'auto',
           reasoning: { effort: 'minimal', exclude: true },
+        });
+      }
+      if (model === models.MODEL_OPENAI_GPT_6_3_ASTRA) {
+        expect(body).toMatchObject({
+          model: 'openai/gpt-6.3-astra',
+          reasoning: { effort: 'low', exclude: true },
+          tools: [{ type: 'function', function: { name: 'lookup' } }],
+          tool_choice: 'auto',
         });
       }
       const allowed = models.getOpenRouterSupportedReasoningEfforts(model);
