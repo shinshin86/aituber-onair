@@ -5,10 +5,10 @@ import {
 } from '../src';
 import {
   isLikelyWhisperHallucination,
-  LocalWhisperTranscriptionSession,
+  LocalTranscriptionSession,
   normalizeWhisperLanguage,
-} from '../src/providers/LocalWhisperTranscriptionSession';
-import type { LocalWhisperTranscriptionInput } from '../src/providers/LocalWhisperWorkerClient';
+} from '../src/providers/LocalTranscriptionSession';
+import type { LocalTranscriptionInput } from '../src/providers/LocalWorkerClient';
 import type { BrowserPcmTurnCaptureOptions } from '../src/providers/BrowserPcmTurnCapture';
 import type { CapturedAudioTurn } from '../src/providers/PcmTurnAssembler';
 import type {
@@ -19,6 +19,8 @@ import type {
   TranscriptionError,
   TranscriptionProgress,
 } from '../src/types';
+import type { LocalHaasTranscriptionOptions } from '../src/types';
+import type { LocalModel } from '../src/providers/localWorkerProtocol';
 import type { Mock } from 'vitest';
 
 class MockMediaStreamTrack {
@@ -38,8 +40,10 @@ class MockWorkerClient {
   private readonly progressListeners = new Set<
     (progress: TranscriptionProgress) => void
   >();
-  load = vi.fn<[LocalWhisperModelSize], Promise<void>>(async () => undefined);
-  transcribe = vi.fn<[LocalWhisperTranscriptionInput], Promise<string>>(
+  load = vi.fn<[LocalModel, ('auto' | 'wasm')?], Promise<void>>(
+    async () => undefined
+  );
+  transcribe = vi.fn<[LocalTranscriptionInput], Promise<string>>(
     async () => 'transcribed'
   );
   dispose = vi.fn();
@@ -103,9 +107,11 @@ let createCapture: Mock<
 >;
 
 function createSession(
-  options: LocalWhisperTranscriptionOptions = { provider: 'local-whisper' }
-): LocalWhisperTranscriptionSession {
-  const session = new LocalWhisperTranscriptionSession(options, {
+  options: LocalWhisperTranscriptionOptions | LocalHaasTranscriptionOptions = {
+    provider: 'local-whisper',
+  }
+): LocalTranscriptionSession {
+  const session = new LocalTranscriptionSession(options, {
     createWorkerClient,
     createCapture,
   });
@@ -113,7 +119,7 @@ function createSession(
   return session;
 }
 
-describe('LocalWhisperTranscriptionSession', () => {
+describe('LocalTranscriptionSession', () => {
   beforeEach(() => {
     activeSessions = [];
     stream = new MockMediaStream();
@@ -153,6 +159,75 @@ describe('LocalWhisperTranscriptionSession', () => {
     Reflect.deleteProperty(navigator, 'mediaDevices');
     Reflect.deleteProperty(navigator, 'gpu');
     Reflect.deleteProperty(window, 'isSecureContext');
+  });
+
+  it('runs Japanese Haas without WebGPU and does not suppress Whisper-specific phrases', async () => {
+    Reflect.deleteProperty(navigator, 'gpu');
+    vi.stubGlobal('crypto', { subtle: {} });
+    vi.stubGlobal('fetch', vi.fn());
+    expect(isTranscriptionProviderSupported('local-haas')).toBe(true);
+    expect(isTranscriptionProviderSupported('local-whisper')).toBe(false);
+    const session = createSession({
+      provider: 'local-haas',
+      device: 'wasm',
+      silenceDurationMs: 350,
+    });
+    const onTranscript = vi.fn();
+    session.onTranscript(onTranscript);
+    workerClient.transcribe.mockResolvedValue('ご視聴ありがとうございました');
+    const load = deferred<void>();
+    workerClient.load.mockReturnValueOnce(load.promise);
+    const start = session.start();
+    expect(getUserMedia).not.toHaveBeenCalled();
+    expect(workerClient.load).toHaveBeenCalledWith('haas-ja', 'wasm');
+    expect(String(createWorkerClient.mock.calls[0][0])).toMatch(
+      /local-haas.worker.js$/
+    );
+    load.resolve();
+    await start;
+    expect(createCapture).toHaveBeenCalledWith(
+      stream,
+      expect.objectContaining({ silenceDurationMs: 350 })
+    );
+    capture?.emitTurn(capturedTurn(500, 48000));
+    await session.stop();
+    expect(workerClient.transcribe.mock.calls[0][0].audio.length).toBe(8000);
+    expect(onTranscript).toHaveBeenCalledWith({
+      utteranceId: 'local-haas:1',
+      isFinal: true,
+      text: 'ご視聴ありがとうございました',
+    });
+  });
+
+  it('cancels an in-flight Haas download before requesting the microphone', async () => {
+    vi.stubGlobal('crypto', { subtle: {} });
+    vi.stubGlobal('fetch', vi.fn());
+    const session = createSession({ provider: 'local-haas' });
+    const load = deferred<void>();
+    workerClient.load.mockReturnValueOnce(load.promise);
+    workerClient.dispose.mockImplementation(() =>
+      load.reject(new Error('disposed'))
+    );
+    const start = session.start();
+    await session.stop();
+    await start;
+    expect(getUserMedia).not.toHaveBeenCalled();
+    expect(workerClient.dispose).toHaveBeenCalledOnce();
+    expect(session.state).toBe('idle');
+  });
+
+  it('validates Haas configuration and exposes it from the public factory', () => {
+    expect(
+      createRealtimeTranscriptionSession({ provider: 'local-haas' }).provider
+    ).toBe('local-haas');
+    expect(() =>
+      createSession({ provider: 'local-haas', silenceDurationMs: 149 })
+    ).toThrowError(
+      expect.objectContaining({
+        provider: 'local-haas',
+        code: 'invalid-configuration',
+      })
+    );
   });
 
   it('starts capture after loading the worker and exposes fixed capabilities', async () => {
@@ -229,7 +304,7 @@ describe('LocalWhisperTranscriptionSession', () => {
     });
     activeSessions.push(session);
 
-    expect(session).toBeInstanceOf(LocalWhisperTranscriptionSession);
+    expect(session).toBeInstanceOf(LocalTranscriptionSession);
     expect(session.provider).toBe('local-whisper');
   });
 
@@ -239,7 +314,9 @@ describe('LocalWhisperTranscriptionSession', () => {
     workerClient.transcribe
       .mockImplementationOnce(() => firstResult.promise)
       .mockImplementationOnce(() => secondResult.promise);
-    const options: LocalWhisperTranscriptionOptions = {
+    const options:
+      | LocalWhisperTranscriptionOptions
+      | LocalHaasTranscriptionOptions = {
       provider: 'local-whisper',
       language: 'JA_jP',
       model: 'small',

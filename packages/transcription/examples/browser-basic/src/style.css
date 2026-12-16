@@ -360,6 +360,10 @@ button:disabled {
     width: min(100% - 20px, 1060px);
   }
 
+  :lang(ja) h1 {
+    font-size: clamp(1.55rem, 7.4vw, 2.2rem);
+  }
+
   .card {
     padding: 21px;
     border-radius: 16px;

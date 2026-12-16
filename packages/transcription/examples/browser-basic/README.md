@@ -19,7 +19,7 @@ You can also start it from the repository root:
 npm -w @aituber-onair/transcription run example:dev
 ```
 
-Web Speech and Local Whisper require no API key. To use OpenAI or Gemini, select
+Web Speech, Local Whisper and Local Haas require no API key. To use OpenAI or Gemini, select
 the provider and enter an API key from your own account. The example connects
 to the selected service directly from the browser, so avoid using it on a
 shared device. Production Gemini integrations should use a backend-issued
@@ -33,6 +33,25 @@ totals to show overall download progress, then shows model initialization and
 hides the progress row when listening starts. Microphone audio stays in the
 browser. OpenAI and Gemini usage may incur charges while a session is
 listening. Gemini Live Transcribe connections are limited to 10 minutes.
+
+## Local Haas (Japanese)
+
+Open `http://127.0.0.1:5174/?provider=local-haas`. Select **Auto** to prefer
+WebGPU or **CPU (WASM)** to avoid GPU use. Click **Start transcription** and
+wait for microphone access and the listening indicator before speaking.
+Pause to finalize a turn. The first run downloads about 167 MiB of model
+data from Hugging Face and a 23 MiB WASM runtime. Audio stays in the browser.
+
+The production build copies `LICENSE`, [`THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md)
+and `licenses/` into `dist/`. Keep them with the worker and WASM when deploying
+the example. The build does not include the model weights.
+
+To test without a microphone, select a browser-decodable recording (up to
+30 seconds and 20 MiB) and click **Transcribe file**. This sample uses the
+same worker directly for files. The public session API accepts microphone
+input only.
+
+![Local Haas showing the Japanese transcript of a short recording](./local-haas.png)
 
 ## Local Whisper worker URL
 

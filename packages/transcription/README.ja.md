@@ -10,15 +10,15 @@ AITuber OnAir 向けの、プロバイダーに依存しないマイク文字起
 > あります。
 
 Web Speech、ブラウザ WebRTC を利用する OpenAI Realtime、ブラウザ WebSocket を
-利用する Gemini Live、WebGPU でローカル推論する Whisper Tiny、Base、Small に
-加え、OpenAI 互換サーバーへのバッチ文字起こしに対応しています。すべてのプロバイダーが、
-発話ごとに同じ形式のスナップショット
-イベントを発行します。ファイルの文字起こし、サーバー WebSocket入力、チャットへの
-自動送信、プロバイダーのフォールバックは、意図的に対象外です。
+利用する Gemini Live、WebGPU でローカル推論する Whisper Tiny、Base、Small、
+WebGPU または WASM で日本語を認識する Local Haas、OpenAI 互換サーバーへの
+バッチ文字起こしに対応しています。どのプロバイダーも発話ごとに同じ形式で結果を返します。
+公開 API では、音声ファイルやサーバーからの WebSocket 入力、チャットへの自動送信、
+別のプロバイダーへの自動切り替えには対応していません。
 
 ## ブラウザサンプル
 
-AITuber OnAir Core に依存せず、5つのプロバイダーを試せるフレームワーク非依存の
+AITuber OnAir Core に依存せず、6つのプロバイダーを試せるフレームワーク非依存の
 ブラウザサンプルが含まれています。リポジトリルートで依存関係をインストールした後、
 サンプルのディレクトリから起動できます。
 
@@ -34,7 +34,7 @@ npm -w @aituber-onair/transcription run example:dev
 ```
 
 表示された localhost の URL を開き、セッション開始時にマイクの使用を許可して
-ください。Web Speech と Local Whisper にキーは不要です。OpenAI または Gemini を
+ください。Web Speech、Local Whisper、Local Haas にキーは不要です。OpenAI または Gemini を
 利用する場合は、エンドユーザー自身が所有する API キーを画面に入力します。サンプルは
 選択したサービスへブラウザから直接接続するため、共有端末での利用は避けてください。
 Local Whisper には WebGPU が必要で、初回開始時にモデルとランタイムをダウンロード
@@ -70,9 +70,55 @@ await session.stop();
 await session.dispose();
 ```
 
-進捗イベントを発行するのは、時間のかかる初期化を伴うプロバイダーだけです。現在は
-`local-whisper` のみが `onProgress` を発行し、Web Speech、OpenAI Realtime、
-Gemini Live、OpenAI 互換サーバーは発行しません。
+`local-whisper` と `local-haas` では、初期化の進捗を `onProgress` で受け取れます。
+
+### Local Haas（日本語専用・試験対応）
+
+ブラウザ内で日本語の音声を文字に変換します。音声は端末の外に送信しません。
+API キーや文字起こし用のサーバーは不要です。
+
+初回は Hugging Face から [Haas-ja-v1.0-Ternary](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.0-Ternary)
+（166.54 MiB）を取得します。これは StudioYebisu が Third Intelligence の
+[Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) を三値化した非公式版です。
+元モデルと三値版の重み、付属の推論コードには [Apache License 2.0](./licenses/Apache-2.0.txt) が適用されます。
+Worker は SHA-256 で内容を確認し、Cache Storage が使える場合は
+次回のために保存します。Worker 内でエンコーダーの三値の重みを 2 ビットに詰め替え、
+ONNX Runtime Web で計算します。npm パッケージには Worker と WASM（約 23 MiB）が含まれます。
+モデルの重みは含まれません。
+
+```ts
+import { createRealtimeTranscriptionSession } from '@aituber-onair/transcription';
+
+const session = createRealtimeTranscriptionSession({
+  provider: 'local-haas',
+  device: 'auto',
+  silenceDurationMs: 500,
+});
+
+session.onTranscript(({ text }) => console.log(text));
+session.onProgress(({ phase, progress }) => console.log(phase, progress));
+await session.start();
+// Later:
+await session.stop();
+await session.dispose();
+```
+
+WebAssembly SIMD、Web Crypto、AudioWorklet が使えるブラウザで、HTTPS または
+localhost から開いてください。`auto` は WebGPU を優先し、初期化や推論に失敗すると
+WASM で再試行します。GPU をアバターの描画に使いたい場合は `wasm` を選べます。
+
+初期化が済むとマイクが開きます。`listening` になってから話してください。
+無音が指定した時間（最短 150 ミリ秒）続くか、発話が 30 秒に達すると、確定結果を返します。
+`stop()` の後もモデルはメモリに残ります。使い終えたら `dispose()` で Worker を終了してください。
+
+バンドラーが Worker の場所を変更する場合は、`dist/local-haas.worker.js` と
+`dist/ort-wasm-simd-threaded.asyncify-*.wasm` を同じ公開ディレクトリに置き、
+`workerUrl` に Worker の URL を指定してください。サンプルでは短い音声ファイルも試せます。
+
+Worker と WASM を配布するときは、パッケージの [MIT ライセンス](./LICENSE)、
+[第三者の権利表示](./THIRD_PARTY_NOTICES.md)、`licenses/` ディレクトリを一緒に配布してください。
+第三者の権利表示には、モデルと推論コードの出典、ブラウザへの移植に伴う変更点、
+モデルを自分のサーバーから配布する場合の注意事項を記載しています。
 
 ### Local Whisper
 
@@ -301,17 +347,17 @@ OpenAI と Google は、標準 API キーをサーバーに保管し、有効期
 
 ## プロバイダーの違い
 
-| 機能 | Web Speech | OpenAI Realtime | Gemini Live | Local Whisper | OpenAI 互換サーバー |
-| --- | --- | --- | --- | --- | --- |
-| 途中経過のスナップショット | 対応 | 対応 | 対応 | 非対応 | 非対応 |
-| 複数の想定言語 | 非対応 | 対応 | 対応 | 非対応 | 非対応 |
-| キーワード / カスタム語彙 | 非対応 | 対応 | 対応 | 非対応 | 非対応 |
-| スマート文字起こし | 非対応 | 非対応 | 対応 | 非対応 | 非対応 |
-| 遅延の設定 | 非対応 | 対応 | 非対応 | 対応 | 非対応 |
-| 発話境界の判定 | ブラウザ実装 | ブラウザの音量検出 | GeminiのサーバーVAD | ブラウザのPCM/VAD | ブラウザのPCM/VAD |
+| 機能 | Web Speech | OpenAI Realtime | Gemini Live | Local Whisper | Local Haas | OpenAI 互換サーバー |
+| --- | --- | --- | --- | --- | --- | --- |
+| 途中経過のスナップショット | 対応 | 対応 | 対応 | 非対応 | 非対応 | 非対応 |
+| 複数の想定言語 | 非対応 | 対応 | 対応 | 非対応 | 非対応 | 非対応 |
+| キーワード / カスタム語彙 | 非対応 | 対応 | 対応 | 非対応 | 非対応 | 非対応 |
+| スマート文字起こし | 非対応 | 非対応 | 対応 | 非対応 | 非対応 | 非対応 |
+| 遅延の設定 | 非対応 | 対応 | 非対応 | 対応 | 対応 | 非対応 |
+| 発話境界の判定 | ブラウザ実装 | ブラウザの音量検出 | GeminiのサーバーVAD | ブラウザのPCM/VAD | ブラウザのPCM/VAD | ブラウザのPCM/VAD |
 
 すべてのプロバイダーに、対応ブラウザとマイクの使用許可が必要です。OpenAI WebRTC、
-Gemini Live、Local Whisper、OpenAI 互換サーバーでは Web Audio API と HTTPS または localhost も必要です。
+Gemini Live、Local Whisper、Local Haas、OpenAI 互換サーバーでは Web Audio API と HTTPS または localhost も必要です。
 Gemini Live はさらに WebSocket、Local Whisper は WebGPU を必要とします。Web Speech の
 利用可否と動作はブラウザによって異なります。OpenAI 互換サーバーには AudioWorklet、
 fetch、FormData とサーバーの CORS 許可が必要ですが、ブラウザ側に WebGPU は不要です。リモートプロバイダーでは待機中も利用料金が

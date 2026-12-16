@@ -6,6 +6,9 @@ const bundledWorkerPackages = [
   '@huggingface/tokenizers',
   'onnxruntime-common',
   'onnxruntime-web',
+  'onnx-proto',
+  'protobufjs',
+  'fft.js',
 ];
 
 export default defineConfig([
@@ -20,10 +23,12 @@ export default defineConfig([
   },
   {
     entry: {
+      'local-haas.worker': 'src/providers/local-haas.worker.ts',
       'local-whisper.worker': 'src/providers/local-whisper.worker.ts',
     },
     format: ['esm'],
     platform: 'browser',
+    loader: { '.wasm': 'file' },
     noExternal: bundledWorkerPackages,
     splitting: false,
     minify: true,

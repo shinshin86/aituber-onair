@@ -10,10 +10,11 @@ const [
   coreTarballArgument,
   kizunaTarballArgument,
   commentIntelligenceTarballArgument,
+  transcriptionTarballArgument,
 ] = process.argv.slice(2);
 if (!template || !tarballArgument || !coreTarballArgument) {
   console.error(
-    'Usage: node scripts/smoke-generated-template.mjs <template> <tarball> <core-tarball> [kizuna-tarball] [comment-intelligence-tarball]',
+    'Usage: node scripts/smoke-generated-template.mjs <template> <tarball> <core-tarball> [kizuna-tarball] [comment-intelligence-tarball] [transcription-tarball]',
   );
   process.exit(1);
 }
@@ -31,6 +32,12 @@ if (commentIntelligenceTarballArgument) {
   localTarballs.set(
     '@aituber-onair/comment-intelligence',
     path.resolve(commentIntelligenceTarballArgument),
+  );
+}
+if (transcriptionTarballArgument) {
+  localTarballs.set(
+    '@aituber-onair/transcription',
+    path.resolve(transcriptionTarballArgument),
   );
 }
 const smokeRoot = await mkdtemp(

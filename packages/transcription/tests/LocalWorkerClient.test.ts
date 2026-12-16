@@ -1,11 +1,11 @@
-import { LocalWhisperWorkerClient } from '../src/providers/LocalWhisperWorkerClient';
+import { LocalWorkerClient } from '../src/providers/LocalWorkerClient';
 import type {
-  LocalWhisperWorkerRequest,
-  LocalWhisperWorkerResponse,
-} from '../src/providers/localWhisperProtocol';
+  LocalWorkerRequest,
+  LocalWorkerResponse,
+} from '../src/providers/localWorkerProtocol';
 
 interface PostedMessage {
-  message: LocalWhisperWorkerRequest;
+  message: LocalWorkerRequest;
   transfer: Transferable[];
 }
 
@@ -24,12 +24,12 @@ class MockWorker {
     MockWorker.instances.push(this);
   }
 
-  postMessage(message: LocalWhisperWorkerRequest, transfer: Transferable[]) {
+  postMessage(message: LocalWorkerRequest, transfer: Transferable[]) {
     const cloned = structuredClone(message, { transfer });
     this.postedMessages.push({ message: cloned, transfer });
   }
 
-  emit(response: LocalWhisperWorkerResponse): void {
+  emit(response: LocalWorkerResponse): void {
     this.onmessage?.(new MessageEvent('message', { data: response }));
   }
 
@@ -44,15 +44,15 @@ function currentWorker(): MockWorker {
   return worker;
 }
 
-async function createLoadedClient(): Promise<LocalWhisperWorkerClient> {
-  const client = new LocalWhisperWorkerClient('/local-whisper.worker.js');
+async function createLoadedClient(): Promise<LocalWorkerClient> {
+  const client = new LocalWorkerClient('/local-whisper.worker.js');
   const loadPromise = client.load('tiny');
   currentWorker().emit({ type: 'ready', model: 'tiny' });
   await loadPromise;
   return client;
 }
 
-describe('LocalWhisperWorkerClient', () => {
+describe('LocalWorkerClient', () => {
   beforeEach(() => {
     MockWorker.instances = [];
     vi.stubGlobal('Worker', MockWorker);
@@ -63,7 +63,7 @@ describe('LocalWhisperWorkerClient', () => {
   });
 
   it('loads the model once and resolves on ready', async () => {
-    const client = new LocalWhisperWorkerClient('/worker.js');
+    const client = new LocalWorkerClient('/worker.js');
 
     const firstLoad = client.load('tiny');
     const secondLoad = client.load('tiny');
@@ -79,7 +79,7 @@ describe('LocalWhisperWorkerClient', () => {
   });
 
   it('loads and retains a separate transcriber for each model size', async () => {
-    const client = new LocalWhisperWorkerClient('/worker.js');
+    const client = new LocalWorkerClient('/worker.js');
     const worker = currentWorker();
 
     const tinyLoad = client.load('tiny');
@@ -96,7 +96,7 @@ describe('LocalWhisperWorkerClient', () => {
   });
 
   it('forwards normalized progress messages and lets listeners unsubscribe', () => {
-    const client = new LocalWhisperWorkerClient('/worker.js');
+    const client = new LocalWorkerClient('/worker.js');
     const listener = vi.fn();
     const unsubscribe = client.onProgress(listener);
     const progress = {
@@ -207,7 +207,7 @@ describe('LocalWhisperWorkerClient', () => {
   });
 
   it('rejects loading and queued inference when disposed', async () => {
-    const client = new LocalWhisperWorkerClient('/worker.js');
+    const client = new LocalWorkerClient('/worker.js');
     const loadPromise = client.load('small');
     const resultPromise = client.transcribe({
       audio: new Float32Array([0.1]),

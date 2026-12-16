@@ -1,0 +1,49 @@
+# Third-party notices for @aituber-onair/transcription
+
+AITuber OnAir's own code is distributed under the [MIT License](./LICENSE).
+The following components retain their respective licenses. When distributing
+the browser workers or WASM file, include this document, `LICENSE` and the
+accompanying `licenses/` directory in your distribution.
+
+## Local Haas
+
+The worker downloads the checkpoint directly from Hugging Face on first use.
+Neither the npm package nor the browser example contains model weights.
+
+- Original model and inference code by Third Intelligence, Inc. —
+  [Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0/tree/660728d39019e5e065046154beca44ac9a66a540)
+  ([Apache License 2.0](./licenses/Apache-2.0.txt)).
+- Unofficial ternary conversion and Python inference scripts by StudioYebisu —
+  [Haas-ja-v1.0-Ternary](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.0-Ternary/tree/ca524571ffb88d048abf3fba3211e2e2d1fad9e4)
+  ([Apache License 2.0](./licenses/Apache-2.0.txt)). This is a community
+  conversion, independent of Third Intelligence.
+
+AITuber OnAir adapted the inference logic from StudioYebisu's
+[`haas.py`](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.0-Ternary/blob/ca524571ffb88d048abf3fba3211e2e2d1fad9e4/haas.py)
+and [`packing.py`](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.0-Ternary/blob/ca524571ffb88d048abf3fba3211e2e2d1fad9e4/packing.py)
+for the browser. The TypeScript implementation in `src/providers/haas/`
+computes speech features with fft.js, repacks ternary weights in memory for
+ONNX Runtime Web, builds the FastConformer graph and decodes tokens using
+typed arrays. The cached checkpoint remains unchanged.
+
+If you host or redistribute the checkpoint yourself, include the
+[Apache License 2.0](./licenses/Apache-2.0.txt), retain the applicable
+attributions and notices, and identify any files you modified. See section 4
+of the license for the redistribution conditions.
+
+## Libraries bundled in the browser workers
+
+| Component | License and attribution |
+| --- | --- |
+| ONNX Runtime Web (including WASM) and ONNX Runtime Common | [MIT, Microsoft Corporation](./licenses/onnxruntime-MIT.txt) and [ONNX Runtime third-party notices](./licenses/onnxruntime-ThirdPartyNotices.txt) |
+| fft.js | [MIT, Fedor Indutny](./licenses/fft.js-MIT.txt) |
+| onnx-proto | [MIT, Christoph Koerner](./licenses/onnx-proto-MIT.txt) |
+| ONNX schema used by onnx-proto | [Apache License 2.0](./licenses/Apache-2.0.txt), Copyright (c) Facebook, Inc. and Microsoft Corporation. All rights reserved. |
+| protobufjs (6 and 7) and the @protobufjs helpers aspromise, base64, eventemitter, float, inquire, pool and utf8 | [BSD 3-Clause, Daniel Wirtz](./licenses/protobufjs-BSD-3-Clause.txt) |
+| long.js | [Apache License 2.0](./licenses/Apache-2.0.txt), Copyright 2009 The Closure Library Authors. Copyright 2020 Daniel Wirtz / The long.js Authors. |
+| @huggingface/transformers and @huggingface/tokenizers (Local Whisper) | [Apache License 2.0](./licenses/Apache-2.0.txt), Hugging Face |
+| @huggingface/jinja (Local Whisper) | [MIT, Hugging Face](./licenses/jinja-MIT.txt) |
+
+The ONNX Runtime notices reproduce the [upstream notice file](https://github.com/microsoft/onnxruntime/blob/b7804b056c30aa35c1748f8e4e239d0e2ff25d6d/ThirdPartyNotices.txt)
+for the bundled Web build. It covers multiple platforms, so some entries
+may not apply to the browser binaries.

@@ -13,6 +13,8 @@ import {
   type TranscriptionProgress,
   type TranscriptionState,
 } from '@aituber-onair/transcription';
+import localHaasWorkerUrl from '../../../src/providers/local-haas.worker.ts?worker&url';
+import { LocalWorkerClient } from '../../../src/providers/LocalWorkerClient';
 import localWhisperWorkerUrl from '../../../src/providers/local-whisper.worker.ts?worker&url';
 import {
   detectDisplayLanguage,
@@ -47,6 +49,12 @@ const geminiApiKey = element<HTMLInputElement>('#gemini-api-key');
 const geminiLanguages = element<HTMLInputElement>('#gemini-languages');
 const geminiKeywords = element<HTMLInputElement>('#gemini-keywords');
 const geminiMode = element<HTMLSelectElement>('#gemini-mode');
+const haasFields = element<HTMLDivElement>('#local-haas-fields');
+const haasDevice = element<HTMLSelectElement>('#haas-device');
+const haasSilence = element<HTMLInputElement>('#haas-silence');
+const haasFile = element<HTMLInputElement>('#haas-file');
+const haasRun = element<HTMLButtonElement>('#haas-run');
+let fileWorker: LocalWorkerClient | null = null;
 const localWhisperFields = element<HTMLDivElement>('#local-whisper-fields');
 const localWhisperModel = element<HTMLSelectElement>('#local-whisper-model');
 const localWhisperModelHint = element<HTMLElement>('#local-whisper-model-hint');
@@ -133,6 +141,10 @@ function commaSeparated(value: string): string[] {
 
 function selectedProvider(): TranscriptionProviderName {
   return providerSelect.value as TranscriptionProviderName;
+}
+
+function selectedHaasDevice() {
+  return haasDevice.value === 'wasm' ? 'wasm' : 'auto';
 }
 
 function selectedLocalWhisperModel(): LocalWhisperModelSize {
@@ -295,6 +307,12 @@ function renderState(state: TranscriptionState): void {
     busy || !isTranscriptionProviderSupported(selectedProvider());
   stopButton.disabled = !active;
   localWhisperModel.disabled = busy;
+  haasFile.disabled = busy;
+  haasDevice.disabled = busy;
+  haasSilence.disabled = busy;
+  haasRun.disabled = busy || !haasFile.files?.length;
+  if (fileWorker)
+    stateBadge.textContent = translate(displayLanguage, 'haasRunning');
   for (const field of compatibleFields.querySelectorAll<
     HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
   >('input, textarea, select'))
@@ -379,6 +397,13 @@ function createSession(): RealtimeTranscriptionSession {
           : {}),
       });
     }
+    case 'local-haas':
+      return createRealtimeTranscriptionSession({
+        provider: 'local-haas',
+        workerUrl: localHaasWorkerUrl,
+        device: selectedHaasDevice(),
+        silenceDurationMs: Number(haasSilence.value),
+      });
     case 'local-whisper':
       return createRealtimeTranscriptionSession({
         provider: 'local-whisper',
@@ -391,6 +416,8 @@ function createSession(): RealtimeTranscriptionSession {
 }
 
 async function disposeSession(): Promise<void> {
+  fileWorker?.dispose();
+  fileWorker = null;
   const current = session;
   session = null;
   if (current) await current.dispose();
@@ -420,6 +447,11 @@ async function startSession(): Promise<void> {
 
 async function stopSession(): Promise<void> {
   try {
+    if (fileWorker) {
+      await disposeSession();
+      renderState('idle');
+      return;
+    }
     await session?.stop();
   } catch (cause) {
     const error = cause instanceof Error ? cause : new Error(String(cause));
@@ -449,6 +481,8 @@ function syncSettings(): void {
   webSpeechFields.hidden = !webSpeechSelected;
   openAIFields.hidden = !openAISelected;
   geminiFields.hidden = !geminiSelected;
+  haasFields.hidden = provider !== 'local-haas';
+  element('#interim-block').hidden = provider === 'local-haas';
   localWhisperFields.hidden = !localWhisperSelected;
   compatibleFields.hidden = provider !== 'openai-compatible';
   renderCompatibleEndpoint();
@@ -460,7 +494,7 @@ function syncSettings(): void {
     supported ? 'browserSupported' : 'unsupported'
   );
   supportBadge.className = `badge ${supported ? 'supported' : 'unsupported'}`;
-  renderState(session?.state ?? 'idle');
+  renderState(fileWorker ? 'connecting' : (session?.state ?? 'idle'));
 }
 
 function applyDisplayLanguage(language: DisplayLanguage): void {
@@ -506,4 +540,52 @@ stopButton.addEventListener('click', () => void stopSession());
 clearButton.addEventListener('click', clearTranscripts);
 window.addEventListener('pagehide', () => void disposeSession());
 
+async function transcribeFile() {
+  const file = haasFile.files?.[0];
+  if (!file) return;
+  await disposeSession();
+  setError(null);
+  let worker: LocalWorkerClient | null = null;
+  try {
+    worker = new LocalWorkerClient(localHaasWorkerUrl);
+    fileWorker = worker;
+    renderState('connecting');
+    const invalid = () => new Error(translate(displayLanguage, 'haasInvalid'));
+    if (!file.size || file.size > 20 * 1024 * 1024) throw invalid();
+    const context = new OfflineAudioContext(1, 1, 16000);
+    const decoded = await context
+      .decodeAudioData(await file.arrayBuffer())
+      .catch(() => {
+        throw invalid();
+      });
+    if (fileWorker !== worker) return;
+    if (!decoded.length || decoded.duration > 30) throw invalid();
+    const audio = new Float32Array(decoded.length);
+    for (let c = 0; c < decoded.numberOfChannels; c++) {
+      const channel = decoded.getChannelData(c);
+      for (let i = 0; i < audio.length; i++)
+        audio[i] += channel[i] / decoded.numberOfChannels;
+    }
+    worker.onProgress(handleProgress);
+    await worker.load('haas-ja', selectedHaasDevice());
+    const text = await worker.transcribe({ audio, model: 'haas-ja' });
+    if (fileWorker !== worker) return;
+    if (text) appendFinal(text);
+    else setError(new Error(translate(displayLanguage, 'haasEmpty')));
+  } catch (error) {
+    if (fileWorker === worker)
+      setError(error instanceof Error ? error : new Error(String(error)));
+  } finally {
+    if (fileWorker === worker) {
+      worker?.dispose();
+      fileWorker = null;
+      renderState(activeError ? 'error' : 'idle');
+    }
+  }
+}
+
+haasFile.addEventListener('change', syncSettings);
+haasRun.addEventListener('click', () => void transcribeFile());
+if (new URLSearchParams(location.search).get('provider') === 'local-haas')
+  providerSelect.value = 'local-haas';
 applyDisplayLanguage(detectDisplayLanguage(navigator.languages));

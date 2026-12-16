@@ -1,6 +1,8 @@
 import { BaseRealtimeTranscriptionSession } from '../BaseRealtimeTranscriptionSession';
 import { TranscriptionSessionError } from '../errors';
+import type { LocalModel } from './localWorkerProtocol';
 import type {
+  LocalHaasTranscriptionOptions,
   LocalWhisperModelSize,
   LocalWhisperTranscriptionOptions,
   TranscriptionProgress,
@@ -9,7 +11,7 @@ import {
   BrowserPcmTurnCapture,
   type BrowserPcmTurnCaptureOptions,
 } from './BrowserPcmTurnCapture';
-import { LocalWhisperWorkerClient } from './LocalWhisperWorkerClient';
+import { LocalWorkerClient } from './LocalWorkerClient';
 import type { CapturedAudioTurn } from './PcmTurnAssembler';
 import { resampleTo16k } from './resampleTo16k';
 import {
@@ -31,53 +33,68 @@ const LOCAL_WHISPER_MODEL_SIZES: readonly LocalWhisperModelSize[] = [
   'small',
 ];
 
-interface LocalWhisperWorker {
+type LocalOptions =
+  | LocalHaasTranscriptionOptions
+  | LocalWhisperTranscriptionOptions;
+
+interface LocalWorker {
   readonly hasFailed: boolean;
-  load(model: LocalWhisperModelSize): Promise<void>;
+  load(model: LocalModel, device?: 'auto' | 'wasm'): Promise<void>;
   onProgress(listener: (progress: TranscriptionProgress) => void): () => void;
   transcribe(input: {
     audio: Float32Array;
-    model: LocalWhisperModelSize;
+    model: LocalModel;
     language?: string;
   }): Promise<string>;
   dispose(): void;
 }
 
-interface LocalWhisperCapture {
+interface LocalCapture {
   start(): Promise<void>;
   stop(): Promise<void>;
 }
 
-interface LocalWhisperSessionDependencies {
-  createWorkerClient(workerUrl?: string | URL): LocalWhisperWorker;
+interface LocalSessionDependencies {
+  createWorkerClient(workerUrl?: string | URL): LocalWorker;
   createCapture(
     stream: MediaStream,
     options: BrowserPcmTurnCaptureOptions
-  ): LocalWhisperCapture;
+  ): LocalCapture;
 }
 
-interface LocalWhisperNavigator extends Navigator {
+interface LocalNavigator extends Navigator {
   gpu?: unknown;
 }
 
-interface LocalWhisperWindow extends Window {
+interface LocalWindow extends Window {
   AudioContext?: typeof AudioContext;
   webkitAudioContext?: typeof AudioContext;
 }
 
 class SessionOperationCancelled extends Error {}
 
-const DEFAULT_DEPENDENCIES: LocalWhisperSessionDependencies = {
+const DEFAULT_DEPENDENCIES: LocalSessionDependencies = {
   createWorkerClient: (workerUrl) =>
-    workerUrl
-      ? new LocalWhisperWorkerClient(workerUrl)
-      : new LocalWhisperWorkerClient(),
+    workerUrl ? new LocalWorkerClient(workerUrl) : new LocalWorkerClient(),
   createCapture: (stream, options) =>
     new BrowserPcmTurnCapture(stream, options),
 };
 
-function validateOptions(options: LocalWhisperTranscriptionOptions): void {
+function validateOptions(options: LocalOptions): void {
   if (
+    options.provider === 'local-haas' &&
+    options.device !== undefined &&
+    options.device !== 'auto' &&
+    options.device !== 'wasm'
+  ) {
+    throw new TranscriptionSessionError(
+      'invalid-configuration',
+      options.provider,
+      'Local Haas device must be auto or wasm.'
+    );
+  }
+  if (
+    options.provider === 'local-whisper' &&
     options.model !== undefined &&
     !LOCAL_WHISPER_MODEL_SIZES.includes(options.model)
   ) {
@@ -88,7 +105,11 @@ function validateOptions(options: LocalWhisperTranscriptionOptions): void {
     );
   }
 
-  if (options.language !== undefined && !options.language.trim()) {
+  if (
+    options.provider === 'local-whisper' &&
+    options.language !== undefined &&
+    !options.language.trim()
+  ) {
     throw new TranscriptionSessionError(
       'invalid-configuration',
       'local-whisper',
@@ -103,8 +124,8 @@ function validateOptions(options: LocalWhisperTranscriptionOptions): void {
   ) {
     throw new TranscriptionSessionError(
       'invalid-configuration',
-      'local-whisper',
-      `Local Whisper silenceDurationMs must be at least ${MIN_SILENCE_DURATION_MS}.`
+      options.provider,
+      `Local transcription silenceDurationMs must be at least ${MIN_SILENCE_DURATION_MS}.`
     );
   }
 }
@@ -116,34 +137,44 @@ function isPermissionDenied(cause: unknown): boolean {
   );
 }
 
-export class LocalWhisperTranscriptionSession extends BaseRealtimeTranscriptionSession {
-  private readonly model: LocalWhisperModelSize;
+export class LocalTranscriptionSession extends BaseRealtimeTranscriptionSession {
+  private readonly model: LocalModel;
   private readonly language: string | undefined;
   private readonly silenceDurationMs: number;
   private startPromise: Promise<void> | null = null;
   private stopPromise: Promise<void> | null = null;
   private operationId = 0;
-  private workerClient: LocalWhisperWorker | null = null;
+  private workerClient: LocalWorker | null = null;
   private workerProgressUnsubscribe: (() => void) | null = null;
-  private capture: LocalWhisperCapture | null = null;
+  private capture: LocalCapture | null = null;
   private transcriptionQueue = Promise.resolve();
   private utteranceSequence = 0;
 
   constructor(
-    private readonly options: LocalWhisperTranscriptionOptions,
-    private readonly dependencies: LocalWhisperSessionDependencies = DEFAULT_DEPENDENCIES
+    private readonly options: LocalOptions,
+    private readonly dependencies: LocalSessionDependencies = DEFAULT_DEPENDENCIES
   ) {
-    super('local-whisper', {
+    super(options.provider, {
       interimResults: false,
       multipleLanguages: false,
       keywords: false,
       configurableDelay: true,
     });
     validateOptions(options);
-    this.model = options.model ?? DEFAULT_MODEL;
-    this.language = normalizeWhisperLanguage(options.language);
+    this.model =
+      options.provider === 'local-haas'
+        ? 'haas-ja'
+        : (options.model ?? DEFAULT_MODEL);
+    this.language =
+      options.provider === 'local-whisper'
+        ? normalizeWhisperLanguage(options.language)
+        : undefined;
     this.silenceDurationMs =
       options.silenceDurationMs ?? DEFAULT_SILENCE_DURATION_MS;
+  }
+
+  private get engine() {
+    return this.provider === 'local-haas' ? 'Haas' : 'Whisper';
   }
 
   start(): Promise<void> {
@@ -177,42 +208,52 @@ export class LocalWhisperTranscriptionSession extends BaseRealtimeTranscriptionS
 
   private async connect(operationId: number): Promise<void> {
     let localStream: MediaStream | null = null;
-    let localCapture: LocalWhisperCapture | null = null;
-    let localWorkerClient: LocalWhisperWorker | null = null;
+    let localCapture: LocalCapture | null = null;
+    let localWorkerClient: LocalWorker | null = null;
 
     try {
       this.assertBrowserSupport();
-      try {
-        localStream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            channelCount: 1,
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-          },
-        });
-      } catch (cause) {
-        throw isPermissionDenied(cause)
-          ? new TranscriptionSessionError(
-              'permission-denied',
-              this.provider,
-              'Microphone permission was denied.',
-              { cause }
-            )
-          : new TranscriptionSessionError(
-              'provider-error',
-              this.provider,
-              'The microphone could not be opened for local Whisper.',
-              { cause }
-            );
+      const openMicrophone = async () => {
+        try {
+          return await navigator.mediaDevices.getUserMedia({
+            audio: {
+              channelCount: 1,
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true,
+            },
+          });
+        } catch (cause) {
+          throw isPermissionDenied(cause)
+            ? new TranscriptionSessionError(
+                'permission-denied',
+                this.provider,
+                'Microphone permission was denied.',
+                { cause }
+              )
+            : new TranscriptionSessionError(
+                'provider-error',
+                this.provider,
+                `The microphone could not be opened for local ${this.engine}.`,
+                { cause }
+              );
+        }
+      };
+      if (this.provider === 'local-whisper') {
+        localStream = await openMicrophone();
+        this.assertOperation(operationId);
       }
-      this.assertOperation(operationId);
-
       if (this.workerClient) {
         localWorkerClient = this.workerClient;
       } else {
         localWorkerClient = this.dependencies.createWorkerClient(
-          this.options.workerUrl
+          this.options.workerUrl ??
+            (this.provider === 'local-haas'
+              ? new URL(
+                  /* @vite-ignore */ './local-haas.worker.js',
+                  import.meta.url
+                )
+              : undefined)
         );
         this.workerClient = localWorkerClient;
         this.workerProgressUnsubscribe = localWorkerClient.onProgress(
@@ -221,31 +262,44 @@ export class LocalWhisperTranscriptionSession extends BaseRealtimeTranscriptionS
           }
         );
       }
-      localCapture = this.dependencies.createCapture(localStream, {
-        silenceDurationMs: this.silenceDurationMs,
-        onTurn: (turn) => this.queueTurn(turn),
-      });
-      this.capture = localCapture;
-
+      const attachCapture = (stream: MediaStream) => {
+        const capture = this.dependencies.createCapture(stream, {
+          silenceDurationMs: this.silenceDurationMs,
+          onTurn: (turn) => this.queueTurn(turn),
+        });
+        this.capture = capture;
+        return capture;
+      };
+      if (localStream) localCapture = attachCapture(localStream);
       try {
-        await localWorkerClient.load(this.model);
+        if (this.options.provider === 'local-haas') {
+          await localWorkerClient.load(
+            this.model,
+            this.options.device ?? 'auto'
+          );
+        } else await localWorkerClient.load(this.model);
       } catch (cause) {
         throw new TranscriptionSessionError(
           'provider-error',
           this.provider,
-          'Failed to initialize the local Whisper model.',
+          `Failed to initialize the local ${this.engine} model.`,
           { cause }
         );
       }
       this.assertOperation(operationId);
 
+      if (!localCapture) {
+        localStream = await openMicrophone();
+        this.assertOperation(operationId);
+        localCapture = attachCapture(localStream);
+      }
       try {
         await localCapture.start();
       } catch (cause) {
         throw new TranscriptionSessionError(
           'provider-error',
           this.provider,
-          'Failed to start local Whisper audio capture.',
+          `Failed to start local ${this.engine} audio capture.`,
           { cause }
         );
       }
@@ -282,7 +336,7 @@ export class LocalWhisperTranscriptionSession extends BaseRealtimeTranscriptionS
           : new TranscriptionSessionError(
               'provider-error',
               this.provider,
-              'Local Whisper transcription could not start.',
+              `Local ${this.engine} transcription could not start.`,
               { cause }
             );
       this.changeState('error');
@@ -299,6 +353,12 @@ export class LocalWhisperTranscriptionSession extends BaseRealtimeTranscriptionS
 
     this.operationId += 1;
     const pendingStart = this.startPromise;
+    if (this.state === 'connecting' && this.provider === 'local-haas') {
+      this.workerClient?.dispose();
+      this.workerClient = null;
+      this.workerProgressUnsubscribe?.();
+      this.workerProgressUnsubscribe = null;
+    }
     this.changeState('stopping');
     const promise = this.stopAndFlush(pendingStart);
     this.stopPromise = promise;
@@ -348,7 +408,7 @@ export class LocalWhisperTranscriptionSession extends BaseRealtimeTranscriptionS
 
     const workerClient = this.workerClient;
     if (!workerClient) return;
-    const utteranceId = `local-whisper:${++this.utteranceSequence}`;
+    const utteranceId = `${this.provider}:${++this.utteranceSequence}`;
     const audio = resampleTo16k(turn.audio, turn.sampleRate);
     const operation = this.transcriptionQueue.then(async () => {
       if (this.state === 'disposed') return;
@@ -378,12 +438,14 @@ export class LocalWhisperTranscriptionSession extends BaseRealtimeTranscriptionS
 
   private shouldSuppressTranscript(text: string): boolean {
     return (
-      this.state === 'disposed' || !text || isLikelyWhisperHallucination(text)
+      this.state === 'disposed' ||
+      !text ||
+      (this.provider === 'local-whisper' && isLikelyWhisperHallucination(text))
     );
   }
 
   private handleInferenceFailure(
-    workerClient: LocalWhisperWorker,
+    workerClient: LocalWorker,
     cause: unknown
   ): void {
     if (this.state === 'disposed') return;
@@ -391,7 +453,7 @@ export class LocalWhisperTranscriptionSession extends BaseRealtimeTranscriptionS
     const error = new TranscriptionSessionError(
       'provider-error',
       this.provider,
-      'Local Whisper transcription failed.',
+      `Local ${this.engine} transcription failed.`,
       { cause }
     );
     if (workerClient.hasFailed && workerClient === this.workerClient) {
@@ -413,50 +475,65 @@ export class LocalWhisperTranscriptionSession extends BaseRealtimeTranscriptionS
       throw new TranscriptionSessionError(
         'unsupported-provider',
         this.provider,
-        'Local Whisper transcription requires a browser.'
+        `Local ${this.engine} transcription requires a browser.`
       );
     }
     if (window.isSecureContext === false) {
       throw new TranscriptionSessionError(
         'insecure-context',
         this.provider,
-        'Local Whisper transcription requires HTTPS or localhost.'
+        `Local ${this.engine} transcription requires HTTPS or localhost.`
       );
     }
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new TranscriptionSessionError(
         'unsupported-provider',
         this.provider,
-        'Local Whisper transcription requires microphone access.'
+        `Local ${this.engine} transcription requires microphone access.`
       );
     }
-    const browser = window as LocalWhisperWindow;
+    const browser = window as LocalWindow;
     if (!(browser.AudioContext ?? browser.webkitAudioContext)) {
       throw new TranscriptionSessionError(
         'unsupported-provider',
         this.provider,
-        'Local Whisper transcription requires the Web Audio API.'
+        `Local ${this.engine} transcription requires the Web Audio API.`
       );
     }
     if (typeof AudioWorkletNode === 'undefined') {
       throw new TranscriptionSessionError(
         'unsupported-provider',
         this.provider,
-        'Local Whisper transcription requires AudioWorklet support.'
+        `Local ${this.engine} transcription requires AudioWorklet support.`
       );
     }
     if (typeof Worker === 'undefined') {
       throw new TranscriptionSessionError(
         'unsupported-provider',
         this.provider,
-        'Local Whisper transcription requires Web Worker support.'
+        `Local ${this.engine} transcription requires Web Worker support.`
       );
     }
-    if (!(navigator as LocalWhisperNavigator).gpu) {
+    if (
+      this.provider === 'local-haas' &&
+      (typeof WebAssembly === 'undefined' ||
+        !globalThis.crypto?.subtle ||
+        typeof fetch === 'undefined')
+    ) {
       throw new TranscriptionSessionError(
         'unsupported-provider',
         this.provider,
-        'Local Whisper transcription requires WebGPU support.'
+        'Local Haas requires WebAssembly, fetch and Web Crypto.'
+      );
+    }
+    if (
+      this.provider === 'local-whisper' &&
+      !(navigator as LocalNavigator).gpu
+    ) {
+      throw new TranscriptionSessionError(
+        'unsupported-provider',
+        this.provider,
+        `Local ${this.engine} transcription requires WebGPU support.`
       );
     }
   }

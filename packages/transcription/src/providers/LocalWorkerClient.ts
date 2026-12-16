@@ -1,8 +1,9 @@
 import type {
-  LocalWhisperWorkerRequest,
-  LocalWhisperWorkerResponse,
-} from './localWhisperProtocol';
-import type { LocalWhisperModelSize, TranscriptionProgress } from '../types';
+  LocalModel,
+  LocalWorkerRequest,
+  LocalWorkerResponse,
+} from './localWorkerProtocol';
+import type { TranscriptionProgress } from '../types';
 
 interface PendingRequest {
   resolve: (text: string) => void;
@@ -30,15 +31,15 @@ function defaultWorkerUrl(): URL {
   );
 }
 
-export interface LocalWhisperTranscriptionInput {
+export interface LocalTranscriptionInput {
   audio: Float32Array;
-  model: LocalWhisperModelSize;
+  model: LocalModel;
   language?: string;
 }
 
-export class LocalWhisperWorkerClient {
+export class LocalWorkerClient {
   private readonly worker: Worker;
-  private readonly pendingLoads = new Map<LocalWhisperModelSize, PendingLoad>();
+  private readonly pendingLoads = new Map<LocalModel, PendingLoad>();
   private inferenceQueue = Promise.resolve();
   private readonly pendingRequests = new Map<string, PendingRequest>();
   private readonly progressListeners = new Set<
@@ -55,7 +56,7 @@ export class LocalWhisperWorkerClient {
     };
     this.worker.onerror = (event: ErrorEvent) => {
       this.failWorker(
-        new Error(event.message || 'The local Whisper worker failed.')
+        new Error(event.message || 'The local transcription worker failed.')
       );
     };
   }
@@ -69,7 +70,7 @@ export class LocalWhisperWorkerClient {
     return () => this.progressListeners.delete(listener);
   }
 
-  load(model: LocalWhisperModelSize): Promise<void> {
+  load(model: LocalModel, device?: 'auto' | 'wasm'): Promise<void> {
     this.assertUsable();
     const current = this.pendingLoads.get(model);
     if (current) return current.promise;
@@ -88,6 +89,7 @@ export class LocalWhisperWorkerClient {
     try {
       this.postMessage({
         type: 'load',
+        ...(device ? { device } : {}),
         model,
         ...(isDebugEnabled() ? { debug: true } : {}),
       });
@@ -99,7 +101,7 @@ export class LocalWhisperWorkerClient {
     return promise;
   }
 
-  transcribe(input: LocalWhisperTranscriptionInput): Promise<string> {
+  transcribe(input: LocalTranscriptionInput): Promise<string> {
     const operation = this.inferenceQueue.then(async () => {
       await this.load(input.model);
       this.assertUsable();
@@ -118,17 +120,17 @@ export class LocalWhisperWorkerClient {
     this.worker.onmessage = null;
     this.worker.onerror = null;
     this.worker.terminate();
-    this.rejectAll(new Error('The local Whisper worker was disposed.'));
+    this.rejectAll(new Error('The local transcription worker was disposed.'));
     this.progressListeners.clear();
   }
 
   private sendTranscriptionRequest(
-    input: LocalWhisperTranscriptionInput
+    input: LocalTranscriptionInput
   ): Promise<string> {
-    const requestId = `local-whisper-${++this.requestSequence}`;
+    const requestId = `local-${++this.requestSequence}`;
     return new Promise<string>((resolve, reject) => {
       this.pendingRequests.set(requestId, { resolve, reject });
-      const request: LocalWhisperWorkerRequest = {
+      const request: LocalWorkerRequest = {
         type: 'transcribe',
         requestId,
         audio: input.audio,
@@ -146,7 +148,7 @@ export class LocalWhisperWorkerClient {
   }
 
   private postMessage(
-    request: LocalWhisperWorkerRequest,
+    request: LocalWorkerRequest,
     transfer: Transferable[] = []
   ): void {
     this.worker.postMessage(request, transfer);
@@ -189,7 +191,7 @@ export class LocalWhisperWorkerClient {
     this.failWorker(error);
   }
 
-  private isWorkerResponse(data: unknown): data is LocalWhisperWorkerResponse {
+  private isWorkerResponse(data: unknown): data is LocalWorkerResponse {
     return (
       typeof data === 'object' &&
       data !== null &&
@@ -211,7 +213,7 @@ export class LocalWhisperWorkerClient {
 
   private assertUsable(): void {
     if (this.disposed) {
-      throw new Error('The local Whisper worker was disposed.');
+      throw new Error('The local transcription worker was disposed.');
     }
     if (this.workerFailure) throw this.workerFailure;
   }

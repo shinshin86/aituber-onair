@@ -5,9 +5,9 @@ import {
 } from '@huggingface/transformers';
 import type { LocalWhisperModelSize } from '../types';
 import type {
-  LocalWhisperWorkerRequest,
-  LocalWhisperWorkerResponse,
-} from './localWhisperProtocol';
+  LocalWorkerRequest,
+  LocalWorkerResponse,
+} from './localWorkerProtocol';
 import { normalizeLocalWhisperDownloadProgress } from './localWhisperProgress';
 
 const LOCAL_WHISPER_MODEL_IDS: Record<LocalWhisperModelSize, string> = {
@@ -24,9 +24,11 @@ const WARM_UP_SAMPLE_COUNT = 16_000;
 interface WorkerScope {
   addEventListener(
     type: 'message',
-    listener: (event: MessageEvent<LocalWhisperWorkerRequest>) => void
+    listener: (
+      event: MessageEvent<LocalWorkerRequest<LocalWhisperModelSize>>
+    ) => void
   ): void;
-  postMessage(message: LocalWhisperWorkerResponse): void;
+  postMessage(message: LocalWorkerResponse): void;
 }
 
 const workerScope = globalThis as unknown as WorkerScope;
@@ -42,7 +44,7 @@ function errorMessage(cause: unknown): string {
   return cause instanceof Error ? cause.message : String(cause);
 }
 
-function postResponse(response: LocalWhisperWorkerResponse): void {
+function postResponse(response: LocalWorkerResponse): void {
   workerScope.postMessage(response);
 }
 
@@ -102,7 +104,7 @@ function getTranscriber(
 }
 
 async function handleRequest(
-  request: LocalWhisperWorkerRequest
+  request: LocalWorkerRequest<LocalWhisperModelSize>
 ): Promise<void> {
   if (request.type === 'load') {
     try {

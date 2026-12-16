@@ -11,15 +11,15 @@ Provider-neutral microphone transcription for AITuber OnAir.
 
 The package supports Web Speech, OpenAI Realtime transcription over browser
 WebRTC, Gemini Live transcription over browser WebSocket, local Whisper
-Tiny, Base, and Small inference through WebGPU, and OpenAI-compatible batch
-transcription servers. All providers emit the same
-per-utterance snapshot events. File transcription, server WebSocket input,
-automatic chat submission, and provider fallback are intentionally out of
-scope.
+Tiny, Base, and Small inference through WebGPU, Japanese Local Haas inference
+through WebGPU or WASM, and OpenAI-compatible batch transcription servers.
+All providers emit the same per-utterance snapshot events. The public session
+API excludes file transcription, server WebSocket input, automatic chat
+submission and provider fallback.
 
 ## Browser example
 
-The package includes a framework-free browser example that exercises all five
+The package includes a framework-free browser example that exercises all six
 providers without depending on AITuber OnAir Core:
 
 ```sh
@@ -35,7 +35,7 @@ npm -w @aituber-onair/transcription run example:dev
 ```
 
 Open the displayed localhost URL and grant microphone permission when starting
-a session. Web Speech and Local Whisper need no key. For OpenAI or Gemini,
+a session. Web Speech, Local Whisper and Local Haas need no key. For OpenAI or Gemini,
 enter an end-user-owned API key in the page. The sample connects to the selected
 service directly from the browser, so avoid using it on a shared device. Local
 Whisper requires WebGPU; its first start downloads model/runtime assets and
@@ -71,9 +71,55 @@ await session.stop();
 await session.dispose();
 ```
 
-Only providers with potentially long initialization emit `onProgress` events.
-Currently, only `local-whisper` emits them; Web Speech, OpenAI Realtime, and
-Gemini Live and OpenAI-compatible servers do not.
+Only `local-whisper` and `local-haas` emit `onProgress` during initialization.
+
+### Local Haas (Japanese, experimental)
+
+Local Haas runs [Haas-ja-v1.0-Ternary](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.0-Ternary)
+in a browser worker. StudioYebisu created this unofficial ternary conversion
+of Third Intelligence's [Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0).
+Both models and their upstream inference scripts are distributed under the
+[Apache License 2.0](./licenses/Apache-2.0.txt). The worker
+downloads the 166.54 MiB checkpoint from Hugging Face on first use,
+verifies its SHA-256 and caches it when Cache Storage is available. The worker
+repacks ternary encoder weights into 2-bit blocks for ONNX Runtime Web. The
+package ships the worker and WASM runtime (about 23 MiB), without the model.
+Audio stays on the device. No API key or transcription server is needed.
+
+```ts
+import { createRealtimeTranscriptionSession } from '@aituber-onair/transcription';
+
+const session = createRealtimeTranscriptionSession({
+  provider: 'local-haas',
+  device: 'auto',
+  silenceDurationMs: 500,
+});
+
+session.onTranscript(({ text }) => console.log(text));
+session.onProgress(({ phase, progress }) => console.log(phase, progress));
+await session.start();
+// Later:
+await session.stop();
+await session.dispose();
+```
+
+Use HTTPS or localhost with WebAssembly SIMD, Web Crypto and AudioWorklet.
+The default (`auto`) prefers WebGPU and retries on WASM if GPU setup or execution
+fails. Select `wasm` to reserve GPU resources for your avatar. The microphone
+opens after initialization. Wait for `listening` before speaking. Only final
+results are emitted, after silence (minimum 150 ms) or a 30-second turn.
+Stopping keeps the loaded model available for the next start. Dispose the
+session to free the worker.
+
+If your bundler moves worker assets, copy `dist/local-haas.worker.js` and
+the matching `dist/ort-wasm-simd-threaded.asyncify-*.wasm` to the same public
+directory and set `workerUrl` to the worker URL. The worker loads the WASM
+file relative to itself. The example also accepts short files for testing.
+
+When distributing the worker and WASM, include the package's [MIT license](./LICENSE),
+[third-party notices](./THIRD_PARTY_NOTICES.md) and `licenses/` directory.
+The notices identify the upstream models and Python scripts, describe the
+browser port and explain what to include if you host the checkpoint yourself.
 
 ### Local Whisper
 
@@ -311,17 +357,17 @@ never trigger an authentication fallback.
 
 ## Provider differences
 
-| Capability | Web Speech | OpenAI Realtime | Gemini Live | Local Whisper | OpenAI-compatible |
-| --- | --- | --- | --- | --- | --- |
-| Interim snapshots | Yes | Yes | Yes | No | No |
-| Multiple expected languages | No | Yes | Yes | No | No |
-| Keywords / custom vocabulary | No | Yes | Yes | No | No |
-| Smart transcription | No | No | Yes | No | No |
-| Configurable delay | No | Yes | No | Yes | No |
-| Utterance boundary | Browser implementation | Browser audio-level detection | Gemini server VAD | Browser PCM/VAD | Browser PCM/VAD |
+| Capability | Web Speech | OpenAI Realtime | Gemini Live | Local Whisper | Local Haas | OpenAI-compatible |
+| --- | --- | --- | --- | --- | --- | --- |
+| Interim snapshots | Yes | Yes | Yes | No | No | No |
+| Multiple expected languages | No | Yes | Yes | No | No | No |
+| Keywords / custom vocabulary | No | Yes | Yes | No | No | No |
+| Smart transcription | No | No | Yes | No | No | No |
+| Configurable delay | No | Yes | No | Yes | Yes | No |
+| Utterance boundary | Browser implementation | Browser audio-level detection | Gemini server VAD | Browser PCM/VAD | Browser PCM/VAD | Browser PCM/VAD |
 
 All providers require a supported browser and microphone permission. OpenAI
-WebRTC, Gemini Live, Local Whisper, and OpenAI-compatible servers also require
+WebRTC, Gemini Live, Local Whisper, Local Haas, and OpenAI-compatible servers also require
 the Web Audio API and HTTPS or localhost; Gemini Live additionally requires WebSocket and Local Whisper
 requires WebGPU. OpenAI-compatible servers need AudioWorklet, fetch,
 FormData, and server CORS access; their browser capture does not need WebGPU.
