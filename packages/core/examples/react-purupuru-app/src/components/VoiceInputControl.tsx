@@ -7,6 +7,7 @@ import {
   type VoiceInputPhase,
   type VoiceInputService,
   isCloudVoiceInputService,
+  isWhisperModel,
   voiceInputServiceLabel,
 } from '../lib/voiceInput';
 
@@ -47,7 +48,12 @@ const SERVICE_OPTIONS: {
   value: VoiceInputService;
   description: string;
 }[] = [
-  { value: 'browser', description: 'ブラウザの音声認識を使います' },
+  { value: 'browser', description: 'Web Speech API を使います' },
+  { value: 'local-haas', description: 'ブラウザ内で認識 · 日本語専用' },
+  {
+    value: 'local-whisper',
+    description: 'ブラウザ内で認識 · 多言語 · WebGPU 必須',
+  },
   { value: 'openai', description: 'OpenAI の API キーを使います' },
   { value: 'gemini', description: 'Gemini の API キーを使います' },
   { value: 'local', description: '設定したサーバーへ発話ごとに送ります' },
@@ -288,6 +294,61 @@ export function VoiceInputControl({
                 description={option.description}
                 onSelect={() => onServiceChange(option.value)}
               />
+              {service === option.value && service === 'local-haas' && (
+                <div className="voice-menu-key voice-menu-local">
+                  <label htmlFor={keyInputId}>推論に使うデバイス</label>
+                  <select
+                    id={keyInputId}
+                    value={local.haasDevice ?? 'auto'}
+                    onChange={(event) =>
+                      onLocalChange({
+                        ...local,
+                        haasDevice:
+                          event.target.value === 'wasm' ? 'wasm' : 'auto',
+                      })
+                    }
+                  >
+                    <option value="auto">自動（WebGPU 優先）</option>
+                    <option value="wasm">CPU（WASM）</option>
+                  </select>
+                  <p className="voice-menu-note">
+                    初回にモデル（約167 MiB）と WASM（約23 MiB）を取得します。
+                  </p>
+                </div>
+              )}
+              {service === option.value && service === 'local-whisper' && (
+                <div className="voice-menu-key voice-menu-local">
+                  <label htmlFor={keyInputId}>Whisper モデル</label>
+                  <select
+                    id={keyInputId}
+                    value={local.whisperModel ?? 'tiny'}
+                    onChange={(event) => {
+                      const model = event.target.value;
+                      if (isWhisperModel(model))
+                        onLocalChange({ ...local, whisperModel: model });
+                    }}
+                  >
+                    <option value="tiny">Tiny（約122 MB）</option>
+                    <option value="base">Base（約209 MB）</option>
+                    <option value="small">Small（約589 MB）</option>
+                  </select>
+                  <label htmlFor={keyInputId + '-language'}>認識する言語</label>
+                  <select
+                    id={keyInputId + '-language'}
+                    value={local.whisperLanguage ?? 'ja'}
+                    onChange={(event) =>
+                      onLocalChange({
+                        ...local,
+                        whisperLanguage:
+                          event.target.value === 'auto' ? 'auto' : 'ja',
+                      })
+                    }
+                  >
+                    <option value="ja">日本語</option>
+                    <option value="auto">自動判定（多言語）</option>
+                  </select>
+                </div>
+              )}
               {service === option.value &&
                 isCloudVoiceInputService(option.value) && (
                   <div className="voice-menu-key">
@@ -320,11 +381,18 @@ export function VoiceInputControl({
           {service === 'local' && (
             <LocalVoiceInputFields settings={local} onChange={onLocalChange} />
           )}
-          <p className="voice-menu-note">
-            OpenAI と Gemini
-            は聞き取り中に料金がかかります。キーはこのブラウザに保存され、LLM
-            設定のキーと共通です。
-          </p>
+          {service === 'local-haas' || service === 'local-whisper' ? (
+            <p className="voice-menu-note">
+              音声は端末内で処理し、確定した文字をチャットに送信します。音声認識用の
+              API キーは不要です。
+            </p>
+          ) : (
+            <p className="voice-menu-note">
+              OpenAI と Gemini
+              は聞き取り中に料金がかかります。キーはこのブラウザに保存され、LLM
+              設定のキーと共通です。
+            </p>
+          )}
         </div>
       )}
     </div>

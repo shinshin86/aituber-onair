@@ -8,7 +8,10 @@ import type {
   VoiceInputMode,
   VoiceInputService,
 } from '../lib/voiceInput';
-import type { RealtimeTranscriptionOptions } from '@aituber-onair/transcription';
+import type {
+  RealtimeTranscriptionOptions,
+  TranscriptionProgress,
+} from '@aituber-onair/transcription';
 import { useVoiceInput } from './useVoiceInput';
 
 type Listener<T> = (value: T) => void;
@@ -84,7 +87,10 @@ class MockSession {
     return () => this.errorListeners.delete(listener);
   }
 
-  onProgress() {
+  emitProgress: Listener<TranscriptionProgress> = () => undefined;
+
+  onProgress(listener: Listener<TranscriptionProgress>) {
+    this.emitProgress = listener;
     return () => undefined;
   }
 }
@@ -179,6 +185,44 @@ describe('useVoiceInput', () => {
     vi.useRealTimers();
   });
 
+  it.each(['local-haas', 'local-whisper'] as const)(
+    'runs %s without credentials and discards obsolete download events',
+    async (service) => {
+      const local: LocalVoiceInputSettings = {
+        baseUrl: 'http://localhost:8080',
+        apiKey: 'unused',
+        model: 'server-model',
+        haasDevice: 'wasm',
+        whisperModel: 'base',
+      };
+      render({ mode: 'once', service, local, onFinal: vi.fn() });
+      act(() => latest.toggle());
+      await flush();
+      const session = latestSession();
+      expect(session.options).toEqual({
+        provider: service,
+        workerUrl: '/transcription/' + service + '.worker.js',
+        ...(service === 'local-haas'
+          ? { device: 'wasm' }
+          : { model: 'base', language: 'ja' }),
+      });
+      act(() => {
+        session.emitProgress({ phase: 'download', file: 'a', loadedBytes: 2 });
+        session.emitProgress({ phase: 'download', file: 'b', loadedBytes: 4 });
+        session.emitProgress({ phase: 'download', file: 'a', loadedBytes: 5 });
+      });
+      expect(latest.downloadedBytes).toBe(9);
+      act(() => latest.toggle());
+      expect(session.dispose).toHaveBeenCalledOnce();
+      act(() => latest.toggle());
+      await flush();
+      act(() => session.emitProgress({ phase: 'download', loadedBytes: 10 }));
+      expect(latest.downloadedBytes).toBeNull();
+      act(() => latestSession().emitError('unsupported-provider'));
+      expect(latest.notice).toEqual({ type: 'on-device', service });
+    },
+  );
+
   it('shows connecting until the service accepts audio', async () => {
     render({
       mode: 'once',
@@ -221,7 +265,7 @@ describe('useVoiceInput', () => {
     expect(latestSession().stop).toHaveBeenCalled();
   });
 
-  it.each(['browser', 'local'] as const)(
+  it.each(['browser', 'local', 'local-haas', 'local-whisper'] as const)(
     'listens again with %s after the reply finishes',
     async (service) => {
       vi.useFakeTimers();

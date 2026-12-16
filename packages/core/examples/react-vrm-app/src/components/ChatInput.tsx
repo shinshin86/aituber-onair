@@ -5,6 +5,8 @@ import {
   type LocalVoiceInputSettings,
   type VoiceInputMode,
   type VoiceInputService,
+  isCloudVoiceInputService,
+  voiceInputLoadingText,
   voiceInputNoticeText,
 } from '../lib/voiceInput';
 import {
@@ -46,7 +48,7 @@ export function ChatInput({ onSend, disabled, voice }: ChatInputProps) {
   );
   const getApiKey = useCallback(
     (service: VoiceInputService) =>
-      service === 'browser' || service === 'local' ? '' : apiKeys[service],
+      isCloudVoiceInputService(service) ? apiKeys[service] : '',
     [apiKeys],
   );
 
@@ -77,7 +79,7 @@ export function ChatInput({ onSend, disabled, voice }: ChatInputProps) {
 
   const statusText =
     speech.phase === 'connecting'
-      ? '接続しています。少し待ってから話してください'
+      ? voiceInputLoadingText(voice.service, speech.downloadedBytes)
       : speech.phase === 'listening'
         ? '聞き取り中です。どうぞ話してください'
         : speech.continuousActive

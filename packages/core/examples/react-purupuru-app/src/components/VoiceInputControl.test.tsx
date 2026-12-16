@@ -75,6 +75,38 @@ describe('VoiceInputControl', () => {
     expect(menu()).toBeNull();
   });
 
+  it('keeps browser model choices separate from server and cloud credentials', () => {
+    act(() =>
+      container
+        .querySelector<HTMLButtonElement>('[aria-haspopup="menu"]')
+        ?.click(),
+    );
+    const select = () => container.querySelector('select')!;
+    act(() => modeItem('Local Haas')?.click());
+    expect(select().value).toBe('auto');
+    act(() => {
+      select().value = 'wasm';
+      select().dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    act(() => modeItem('Local Whisper')?.click());
+    expect(Array.from(select().options, (option) => option.value)).toEqual([
+      'tiny',
+      'base',
+      'small',
+    ]);
+    const language = container.querySelectorAll('select')[1];
+    expect(language.value).toBe('ja');
+    act(() => {
+      language.value = 'auto';
+      language.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(language.value).toBe('auto');
+    expect(menu()?.querySelector('input')).toBeNull();
+    act(() => modeItem('Local Haas')?.click());
+    expect(select().value).toBe('wasm');
+    expect(menu()?.querySelector('input')).toBeNull();
+  });
+
   it('shows the verified preset, optional fields, resolved URL and CORS origin', () => {
     act(() =>
       container

@@ -1,4 +1,5 @@
 import {
+  type LocalWhisperModelSize,
   type RealtimeTranscriptionSession,
   createRealtimeTranscriptionSession,
 } from '@aituber-onair/transcription';
@@ -11,6 +12,8 @@ export const VOICE_INPUT_SERVICES = [
   'openai',
   'gemini',
   'local',
+  'local-haas',
+  'local-whisper',
 ] as const;
 export type VoiceInputService = (typeof VOICE_INPUT_SERVICES)[number];
 export type CloudVoiceInputService = 'openai' | 'gemini';
@@ -19,6 +22,9 @@ export interface LocalVoiceInputSettings {
   baseUrl: string;
   model: string;
   apiKey: string;
+  haasDevice?: 'auto' | 'wasm';
+  whisperModel?: LocalWhisperModelSize;
+  whisperLanguage?: 'ja' | 'auto';
 }
 
 export const DEFAULT_LOCAL_VOICE_INPUT: LocalVoiceInputSettings = {
@@ -27,11 +33,27 @@ export const DEFAULT_LOCAL_VOICE_INPUT: LocalVoiceInputSettings = {
   apiKey: '',
 };
 
+export const isWhisperModel = (
+  model: unknown,
+): model is LocalWhisperModelSize =>
+  model === 'tiny' || model === 'base' || model === 'small';
+
 export const normalizeLocalVoiceInputSettings = (
   value: unknown,
 ): LocalVoiceInputSettings => {
   const saved = value as Partial<LocalVoiceInputSettings> | null | undefined;
   return {
+    haasDevice:
+      saved?.haasDevice === 'wasm' || saved?.haasDevice === 'auto'
+        ? saved.haasDevice
+        : undefined,
+    whisperLanguage:
+      saved?.whisperLanguage === 'auto' || saved?.whisperLanguage === 'ja'
+        ? saved.whisperLanguage
+        : undefined,
+    whisperModel: isWhisperModel(saved?.whisperModel)
+      ? saved.whisperModel
+      : undefined,
     baseUrl: typeof saved?.baseUrl === 'string' ? saved.baseUrl : '',
     model: typeof saved?.model === 'string' ? saved.model : '',
     apiKey: typeof saved?.apiKey === 'string' ? saved.apiKey : '',
@@ -49,6 +71,7 @@ export type VoiceInputNotice =
   | { type: 'missing-key'; service: CloudVoiceInputService }
   | { type: 'permission' }
   | { type: 'auth'; service: Exclude<VoiceInputService, 'browser'> }
+  | { type: 'on-device'; service: 'local-haas' | 'local-whisper' }
   | { type: 'unsupported' }
   | { type: 'configuration' }
   | { type: 'connection'; service?: 'local' };
@@ -76,24 +99,42 @@ export const isVoiceInputMode = (value: unknown): value is VoiceInputMode =>
 export const isVoiceInputService = (
   value: unknown,
 ): value is VoiceInputService =>
-  value === 'browser' ||
-  value === 'openai' ||
-  value === 'gemini' ||
-  value === 'local';
+  VOICE_INPUT_SERVICES.some((service) => service === value);
+
+export const isOnDevice = (
+  service: VoiceInputService,
+): service is 'local-haas' | 'local-whisper' =>
+  service === 'local-haas' || service === 'local-whisper';
 
 export const isCloudVoiceInputService = (
   service: VoiceInputService,
 ): service is CloudVoiceInputService =>
   service === 'openai' || service === 'gemini';
 
-export const voiceInputServiceLabel = (service: VoiceInputService): string =>
-  service === 'openai'
-    ? 'OpenAI'
-    : service === 'gemini'
-      ? 'Gemini'
-      : service === 'local'
-        ? 'ローカルサーバー（OpenAI 互換）'
-        : 'ブラウザ';
+const labels: Record<VoiceInputService, string> = {
+  browser: 'ブラウザ',
+  openai: 'OpenAI',
+  gemini: 'Gemini',
+  local: 'ローカルサーバー（OpenAI 互換）',
+  'local-haas': 'Local Haas',
+  'local-whisper': 'Local Whisper',
+};
+
+export const voiceInputServiceLabel = (service: VoiceInputService) =>
+  labels[service];
+
+export function voiceInputLoadingText(
+  service: VoiceInputService,
+  downloaded: number | null,
+) {
+  if (!isOnDevice(service))
+    return '接続しています。少し待ってから話してください';
+  if (downloaded !== null) {
+    const size = Math.floor(downloaded / 1_000_000);
+    return labels[service] + ' をダウンロード中（' + size + ' MB）';
+  }
+  return labels[service] + ' を準備中です。聞き取り開始までお待ちください';
+}
 
 /**
  * Creates a transcription session for the selected service. Cloud services
@@ -104,6 +145,20 @@ export const createVoiceInputSession = (
   getApiKey: () => Promise<string>,
   local: LocalVoiceInputSettings = DEFAULT_LOCAL_VOICE_INPUT,
 ): RealtimeTranscriptionSession => {
+  if (isOnDevice(service)) {
+    const workerUrl =
+      import.meta.env.BASE_URL + 'transcription/' + service + '.worker.js';
+    return createRealtimeTranscriptionSession(
+      service === 'local-haas'
+        ? { provider: service, device: local.haasDevice ?? 'auto', workerUrl }
+        : {
+            provider: service,
+            model: local.whisperModel ?? 'tiny',
+            language: local.whisperLanguage === 'auto' ? undefined : 'ja',
+            workerUrl,
+          },
+    );
+  }
   if (service === 'local') {
     return createRealtimeTranscriptionSession({
       provider: 'openai-compatible',
@@ -175,6 +230,8 @@ export const voiceInputNoticeForError = (
   service: VoiceInputService,
 ): VoiceInputNotice => {
   if (code === 'permission-denied') return { type: 'permission' };
+  if (isOnDevice(service) && code !== 'insecure-context')
+    return { type: 'on-device', service };
   if (code === 'unsupported-provider' || code === 'insecure-context') {
     return { type: 'unsupported' };
   }
@@ -206,6 +263,10 @@ export const voiceInputNoticeText = (notice: VoiceInputNotice): string => {
         return 'ローカルサーバーに接続できませんでした。API キーと、サーバーの CORS 設定でこのページの Origin が許可されているか確認してください。';
       }
       return `${voiceInputServiceLabel(notice.service)} に接続できませんでした。API キーを確認してください。`;
+    case 'on-device':
+      return notice.service === 'local-haas'
+        ? 'Local Haas で認識できません。通信環境を確認し、CPU（WASM）もお試しください。'
+        : 'Local Whisper には WebGPU が必要です。ブラウザの対応状況と通信環境を確認してください。';
     case 'unsupported':
       return 'このブラウザでは選んだ音声入力を使えません。';
     case 'connection':

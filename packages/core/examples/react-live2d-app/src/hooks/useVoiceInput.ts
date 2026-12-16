@@ -16,6 +16,7 @@ import {
   type VoiceInputService,
   createVoiceInputSession,
   isCloudVoiceInputService,
+  isOnDevice,
   shouldRetryVoiceInput,
   voiceInputNoticeForError,
 } from '../lib/voiceInput';
@@ -48,6 +49,8 @@ export function useVoiceInput({
   onInterimTranscript,
   onFinalTranscript,
 }: UseVoiceInputOptions) {
+  const [downloadedBytes, setDownloadedBytes] = useState<number | null>(null);
+  const downloads = useRef(new Map<string, number>());
   const [phase, setPhase] = useState<VoiceInputPhase>('idle');
   const [continuousActive, setContinuousActive] = useState(false);
   const [notice, setNotice] = useState<VoiceInputNotice | null>(null);
@@ -95,12 +98,25 @@ export function useVoiceInput({
     setContinuousActive(false);
   }, []);
 
+  const releaseSession = useCallback(() => {
+    const session = sessionRef.current;
+    sessionRef.current = null;
+    void session?.dispose().catch(() => undefined);
+  }, []);
+
   const stopSession = useCallback(() => {
     generationRef.current += 1;
     acceptingRef.current = false;
     setPhase('idle');
-    void sessionRef.current?.stop().catch(() => undefined);
-  }, []);
+    if (
+      sessionRef.current?.state === 'connecting' &&
+      isOnDevice(serviceRef.current)
+    ) {
+      releaseSession();
+    } else {
+      void sessionRef.current?.stop().catch(() => undefined);
+    }
+  }, [releaseSession]);
 
   const stopAll = useCallback(() => {
     clearTimer();
@@ -140,6 +156,7 @@ export function useVoiceInput({
       }
 
       if (
+        !isOnDevice(serviceRef.current) &&
         shouldRetryVoiceInput({
           code,
           mode: modeRef.current,
@@ -172,7 +189,14 @@ export function useVoiceInput({
       if (
         sessionRef.current &&
         sessionServiceRef.current === target &&
-        (target !== 'local' || sameLocalSettings)
+        (target !== 'local' || sameLocalSettings) &&
+        (target !== 'local-haas' ||
+          sessionLocalRef.current?.haasDevice === localSettings.haasDevice) &&
+        (target !== 'local-whisper' ||
+          (sessionLocalRef.current?.whisperModel ===
+            localSettings.whisperModel &&
+            sessionLocalRef.current?.whisperLanguage ===
+              localSettings.whisperLanguage))
       ) {
         return sessionRef.current;
       }
@@ -193,6 +217,22 @@ export function useVoiceInput({
         },
         localSettings,
       );
+
+      if (isOnDevice(target)) {
+        session.onProgress((update) => {
+          if (sessionRef.current !== session || !acceptingRef.current) return;
+          if (update.phase !== 'download') {
+            setDownloadedBytes(null);
+            return;
+          }
+          // Whisper downloads several files concurrently. Each reports its own bytes.
+          if (update.loadedBytes === undefined) return;
+          downloads.current.set(update.file ?? target, update.loadedBytes);
+          let total = 0;
+          for (const bytes of downloads.current.values()) total += bytes;
+          setDownloadedBytes(total);
+        });
+      }
 
       session.onTranscript((update) => {
         if (sessionRef.current !== session || !acceptingRef.current) return;
@@ -268,6 +308,8 @@ export function useVoiceInput({
 
     const generation = ++generationRef.current;
     acceptingRef.current = true;
+    downloads.current.clear();
+    setDownloadedBytes(null);
     setPhase('connecting');
 
     void (async () => {
@@ -327,20 +369,22 @@ export function useVoiceInput({
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
       }
-      const session = sessionRef.current;
-      sessionRef.current = null;
-      void session?.dispose().catch(() => undefined);
+      releaseSession();
     };
-  }, []);
+  }, [releaseSession]);
 
   /** Call before switching mode or service so the old session ends. */
   const reset = useCallback(() => {
     stopAll();
+    if (sessionServiceRef.current && isOnDevice(sessionServiceRef.current)) {
+      releaseSession();
+    }
     setNotice(null);
-  }, [stopAll]);
+  }, [releaseSession, stopAll]);
 
   return {
     phase,
+    downloadedBytes,
     continuousActive,
     notice,
     toggle,
