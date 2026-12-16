@@ -1,4 +1,5 @@
-import { defineConfig, type ProxyOptions } from 'vite';
+import { readFileSync, readdirSync } from 'node:fs';
+import { defineConfig, type Plugin, type ProxyOptions } from 'vite';
 import react from '@vitejs/plugin-react';
 
 const fishAudioProxy = {
@@ -26,6 +27,64 @@ const deepgramProxy = {
   rewrite: (path: string) => path.replace(/^\/api\/deepgram/, ''),
 };
 
+// Serve the packaged workers unchanged. Haas resolves its WASM next to the worker.
+function transcriptionAssets(): Plugin {
+  const root = new URL(
+    './',
+    import.meta.resolve('@aituber-onair/transcription/package.json'),
+  );
+  const files = new Map<string, URL>();
+  for (const name of [
+    'local-haas.worker.js',
+    'local-whisper.worker.js',
+    ...readdirSync(new URL('dist/', root)).filter((file) =>
+      file.endsWith('.wasm'),
+    ),
+  ]) {
+    files.set(name, new URL('dist/' + name, root));
+  }
+  for (const name of [
+    'LICENSE',
+    'THIRD_PARTY_NOTICES.md',
+    ...readdirSync(new URL('licenses/', root))
+      .filter((file) => file.endsWith('.txt'))
+      .map((file) => 'licenses/' + file),
+  ]) {
+    files.set(name, new URL(name, root));
+  }
+  return {
+    name: 'transcription-assets',
+    configureServer(server) {
+      server.middlewares.use(
+        server.config.base + 'transcription',
+        (req, res, next) => {
+          const name = req.url?.split('?')[0].slice(1) ?? '';
+          const file = files.get(name);
+          if (!file) return next();
+          res.setHeader(
+            'Content-Type',
+            name.endsWith('.js')
+              ? 'text/javascript'
+              : name.endsWith('.wasm')
+                ? 'application/wasm'
+                : 'text/plain; charset=utf-8',
+          );
+          res.end(readFileSync(file));
+        },
+      );
+    },
+    generateBundle() {
+      for (const [name, file] of files) {
+        this.emitFile({
+          type: 'asset',
+          fileName: 'transcription/' + name,
+          source: readFileSync(file),
+        });
+      }
+    },
+  };
+}
+
 export default defineConfig({
   server: {
     proxy: {
@@ -41,5 +100,5 @@ export default defineConfig({
       '/api/deepgram': deepgramProxy,
     },
   },
-  plugins: [react()],
+  plugins: [react(), transcriptionAssets()],
 });

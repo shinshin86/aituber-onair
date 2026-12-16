@@ -204,7 +204,7 @@ and service options. The choices are saved in the browser.
 - Listening mode: **一回だけ** (once) sends one utterance and stops.
   **継続して会話** (continuous) listens again after the reply has been generated
   and spoken
-- Service: **ブラウザ** (Web Speech API), **OpenAI**, **Gemini**, or
+- Service: **ブラウザ** (Web Speech API), **Local Haas**, **Local Whisper**, **OpenAI**, **Gemini**, or
   **ローカルサーバー（OpenAI 互換）** (local server). The example
   uses `@aituber-onair/transcription` and sends each confirmed utterance as a
   chat message
@@ -214,6 +214,27 @@ and service options. The choices are saved in the browser.
 - OpenAI and Gemini do not accept audio until the connection is ready. Right
   after pressing the microphone the form shows a connecting status, and the
   button changes once you can speak
+
+### Transcribe in the browser
+
+Open the `⌃` menu next to the microphone. Both options process audio on the
+device without a transcription API key or server. The app sends the final
+text to the configured chat provider. Chat and speech synthesis still use
+their own settings.
+
+- **Local Haas** recognizes Japanese. Auto prefers WebGPU and falls back to
+  WASM. Choose **CPU（WASM）** to reserve the GPU for the avatar. The first
+  run downloads about 167 MiB of model data and 23 MiB of WASM.
+- **Local Whisper** requires WebGPU. It defaults to Japanese. For other
+  languages, select **自動判定（多言語）** to detect the language automatically.
+  Choose Tiny (default, about 122 MB), Base (209 MB), or Small (589 MB).
+
+Use HTTPS or localhost and grant microphone permission. On first use, wait for
+the download and initialization to finish before speaking (「聞き取り中」).
+Deploy the entire `dist/transcription/` directory with the app to include
+the workers, WASM and license notices.
+
+### Use a local server
 
 For a server that accepts multipart `POST /v1/audio/transcriptions` and returns
 JSON with a `text` string, select **ローカルサーバー（OpenAI 互換）** in the mic

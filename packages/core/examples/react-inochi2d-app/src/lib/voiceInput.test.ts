@@ -19,6 +19,20 @@ describe('voice input settings', () => {
     expect(isVoiceInputService('openai')).toBe(true);
     expect(isVoiceInputService('gemini')).toBe(true);
     expect(isVoiceInputService('local')).toBe(true);
+    expect(isVoiceInputService('local-haas')).toBe(true);
+    expect(isVoiceInputService('local-whisper')).toBe(true);
+    expect(
+      normalizeLocalVoiceInputSettings({
+        haasDevice: 'wasm',
+        whisperModel: 'small',
+      }),
+    ).toMatchObject({ haasDevice: 'wasm', whisperModel: 'small' });
+    expect(
+      normalizeLocalVoiceInputSettings({
+        haasDevice: 'other',
+        whisperModel: 'other',
+      }),
+    ).toMatchObject({ haasDevice: undefined, whisperModel: undefined });
     expect(isCloudVoiceInputService('local')).toBe(false);
     expect(isVoiceInputService('whisper')).toBe(false);
   });

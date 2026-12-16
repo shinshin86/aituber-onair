@@ -1189,6 +1189,11 @@ body {
   color: #ffb3c0;
 }
 
+/* Keep the expanded menu above the avatar on narrow screens. */
+.chat-input:has(.voice-menu) {
+  z-index: 6;
+}
+
 .voice-menu {
   position: absolute;
   bottom: calc(100% + 8px);
