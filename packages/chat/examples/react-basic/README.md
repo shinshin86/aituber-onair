@@ -254,6 +254,7 @@ streaming. The default stays Gemma 4 31B IT (Free).
 | `qwen/qwen4-max` | xhigh, high, low, none (none) |
 | `openai/gpt-6.2-sol` | max, xhigh, high, medium, low (low) |
 | `openai/gpt-6.2-astra` | max, xhigh, high, medium, low (low) |
+| `openai/gpt-6.3-astra` | max, xhigh, high, medium, low (low) |
 | `thinkingmachines/inkling-2-mini` | max, high, medium, low, minimal, none (none) |
 | `cohere/command-a-plus` | Visibility only; no effort or token budget |
 | `bytedance-seed/seed-2-1-turbo` | Visibility only; no effort or token budget |
@@ -327,6 +328,7 @@ These models omit the reasoning token budget. [Muse Ember 1.1 Free](https://open
 - `anthropic/claude-haiku-5.5`: Claude Haiku 5.5 (OpenRouter); image input; none, low, medium, high, xhigh, max (default `none`).
 - `deepseek/deepseek-v4.1-flash-1017`: DeepSeek V4.1 Flash 1017 (OpenRouter); image input; none, low, high, max (default `none`).
 - `deepseek/deepseek-v4.1-flash-1214`: DeepSeek V4.1 Flash 1214 (OpenRouter); image input; none, low, high, max (default `none`).
+- `openai/gpt-6.3-astra`: GPT-6.3 Astra (OpenRouter); optional paid model with image input, streaming, and tool calls. Reasoning defaults to `low`. [OpenRouter API](https://openrouter.ai/openai/gpt-6.3-astra#api).
 - `moonshotai/kimi-k3.1-pro`: Kimi K3.1 Pro (OpenRouter); image input; none, low, high, max (default `none`).
 - `minimax/minimax-m3.1-flash`: MiniMax M3.1 Flash; image input; low, medium, high, xhigh, max (default `low`).
 - `inclusionai/ling-3.2-flash`: Ling 3.2 Flash; image input; no reasoning effort or token budget.
