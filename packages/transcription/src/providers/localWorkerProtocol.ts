@@ -1,24 +1,27 @@
 import type { LocalWhisperModelSize, TranscriptionProgress } from '../types';
 
-export type LocalWhisperWorkerRequest =
+export type LocalModel = LocalWhisperModelSize | 'haas-ja';
+
+export type LocalWorkerRequest<M extends LocalModel = LocalModel> =
   | {
       type: 'load';
-      model: LocalWhisperModelSize;
+      device?: 'auto' | 'wasm';
+      model: M;
       debug?: boolean;
     }
   | {
       type: 'transcribe';
       requestId: string;
       audio: Float32Array;
-      model: LocalWhisperModelSize;
+      model: M;
       language?: string;
       debug?: boolean;
     };
 
-export type LocalWhisperWorkerResponse =
+export type LocalWorkerResponse<M extends LocalModel = LocalModel> =
   | {
       type: 'ready';
-      model: LocalWhisperModelSize;
+      model: M;
     }
   | {
       type: 'progress';
@@ -32,6 +35,6 @@ export type LocalWhisperWorkerResponse =
   | {
       type: 'error';
       requestId?: string;
-      model?: LocalWhisperModelSize;
+      model?: M;
       message: string;
     };

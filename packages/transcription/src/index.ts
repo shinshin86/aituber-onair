@@ -6,6 +6,7 @@ export type {
   GeminiLiveAuth,
   GeminiLiveTranscriptionOptions,
   GeminiTranscriptionMode,
+  LocalHaasTranscriptionOptions,
   LocalWhisperModelSize,
   LocalWhisperTranscriptionOptions,
   OpenAICompatibleTranscriptionAuth,

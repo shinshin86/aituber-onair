@@ -3,7 +3,7 @@ import type {
   RealtimeTranscriptionOptions,
   RealtimeTranscriptionSession,
 } from './types';
-import { LocalWhisperTranscriptionSession } from './providers/LocalWhisperTranscriptionSession';
+import { LocalTranscriptionSession } from './providers/LocalTranscriptionSession';
 import { GeminiLiveTranscriptionSession } from './providers/GeminiLiveTranscriptionSession';
 import { OpenAIRealtimeTranscriptionSession } from './providers/OpenAIRealtimeTranscriptionSession';
 import { WebSpeechTranscriptionSession } from './providers/WebSpeechTranscriptionSession';
@@ -20,8 +20,9 @@ export function createRealtimeTranscriptionSession(
       return new GeminiLiveTranscriptionSession(options);
     case 'openai-compatible':
       return new OpenAICompatibleTranscriptionSession(options);
+    case 'local-haas':
     case 'local-whisper':
-      return new LocalWhisperTranscriptionSession(options);
+      return new LocalTranscriptionSession(options);
     default: {
       const exhaustiveProvider: never = options;
       throw new Error(

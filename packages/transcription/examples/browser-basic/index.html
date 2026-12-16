@@ -26,7 +26,7 @@
         <h1 data-i18n="heroTitle">Try microphone transcription</h1>
         <p class="hero-copy" data-i18n="heroCopy">
           Transcribe microphone audio with Web Speech, OpenAI Realtime, Gemini
-          Live, Local Whisper, or an OpenAI-compatible server. Results are not submitted as chat messages
+          Live, Local Whisper, Local Haas, or an OpenAI-compatible server. Results are not submitted as chat messages
           automatically.
         </p>
       </header>
@@ -51,6 +51,7 @@
             <option value="openai-realtime">OpenAI Realtime</option>
             <option value="gemini-live">Gemini Live</option>
             <option value="local-whisper">Local Whisper</option>
+            <option value="local-haas">Local Haas · 日本語</option>
             <option value="openai-compatible" data-i18n="compatibleProvider">OpenAI-compatible server</option>
           </select>
         </label>
@@ -245,6 +246,30 @@ An English conversation recorded through a microphone.</textarea
           </p>
         </div>
 
+        <div id="local-haas-fields" hidden>
+          <p class="notice info" data-i18n="haasNotice"></p>
+          <div class="field-grid">
+            <label class="field">
+              <span data-i18n="haasDevice"></span>
+              <select id="haas-device">
+                <option value="auto" data-i18n="haasAuto"></option>
+                <option value="wasm">CPU (WASM)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span data-i18n="localWhisperSilence"></span>
+              <input id="haas-silence" type="number" min="150" step="50" value="500" />
+              <small data-i18n="localWhisperSilenceHint"></small>
+            </label>
+          </div>
+          <label class="field">
+            <span data-i18n="haasFile"></span>
+            <input id="haas-file" type="file" accept="audio/*" />
+            <small data-i18n="haasFileHint"></small>
+          </label>
+          <button type="button" id="haas-run" data-i18n="haasRun" disabled></button>
+        </div>
+
         <div id="local-whisper-fields" hidden>
           <div class="field-grid local-whisper-grid">
             <label class="field">
@@ -324,7 +349,7 @@ An English conversation recorded through a microphone.</textarea
 
         <p id="error-message" class="error" role="alert" hidden></p>
 
-        <div class="transcript-block">
+        <div class="transcript-block" id="interim-block">
           <h3 data-i18n="interim">In progress</h3>
           <p id="interim-transcript" class="transcript muted">
             Waiting for audio…
@@ -332,7 +357,7 @@ An English conversation recorded through a microphone.</textarea
         </div>
         <div class="transcript-block">
           <h3 data-i18n="finalUtterances">Final results</h3>
-          <ol id="final-transcripts" class="final-list">
+          <ol aria-live="polite" id="final-transcripts" class="final-list">
             <li class="empty">No final results yet.</li>
           </ol>
         </div>

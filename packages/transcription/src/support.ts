@@ -47,14 +47,18 @@ export function isTranscriptionProviderSupported(
     );
   }
 
-  if (provider === 'local-whisper') {
+  if (provider === 'local-whisper' || provider === 'local-haas') {
     return Boolean(
       browser.isSecureContext !== false &&
         browser.navigator?.mediaDevices?.getUserMedia &&
         (browser.AudioContext ?? browser.webkitAudioContext) &&
         browser.AudioWorkletNode &&
         browser.Worker &&
-        browser.navigator?.gpu
+        (provider === 'local-haas'
+          ? typeof WebAssembly !== 'undefined' &&
+            browser.fetch &&
+            globalThis.crypto?.subtle
+          : browser.navigator?.gpu)
     );
   }
 

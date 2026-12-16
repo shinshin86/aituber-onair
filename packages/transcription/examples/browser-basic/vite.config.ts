@@ -8,6 +8,14 @@ const packageEntry = fileURLToPath(
 
 export default defineConfig({
   root: exampleRoot,
+  optimizeDeps: {
+    include: [
+      'onnxruntime-web/webgpu',
+      'onnx-proto',
+      'fft.js',
+      'protobufjs/minimal',
+    ],
+  },
   worker: {
     format: 'es',
   },

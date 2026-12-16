@@ -32,7 +32,7 @@ const englishMessages = {
   displayLanguage: 'Language',
   heroTitle: 'Try microphone transcription',
   heroCopy:
-    'Transcribe microphone audio with Web Speech, OpenAI Realtime, Gemini Live, Local Whisper, or an OpenAI-compatible server. Results are not submitted as chat messages automatically.',
+    'Transcribe microphone audio with Web Speech, OpenAI Realtime, Gemini Live, Local Whisper, Local Haas, or an OpenAI-compatible server. Results are not submitted as chat messages automatically.',
   sessionSettings: 'Transcription settings',
   checkingSupport: 'Checking availability',
   browserSupported: 'Available',
@@ -81,6 +81,16 @@ const englishMessages = {
     'Smart mode removes fillers and formats the result for readability.',
   geminiCost:
     'Gemini usage may be billed while transcription is running. A Live Transcribe connection is limited to 10 minutes.',
+  haasNotice:
+    'Japanese only. The first run downloads Haas-ja Ternary (167 MiB) and the WASM runtime (23 MiB). Audio stays in this browser. Pause after speaking to see the result.',
+  haasDevice: 'Inference device',
+  haasAuto: 'Auto (prefer WebGPU)',
+  haasFile: 'Try an audio file instead',
+  haasFileHint: 'Up to 30 seconds and 20 MiB. No microphone permission needed.',
+  haasRun: 'Transcribe file',
+  haasRunning: 'Transcribing file…',
+  haasInvalid: 'Choose a playable audio file up to 30 seconds and 20 MiB.',
+  haasEmpty: 'No speech detected.',
   localWhisperLanguage: 'Language hint',
   localWhisperLanguageHint:
     'Optional BCP 47 language code. Leave blank for automatic detection.',
@@ -163,7 +173,7 @@ const japaneseMessages: Messages = {
   displayLanguage: '表示言語',
   heroTitle: 'マイク文字起こしを試す',
   heroCopy:
-    'Web Speech、OpenAI Realtime、Gemini Live、Local Whisper、OpenAI 互換サーバーでマイク音声を文字起こしできます。結果がチャットへ自動送信されることはありません。',
+    'Web Speech、OpenAI Realtime、Gemini Live、Local Whisper、Local Haas、OpenAI 互換サーバーでマイク音声を文字起こしできます。結果がチャットへ自動送信されることはありません。',
   sessionSettings: '文字起こし設定',
   checkingSupport: '利用可否を確認中',
   browserSupported: '利用可能',
@@ -211,6 +221,17 @@ const japaneseMessages: Messages = {
     'スマートモードでは、フィラーを除去して読みやすく整形します。',
   geminiCost:
     '文字起こし中はGeminiの利用料金が発生する場合があります。Live Transcribeの1接続は最大10分です。',
+  haasNotice:
+    '日本語専用です。初回に Haas-ja 三値版（約167 MiB）と WASM（約23 MiB）をダウンロードします。音声はブラウザ内で処理し、話し終えると結果が表示されます。',
+  haasDevice: '推論に使うデバイス',
+  haasAuto: '自動（WebGPU 優先）',
+  haasFile: '音声ファイルで試す',
+  haasFileHint:
+    '30秒以内、20 MiB以下の音声を選んでください。マイクの許可は不要です。',
+  haasRun: 'ファイルを文字起こし',
+  haasRunning: 'ファイルを文字起こし中…',
+  haasInvalid: '再生可能な30秒以内、20 MiB以下の音声ファイルを選んでください。',
+  haasEmpty: '音声を認識できませんでした。',
   localWhisperLanguage: '言語ヒント',
   localWhisperLanguageHint:
     '任意のBCP 47言語コードです。空欄にすると自動判定します。',

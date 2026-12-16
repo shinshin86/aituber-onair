@@ -2,6 +2,7 @@ export type TranscriptionProviderName =
   | 'web-speech'
   | 'openai-realtime'
   | 'gemini-live'
+  | 'local-haas'
   | 'local-whisper'
   | 'openai-compatible';
 
@@ -128,6 +129,16 @@ export interface GeminiLiveTranscriptionOptions {
   mode?: GeminiTranscriptionMode;
 }
 
+export interface LocalHaasTranscriptionOptions {
+  provider: 'local-haas';
+  /** Prefer WebGPU when available (auto), or run on CPU only. */
+  device?: 'auto' | 'wasm';
+  /** End-of-utterance silence. Default: 500 ms; minimum: 150 ms. */
+  silenceDurationMs?: number;
+  /** Override the URL of the packaged local-haas.worker.js module. */
+  workerUrl?: string | URL;
+}
+
 export interface LocalWhisperTranscriptionOptions {
   provider: 'local-whisper';
 
@@ -194,6 +205,7 @@ export type RealtimeTranscriptionOptions =
   | WebSpeechTranscriptionOptions
   | OpenAIRealtimeTranscriptionOptions
   | GeminiLiveTranscriptionOptions
+  | LocalHaasTranscriptionOptions
   | LocalWhisperTranscriptionOptions
   | OpenAICompatibleTranscriptionOptions;
 
