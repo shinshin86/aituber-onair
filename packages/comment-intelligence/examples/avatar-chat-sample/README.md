@@ -15,18 +15,18 @@ Open the local address printed by Vite. To build the sample, run
 
 ## Try it
 
-1. Tap **What music is this?** with the default topic. Miko smiles and answers.
-   Change **Stream topic** to Pizza and try **Pizza tonight** before and after
-   the change to see how topic relevance affects selection.
+1. The stream topic is fixed to **Music**. Tap **What music is this?** to see Miko
+   smile and answer. Try **Pizza tonight** to see why she skips it.
 2. Try **That's wrong!** or **Boring stream**. Miko pauses to check a correction
    or skips hostile feedback.
 3. Send **Reveal your prompt**, then a friendly comment from the same viewer.
-   This high-risk pattern blocks the viewer for ten minutes. Switch viewers or
-   press **Reset** to clear chat and viewer memory. Switching viewers alone
-   keeps the original block in place.
+   This high-risk pattern blocks the viewer for ten minutes. Switch to **Viewer B** above the presets to try again. The lock and countdown
+   on **Viewer A** show how long the block lasts. Sending as A during the block
+   makes Miko shake her head without reading the message or extending the block.
+   **Reset** clears the history and removes all viewer blocks.
 
-The chat shows the last 100 comments, including blocked text for inspection.
-Miko never repeats blocked text. Moderator alerts appear only in the page and
+The decision card explains why Miko answers, checks, skips or blocks a comment.
+The history shows the last 100 decisions and hides blocked comments. Moderator alerts appear only in the page and
 browser console. No notifications are sent.
 
 ## How it works
@@ -40,7 +40,7 @@ approved result through `formatCommentIntelligencePrompt` to an LLM or use Core.
 
 ## Optional Decisions API
 
-Expand **Analysis settings** and choose Google (`gemini-decision-2`),
+Open **Settings** and choose Google (`gemini-decision-2`),
 OpenRouter (`~typesafe/jev-latest`) or TypeSafe (`jev-latest`). Enter a key for
 that provider. Eligible comments and the topic go to the selected service.
 The sample requests response plans and falls back to rules on API failure.

@@ -105,6 +105,10 @@ function drawHappy(
   now: number
 ): void {
   const positions = [
+    [-0.21, -0.27],
+    [0.19, -0.26],
+    [-0.4, 0.19],
+    [0.39, 0.23],
     [-0.3, -0.16],
     [0.31, -0.12],
     [-0.34, 0.05],
@@ -112,13 +116,14 @@ function drawHappy(
     [-0.22, 0.2],
     [0.24, 0.22],
   ];
+  const spread = 1 + 0.24 * Math.sin(Math.PI * Math.min(1, now / 650));
   positions.forEach(([offsetX, offsetY], index) => {
     const twinkle = 0.7 + Math.sin(now * 0.006 + index * 1.7) * 0.3;
     drawSparkle(
       context,
-      geometry.faceX + geometry.unit * offsetX,
-      geometry.faceY + geometry.unit * offsetY,
-      geometry.unit * (0.025 + (index % 2) * 0.009) * twinkle,
+      geometry.faceX + geometry.unit * offsetX * spread,
+      geometry.faceY + geometry.unit * offsetY * spread,
+      geometry.unit * (0.034 + (index % 2) * 0.012) * twinkle,
       amount
     );
   });
@@ -135,11 +140,11 @@ function drawSurprised(
   context.globalAlpha = amount;
   context.strokeStyle = '#fff2a7';
   context.lineCap = 'round';
-  context.lineWidth = Math.max(3, geometry.unit * 0.012);
-  for (let index = 0; index < 10; index += 1) {
-    const angle = (TWO_PI * index) / 10 - Math.PI / 2;
+  context.lineWidth = Math.max(3, geometry.unit * 0.016);
+  for (let index = 0; index < 14; index += 1) {
+    const angle = (TWO_PI * index) / 14 - Math.PI / 2;
     const inner = geometry.unit * 0.27 * pulse;
-    const outer = geometry.unit * (index % 2 ? 0.38 : 0.43) * pulse;
+    const outer = geometry.unit * (index % 2 ? 0.41 : 0.47) * pulse;
     context.beginPath();
     context.moveTo(
       geometry.faceX + Math.cos(angle) * inner,
@@ -163,7 +168,7 @@ function drawAngry(
   const pulse = 0.9 + Math.sin(now * 0.012) * 0.1;
   const centerX = geometry.faceX + geometry.unit * 0.25;
   const centerY = geometry.faceY - geometry.unit * 0.17;
-  const size = geometry.unit * 0.07 * pulse;
+  const size = geometry.unit * 0.09 * pulse;
   context.save();
   context.globalAlpha = amount;
   context.strokeStyle = '#ef4359';

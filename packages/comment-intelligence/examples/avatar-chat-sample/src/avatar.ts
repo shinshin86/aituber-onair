@@ -29,7 +29,7 @@ export function createPortrait(
 ) {
   let avatar: MeshAvatar | undefined;
   let disposed = false;
-  let pending: Mood | undefined;
+  let pending: { mood: Mood; retry: boolean } | undefined;
   let frame = 0;
   const layers = [
     [back, drawPngTuberEmotionEffectBack],
@@ -49,25 +49,37 @@ export function createPortrait(
       layer.getContext('2d')?.clearRect(0, 0, layer.width, layer.height);
   }
 
-  function play(mood: Mood) {
+  function play(mood: Mood, retry = false) {
     const model = avatar;
     if (!model) {
-      pending = mood;
+      pending = { mood, retry };
       return;
     }
     reset();
-    const cue = cues[mood];
-    model.setEmotion(cue.emotion, { playMotion: cue.emotion !== 'angry' });
+    const cue = cues[retry ? 'annoyed' : mood];
+    const reduced = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    model.setEmotion(cue.emotion, {
+      playMotion: !reduced && cue.emotion !== 'angry',
+    });
     if (cue.emotion === 'angry') model.setParameters({ mouthForm: 0.9 });
     model.setExpression(cue.expression);
     const start = performance.now();
-    const speak = mood !== 'idle';
+    const speak = !retry && mood !== 'idle';
     model.setSpeaking(speak);
     const animate = (now: number) => {
       const ms = now - start;
-      if (ms >= 3200) {
+      if (ms >= (retry ? 1350 : 3200)) {
         reset();
         return;
+      }
+      if (retry && !reduced && ms < 650) {
+        const phase = Math.min(1, Math.max(0, ms / 550));
+        model.setParameters({
+          mouthForm: 0.9,
+          angleX: 9 * Math.sin(phase * 4 * Math.PI) * (1 - phase),
+        });
       }
       if (speak) {
         // Animate a silent line without passing viewer text to the avatar.
@@ -77,7 +89,10 @@ export function createPortrait(
           );
         else model.setSpeaking(false);
       }
-      const weight = Math.max(0, Math.min(1, ms / 180, (3200 - ms) / 550));
+      const weight = Math.max(
+        0,
+        Math.min(1, ms / 180, ((retry ? 1350 : 3200) - ms) / 550)
+      );
       for (const [layer, draw] of layers) {
         const ratio = Math.min(window.devicePixelRatio, 2);
         const w = Math.round(layer.clientWidth * ratio);
@@ -89,7 +104,15 @@ export function createPortrait(
         const ctx = layer.getContext('2d');
         if (!ctx || !w || !h) continue;
         ctx.clearRect(0, 0, w, h);
-        draw(ctx, w, h, cue.effect, weight, ms, DEFAULT_EMOTION_EFFECT_ANCHOR);
+        draw(
+          ctx,
+          w,
+          h,
+          cue.effect,
+          weight,
+          reduced ? 650 : ms,
+          DEFAULT_EMOTION_EFFECT_ANCHOR
+        );
       }
       frame = requestAnimationFrame(animate);
     };
@@ -124,7 +147,7 @@ export function createPortrait(
       avatar = model;
       model.setAutoIdle(true);
       status('ready');
-      if (pending) play(pending);
+      if (pending) play(pending.mood, pending.retry);
     })
     .catch(() => {
       if (!disposed) status('failed');
