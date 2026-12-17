@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Changes the default Google Gemini Decisions model from `gemini-decision-1` to
+  `gemini-decision-2`. The endpoint and request/response shape are unchanged.
+  Decision 2 calibrates probabilities differently, so retune `minConfidence`,
+  `moderatorThreshold` and `signalThreshold`, or pass
+  `model: 'gemini-decision-1'` to keep the previous behavior. Docs-verified and
+  tested with mocks, not live-verified.
+- Updates the live comment filter browser sample's default Google model to
+  `gemini-decision-2`.
 - Adds Liquid AI `d1.2` as an opt-in choice in the live comment filter browser
   sample. The default and legacy choices are unchanged.
 
