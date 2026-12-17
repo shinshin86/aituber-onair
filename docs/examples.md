@@ -356,6 +356,8 @@ npm run dev
 
 ## Comment Intelligence Examples
 
+- [`packages/comment-intelligence/examples/avatar-chat-sample`](../packages/comment-intelligence/examples/avatar-chat-sample):
+  send a comment and see the verdict, reason and avatar reaction in the browser.
 - [`packages/comment-intelligence/examples/live-comment-filter-sample`](../packages/comment-intelligence/examples/live-comment-filter-sample):
   browser example for filtering live comments before sending selected comments
   to an LLM.

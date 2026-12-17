@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Adds the avatar chat browser sample. Send a comment, or tap a good, warning
+  or bad example, and see the verdict, its reason and how the Miko mesh avatar
+  reacts with an expression, an emotion effect and a short line. It runs with
+  local rules and no API key; Decisions API engines are optional. The sample
+  reuses the Miko avatar asset from the Core mesh avatar example and adds
+  `mesh-avatar` as a dev dependency only.
 - Adds Liquid AI `d1.2` as an opt-in choice in the live comment filter browser
   sample. The default and legacy choices are unchanged.
 
