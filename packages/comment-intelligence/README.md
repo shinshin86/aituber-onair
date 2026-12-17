@@ -70,6 +70,16 @@ if (selected) {
 }
 ```
 
+## Avatar Chat
+
+[Avatar Chat](./examples/avatar-chat-sample/README.md) shows how Miko
+reacts to each comment. Try a preset or type your own and see the verdict and
+reason below it. No API key is needed.
+
+```bash
+npm -w @aituber-onair/comment-intelligence run example:avatar-chat-sample
+```
+
 ## Live Comment Filter Example
 
 This package includes a small browser example for trying rules-based live

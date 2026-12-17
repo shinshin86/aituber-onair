@@ -19,6 +19,8 @@
     "clean": "rm -rf dist",
     "build": "npm run clean && tsc --project tsconfig.json",
     "example:agent-decision-sample": "npm run build && node examples/agent-decision-sample/index.mjs",
+    "example:avatar-chat-sample": "vite --host 127.0.0.1 examples/avatar-chat-sample",
+    "example:avatar-chat-sample:build": "vite build examples/avatar-chat-sample",
     "example:live-comment-filter-sample": "vite --host 127.0.0.1 examples/live-comment-filter-sample",
     "example:live-comment-filter-sample:build": "vite build examples/live-comment-filter-sample",
     "typecheck": "tsc --noEmit --project tsconfig.dev.json",
@@ -49,6 +51,7 @@
     "@types/node": "^18.15.0",
     "@vitest/coverage-v8": "^1.3.1",
     "jsdom": "^22.1.0",
+    "mesh-avatar": "^0.2.0",
     "typescript": "^5.0.0",
     "vite": "^5.4.21",
     "vitest": "^1.3.1"
