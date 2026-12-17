@@ -281,14 +281,19 @@ Decisions APIは、こうした言い換えや文脈上の質問を分類する�
 | [`openrouter`](https://openrouter.ai/docs/guides/features/decisions) | `Authorization: Bearer <apiKey>` | `~typesafe/jev-latest` | `https://openrouter.ai/api/alpha/decisions` | 未設定 | 50 / 50 | alpha |
 | [`microsoft`](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-microsoft-decision) | `api-key: <apiKey>` または `Authorization: Bearer <bearerToken>` | デプロイ名を必ず指定。既定値なし | `<endpoint>/providers/microsoft/v1/systemone` | 未設定 | 50 / 50 | GA（Microsoft-Decision-1.1） |
 | [`liquid`](https://docs.liquid.ai/api/reference/decision-models/make-decisions) | `Authorization: Bearer <apiKey>` | `d1.1` | `https://api.liquid.ai/decisions/v1/systemone` | 128 | 42 / 18 | 公開API。GA/Beta表記なし |
-| [`google`](https://aistudio.google.com/api-reference/decisions/create-decision.md) | `x-goog-api-key: <apiKey>` | `gemini-decision-1` | `https://generativelanguage.googleapis.com/v1beta/decisions` | 1,000 | 333 / 142 | Beta |
+| [`google`](https://aistudio.google.com/api-reference/decisions/create-decision.md) | `x-goog-api-key: <apiKey>` | `gemini-decision-2` | `https://generativelanguage.googleapis.com/v1beta/decisions` | 1,000 | 333 / 142 | Beta |
 | [`openai`](https://developers.openai.com/api/docs/guides/decisions) | `Authorization: Bearer <apiKey>` | `gpt-6-luna` | `https://api.openai.com/v1/decisions` | 400 | 133 / 57 | GA |
 | [`cloudflare`](https://developers.cloudflare.com/workers-ai/models/clef/) | REST: `Authorization: Bearer <apiKey>`; binding: ヘッダー不要 | `clef` | REST: `https://api.cloudflare.com/client/v4/accounts/<accountId>/ai/run/@cf/cloudflare/<model>`; binding: `run('@cf/cloudflare/<model>', body)` | 64 | 21 / 9 | 掲載モデル。GA/Beta表記なし |
 
 提供段階はサービス側のAPI・モデルの表記であり、この実装の検証状況とは別です。
-リンク先の公式資料は2026-11-19に確認しました。GA/Betaが明記されていないものは、
+Google の公式資料は2026-12-17に、その他の公式資料は2026-11-19に確認しました。
+GA/Betaが明記されていないものは、
 表でも未指定としています。質問数上限の「未設定」は、この実装が従来の50コメント上限だけを
 適用することを示します。サービスの入力が無制限という意味ではありません。
+
+Gemini Decision 2 は Decision 1 と[確率の調整方法](https://aistudio.google.com/docs/decisions-api#calibration-migration)が異なります。
+移行時は正解ラベルを付けたコメントを使って、`minConfidence`、`moderatorThreshold`、`signalThreshold` を再調整してください。
+従来の動作を維持するには、Google のプロバイダー設定で `model: 'gemini-decision-1'` を指定してください。
 
 質問数に上限のある接続先では、1コメントあたり通常は最大3問、`responsePlan` 有効時は
 最大7問として、`floor(質問数上限 / 1コメントの最大質問数)` をコメント数上限にします。

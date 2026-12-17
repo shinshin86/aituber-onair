@@ -60,7 +60,7 @@ describe('browser Decisions connections', () => {
 
   it.each([
     ['liquid', 'd1.1', '/api/liquid/systemone', 'Authorization'],
-    ['google', 'gemini-decision-1', '/api/google/decisions', 'x-goog-api-key'],
+    ['google', 'gemini-decision-2', '/api/google/decisions', 'x-goog-api-key'],
     ['openai', 'gpt-6-luna', '/api/openai/decisions', 'Authorization'],
     ['cloudflare', 'clef', '/api/cloudflare/account-1/clef', 'Authorization'],
   ])(

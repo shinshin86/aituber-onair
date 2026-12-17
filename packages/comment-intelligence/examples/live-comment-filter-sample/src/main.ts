@@ -714,7 +714,7 @@ const decisionModels: Record<JevTransport, string> = {
   typesafe: 'jev-latest',
   openrouter: '~typesafe/jev-latest',
   liquid: 'd1.1',
-  google: 'gemini-decision-1',
+  google: 'gemini-decision-2',
   openai: 'gpt-6-luna',
   cloudflare: 'clef',
   microsoft: '',

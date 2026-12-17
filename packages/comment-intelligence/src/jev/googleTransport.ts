@@ -42,7 +42,7 @@ export function createGoogleDecisionTransport(options: {
     'Decisions Google requires an API key'
   );
   const model = requireDecisionsText(
-    options.model ?? 'gemini-decision-1',
+    options.model ?? 'gemini-decision-2',
     'Decisions Google model must not be empty'
   );
   const post = createDecisionsHttpTransport({
