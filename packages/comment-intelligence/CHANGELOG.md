@@ -1,6 +1,8 @@
 # @aituber-onair/comment-intelligence
 
-## Unreleased
+## 0.0.10
+
+### Patch Changes
 
 - Changes the default Google Gemini Decisions model from `gemini-decision-1` to
   `gemini-decision-2`. The endpoint and request/response shape are unchanged.
