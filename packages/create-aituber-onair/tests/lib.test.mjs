@@ -177,7 +177,7 @@ test('createProject copies pet template with bundled Miko assets', async () => {
     packageJson.dependencies['@aituber-onair/comment-intelligence'],
     '^0.0.10',
   );
-  assert.equal(packageJson.dependencies['@aituber-onair/manneri'], '^0.4.0');
+  assert.equal(packageJson.dependencies['@aituber-onair/manneri'], '^0.5.0');
   assert.equal(petManifest.displayName, 'Miko');
   assert.equal(petFiles.includes('spritesheet.webp'), true);
 });

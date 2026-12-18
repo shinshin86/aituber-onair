@@ -77,6 +77,15 @@ jobs:
           npm pack --pack-destination "$RUNNER_TEMP/transcription-package"
           echo "tarball=$(find "$RUNNER_TEMP/transcription-package" -name '*.tgz' -print -quit)" >> "$GITHUB_OUTPUT"
 
+      - name: Pack Manneri
+        id: pack-manneri
+        working-directory: packages/manneri
+        run: |
+          npm run build
+          mkdir -p "$RUNNER_TEMP/manneri-package"
+          npm pack --pack-destination "$RUNNER_TEMP/manneri-package"
+          echo "tarball=$(find "$RUNNER_TEMP/manneri-package" -name '*.tgz' -print -quit)" >> "$GITHUB_OUTPUT"
+
       - name: Pack create-aituber-onair
         id: pack
         working-directory: packages/create-aituber-onair
@@ -94,3 +103,4 @@ jobs:
           "${{ steps.pack-kizuna.outputs.tarball }}"
           "${{ steps.pack-comment-intelligence.outputs.tarball }}"
           "${{ steps.pack-transcription.outputs.tarball }}"
+          "${{ steps.pack-manneri.outputs.tarball }}"

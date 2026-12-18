@@ -1,28 +1,37 @@
 # @aituber-onair/manneri
 
-## Unreleased
+## 0.5.0
 
-- Replaced the basic browser example with Manneri Chat. Try scripted replies,
-  a live staleness meter, Miko’s reactions and a guided demo in English or Japanese.
+### Minor Changes
 
-- Added `analysis.staleness`, `getStaleness()`, `allowedTopics` and
-  `repetitionRoles`. Repeated openings, endings, sustained long replies and
-  topics missed by earlier releases can now trigger an intervention.
-- Segment Japanese words and strip English punctuation. Topic bias counts
-  assistant replies containing a word independently of time. Disabling keyword
-  analysis now disables topic bias.
-- Stop scoring a repeated pattern after three fresh turns of the same role.
-  Keep it in the analysis window and count it again if it returns.
-  Weak matches in short Japanese messages now require shared content to
-  avoid treating common grammar as repetition.
-- Short Japanese messages that only name the same subject, such as different
-  questions about ramen, no longer count as the same message.
-- Include bounded assistant evidence in built-in Japanese and English
-  prompts. Added optional `signalTemplates` and `draftInstruction`.
-- Recognize single-kanji nouns and mixed-script Japanese compounds in topic
-  analysis. A topic shared by all five replies now reaches critical. Prefer
-  shared phrase evidence and localize Japanese draft instructions.
-- Expire similarity cache entries on read without scheduling timers.
+- Added a staleness score for UIs and intervention logic. Read it from
+  `analysis.staleness` or `detector.getStaleness(messages)`. It has a 0-100
+  `score`, a `level` (`fresh`, `warming`, `stale`, `critical`) and the `signals`
+  behind it. `getStaleness()` emits no events and starts no cooldown.
+- Detects topic bias, repeated openings and endings, and sustained
+  near-identical long replies. Many of these were missed before, so
+  interventions can trigger more often.
+- Splits Japanese text into words, including single-kanji nouns and mixed-script
+  compounds, and ignores English punctuation. Topic scores and confidence now
+  reflect how many recent replies contain a word, not elapsed time.
+- Added `allowedTopics` for intended stream themes that must not count as topic
+  bias, and `repetitionRoles` to ignore repetition by viewers.
+- Built-in Japanese and English prompts now say what is repeating, quoting up to
+  40 characters from assistant replies only. Custom prompts can opt in with
+  `signalTemplates` and `draftInstruction`. Japanese draft suggestions no longer
+  contain an English sentence.
+- Replaced the basic browser example with Manneri Chat, where Miko looks more
+  bored as the meter rises. Replies are scripted and need no API key.
+
+### Patch Changes
+
+- A repeated pattern stops counting after three different turns by the same
+  role. It stays in `analysis.patterns` and counts again if it returns.
+- Short Japanese messages that share only grammar or a single subject word no
+  longer count as the same message.
+- `enableKeywordAnalysis: false` now disables topic detection.
+- Cached similarities expire on read, so analysis no longer keeps a Node.js
+  process running for up to five minutes.
 
 ## 0.4.0
 

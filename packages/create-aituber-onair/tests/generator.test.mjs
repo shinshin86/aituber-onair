@@ -70,7 +70,7 @@ test('generated templates use published dependency ranges', async () => {
       packageJson.dependencies['@aituber-onair/comment-intelligence'],
       '^0.0.10',
     );
-    assert.equal(packageJson.dependencies['@aituber-onair/manneri'], '^0.4.0');
+    assert.equal(packageJson.dependencies['@aituber-onair/manneri'], '^0.5.0');
     assert.equal(packageJson.dependencies['@aituber-onair/kizuna'], '^0.0.4');
     assert.equal(
       packageJson.dependencies['@aituber-onair/transcription'],
