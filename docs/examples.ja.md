@@ -352,6 +352,8 @@ npm run dev
 
 ## Comment Intelligence サンプル
 
+- [`packages/comment-intelligence/examples/avatar-chat-sample`](../packages/comment-intelligence/examples/avatar-chat-sample):
+  コメントごとの判定理由と、アバターの表情やセリフを確認できるブラウザサンプル。
 - [`packages/comment-intelligence/examples/live-comment-filter-sample`](../packages/comment-intelligence/examples/live-comment-filter-sample):
   LLM に送る前にライブコメントをフィルタリングするブラウザサンプル。
 

@@ -67,6 +67,14 @@ if (selected) {
 }
 ```
 
+## アバターチャット
+
+[Avatar Chat](./examples/avatar-chat-sample/README.ja.md) では、コメントを1件送るたびに、ミコが表情と短いセリフで反応します。判定理由は各コメントの下に表示されます。APIキーなしで試せます。
+
+```bash
+npm -w @aituber-onair/comment-intelligence run example:avatar-chat-sample
+```
+
 ## ライブコメントフィルターサンプル
 
 ルールベースのライブコメントフィルターを試せる小さなブラウザサンプルを含めています。
