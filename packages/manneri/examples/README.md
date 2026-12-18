@@ -2,8 +2,7 @@
 
 ## [Manneri Chat](avatar-chat/README.md)
 
-Chat with Miko using local replies. Watch her expression and the meter
-change as the conversation repeats or moves to a new topic.
+Play the same questions with Manneri off and on. Miko keeps talking about ramen with it off. With it on, a real prompt steers her scripted replies to a new topic.
 
 ```sh
 npm -w @aituber-onair/manneri run example:avatar-chat

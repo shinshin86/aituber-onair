@@ -333,7 +333,7 @@ npm run dev
 ## Manneri Examples
 
 - [`packages/manneri/examples/avatar-chat`](../packages/manneri/examples/avatar-chat):
-  chat with Miko and watch her expression and the meter change as replies repeat.
+  compare scripted replies to the same questions with Manneri off and on. Watch Miko notice repetition and change the subject.
 - [`packages/manneri/examples/draft-review-basic`](../packages/manneri/examples/draft-review-basic):
   check a draft reply for repetition before sending.
 

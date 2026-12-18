@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-ミコと話してみましょう。同じ話が続くとメーターが上がり、ミコが退屈そうな顔になります。
+同じ質問でも、OFFではミコがラーメンの話を続け、ONでは自分で話題を変えます。
 リポジトリのルートで次のコマンドを実行し、Vite が表示する URL を開いてください。
 
 ```sh
@@ -10,15 +10,36 @@ npm ci
 npm -w @aituber-onair/manneri run example:avatar-chat
 ```
 
-- 「同じ話題」を5回押します。質問は変わっても、ミコの返事には毎回ラーメンが出てきます。
-- 「新しい話題」を3回押すとミコが元気を取り戻します。リセットしてから「同じ質問を繰り返す」を3回押すと、返事がまったく同じ場合の判定も試せます。
-- 「デモ再生」は会話を最初から約30秒で再生します。途中で停止して自分で質問を送れます。リセットや言語の切り替えで会話履歴が消えます。
+「デモ再生」を押すと、OFFとONで同じ7問を順に試し、約40秒後に最高点と最終スコアを比較します。
+途中で止めて自分で質問することもできます。OFFとONを切り替えても履歴は残り、次の返事から設定が反映されます。リセットや言語の変更で履歴が消えます。
 
-自由入力にはキーワードに合う返事を選び、該当する語がなければ用意した返事を順に使います。同じ入力には同じ返事を返します。
-APIキーは不要で、外部への通信や音声再生はありません。
+「ラーメンの話になりがちな質問」を続けると、ONではミコが話題を変える直前に、AIへの指示がチャットに表示されます。
+「同じ質問を繰り返す」では、ミコが別の角度から答えます。自由入力にはキーワードに応じた返事か、用意した返事を順に使います。
+返事は台本で、APIキーも外部通信も音声再生も不要です。
 
-短い返事も含めるために `minMessageLength: 0` を指定し、会話履歴を `getStaleness()` に渡します。
-70点以上で「AIへの指示」に `generateDiversificationPrompt()` の結果を表示します。この指示をAIに送信する処理はありません。
+両モードとも `getStaleness(messages)` でミコの返事だけを採点します。話題が変わっても直前の返事が判定に残るので、数回かけてスコアが下がります。
+ONでは、質問を履歴に加えてから次の返事を選ぶ前に判定します。短い返事も含め、デモ中に何度でも判定できるよう待ち時間をゼロにしています。
+実際のLLMを使う場合は、次のように指示を渡せます。
+
+```ts
+import { ManneriDetector, type Message } from '@aituber-onair/manneri';
+
+const detector = new ManneriDetector({
+  language: 'ja',
+  repetitionRoles: ['assistant'],
+  minMessageLength: 0,
+  interventionCooldown: 0,
+});
+
+async function reply(messages: Message[], askLLM: (input: Message[]) => Promise<string>) {
+  const input = [...messages];
+  if (detector.shouldIntervene(messages)) {
+    const { content } = detector.generateDiversificationPrompt(messages);
+    input.unshift({ role: 'system', content });
+  }
+  return askLLM(input);
+}
+```
 
 ビルドには `npm -w @aituber-onair/manneri run example:avatar-chat:build` を使います。
 

@@ -179,11 +179,11 @@ section {
   border: 9px solid transparent;
   border-bottom-color: white;
 }
-[data-level="critical"] #bubble {
+[data-face="critical"] #bubble {
   background: var(--tone);
   color: white;
 }
-[data-level="critical"] #bubble:before {
+[data-face="critical"] #bubble:before {
   border-bottom-color: var(--tone);
 }
 #miko {
@@ -192,11 +192,11 @@ section {
 }
 .stars,
 .dots,
-.puff {
+.drop {
   display: none;
   position: absolute;
 }
-[data-level="fresh"] .stars {
+[data-face="fresh"] .stars {
   display: block;
   color: #ffda44;
   -webkit-text-stroke: 1px white;
@@ -224,7 +224,7 @@ section {
   top: 34%;
   font-size: 25px;
 }
-[data-level="warming"] .dots {
+[data-face="warming"] .dots {
   display: block;
   color: #6253aa;
   right: 13%;
@@ -234,28 +234,59 @@ section {
   font: bold 28px / 1 system-ui;
   border-radius: 16px;
 }
-.puff {
-  width: 15%;
+.drop {
+  width: 7%;
   height: auto;
-  top: 40%;
-  left: 58%;
-  fill: #fff;
-  stroke: #aaa1d6;
-  stroke-width: 2;
+  top: 17%;
+  left: 70%;
+  fill: #57cdf9;
+  stroke: white;
 }
-[data-level="stale"] .puff,
-[data-level="critical"] .puff {
+[data-face="stale"] .drop,
+[data-face="critical"] .drop {
   display: block;
 }
-[data-level="critical"] .puff {
-  width: 23%;
-  top: 44%;
-  left: 55%;
+[data-face="critical"] .drop {
+  width: 10%;
+  left: 67%;
+}
+#switch {
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+  padding: 4px;
+  background: #f1effc;
+  gap: 3px;
+}
+#switch b {
+  font-size: 14px;
+  margin: 0 6px;
+}
+#switch button {
+  border: none;
+  padding: 6px 12px;
+  background: transparent;
+  border-radius: 9px;
+  color: #5d5878;
+}
+#switch [aria-pressed="true"] {
+  color: white;
+  background: #534b71;
+}
+#switch #on[aria-pressed="true"] {
+  background: var(--purple);
+}
+#switch button:disabled {
+  opacity: 1;
+}
+#scripted {
+  color: #625e7a;
+  line-height: 1.3;
 }
 .side {
   display: flex;
   flex-direction: column;
-  height: 368px;
+  height: 402px;
   gap: 10px;
 }
 #meter {
@@ -334,18 +365,79 @@ section {
   border-radius: 16px 4px 16px 16px;
   text-align: left;
 }
-aside {
-  font-size: 14px;
-  padding: 10px 14px;
-  background: #f8f7ff;
-  border-left: 4px solid var(--purple);
-  border-radius: 6px;
-  overflow: auto;
-  max-height: 108px;
+#chat .note {
+  display: block;
+  max-width: 100%;
+  padding: 5px 9px;
+  font-size: 13px;
+  color: #5943bb;
+  background: #f4f1ff;
+  border-left: 3px solid #8977e1;
+  border-radius: 5px;
   overflow-wrap: anywhere;
 }
+#chat .muted {
+  background: #f6f5fa;
+  color: #655f75;
+  border-color: #bdb8d2;
+}
+aside {
+  background: #f3f0ff;
+  border: 1px solid #d9ceff;
+  border-radius: 16px;
+  flex: 1;
+  text-align: center;
+  align-content: center;
+  color: #49389d;
+  font-size: 16px;
+  white-space: pre-wrap;
+  padding: 12px 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.run {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 6px 10px;
+  align-items: center;
+  width: 100%;
+  color: #b8133f;
+  font-size: 15px;
+  text-align: left;
+}
+.run + .run {
+  margin-top: 16px;
+}
+.run.good {
+  color: #08734f;
+}
+.run b {
+  min-width: 44px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: #b8133f;
+  color: #fff;
+  text-align: center;
+}
+.run.good b {
+  background: #08734f;
+}
+.run em {
+  font-style: normal;
+  font-weight: 700;
+}
+.run .track {
+  grid-column: 1 / -1;
+}
+.run .track div {
+  height: 100%;
+  border-radius: inherit;
+  background: currentcolor;
+}
 aside strong {
-  color: #5943bb;
+  display: block;
+  font-size: 20px;
+  margin-bottom: 7px;
 }
 .actions {
   margin: 16px 0 12px;
@@ -396,10 +488,6 @@ aside strong {
   grid-column: 1 / -1;
   font-size: 16px;
 }
-[data-level="critical"] #fresh {
-  outline: 3px solid #14b588;
-  opacity: 1;
-}
 form {
   margin-top: 14px;
 }
@@ -444,14 +532,14 @@ input {
     gap: 9px;
   }
   #scene {
-    height: clamp(155px, 24vh, 224px);
+    height: clamp(155px, 22vh, 224px);
   }
   #bubble {
     font-size: 14px;
     padding: 6px 12px;
   }
   .side {
-    height: 265px;
+    height: 305px;
     gap: 6px;
   }
   #meter {
@@ -490,10 +578,46 @@ input {
   #chat p {
     padding: 5px 9px;
   }
-  aside {
+  #scripted {
+    font-size: 11px;
+  }
+  #switch button {
+    padding: 7px 8px;
+    font-size: 13px;
+  }
+  #switch b {
+    font-size: 13px;
+    margin: 0 2px;
+  }
+  #chat .note {
     font-size: 12px;
-    max-height: 75px;
-    padding: 5px 9px;
+  }
+  #title {
+    font-size: 14px;
+  }
+  #badge {
+    padding: 3px 8px;
+    white-space: nowrap;
+  }
+  aside {
+    font-size: 14px;
+  }
+  aside strong {
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+  aside {
+    padding: 6px 12px;
+  }
+  .run {
+    font-size: 12px;
+    gap: 4px 7px;
+  }
+  .run + .run {
+    margin-top: 8px;
+  }
+  .run b {
+    padding: 1px 7px;
   }
   .actions {
     padding-top: 9px;
@@ -570,8 +694,8 @@ input {
   .stars {
     animation: shine 1.8s ease-in-out infinite alternate;
   }
-  .puff {
-    animation: sigh 2.5s ease-out infinite;
+  .drop {
+    animation: pop .5s;
   }
   .dots {
     animation: pop .45s;
@@ -583,14 +707,6 @@ input {
     animation: shine .4s 6 alternate, shine 1.8s 2.4s infinite alternate;
   }
 
-  [data-level="critical"] #fresh {
-    animation: glow 1s infinite alternate;
-  }
-  @keyframes glow {
-    to {
-      box-shadow: 0 0 0 7px #1bb68233;
-    }
-  }
   @keyframes shine {
     from {
       transform: scale(0.65) rotate(-14deg);
@@ -608,20 +724,6 @@ input {
     }
     70% {
       transform: translateY(2px);
-    }
-  }
-  @keyframes sigh {
-    0% {
-      opacity: 0;
-      transform: scale(0.25);
-    }
-    28%,
-    65% {
-      opacity: 0.95;
-    }
-    100% {
-      transform: translate(42%, 36%) scale(1.15);
-      opacity: 0;
     }
   }
 }
