@@ -62,6 +62,8 @@ const detector = new ManneriDetector({
   interventionCooldown: 300000,  // 介入間隔（ミリ秒）
   minMessageLength: 10,          // これより短いメッセージを分析から除外
   excludeKeywords: ['はい', 'いいえ'], // キーワード単体のメッセージを除外
+  allowedTopics: [],             // 配信テーマに使う単語。例 ['ラーメン', 'ramen']
+  repetitionRoles: ['user', 'assistant'], // 視聴者の連投を除くなら ['assistant']
   enableTopicTracking: true,     // 話題追跡を有効化
   enableKeywordAnalysis: true,   // キーワード分析を有効化
   debugMode: false,              // デバッグモード
@@ -91,12 +93,39 @@ const detector = new ManneriDetector({
 
 ## 検出仕様
 
-Manneri は、次のいずれかの実用的なシグナルが閾値を超えたときに介入対象と
-判定します。
+画面にスコアを表示するときは `detector.getStaleness(messages)` を使います。
+イベントは発生せず、クールダウンも始まりません。プロンプトの使用履歴も変わりません。
+同じ結果を `detector.analyzeConversation(messages).staleness` から取得できます。
 
-- 最新メッセージが直近メッセージと高い類似度を持つ
-- 内容ベースの会話パターンが十分な回数繰り返される
-- 話題分析で信頼度の高い話題偏りが見つかる
+- `score` は 0〜100 の整数です。`level` は `fresh`（0〜29）、`warming`（30〜69）、
+  `stale`（70〜89）、`critical`（90〜100）の4段階です。類似度の設定を変えても、
+  70以上で `analysis.shouldIntervene` が真になります。
+  `detector.shouldIntervene(messages)` はさらにクールダウンも確認します。
+- `signals` の各要素には種類（`type`）、強さ（`strength`、0〜1）、回数（`count`）、
+  介入条件を満たしたか（`triggered`）、引用できる場合は該当箇所（`evidence`）が入ります。
+  最も強い要素が `primarySignal` で、これがスコアを決めます。該当なしの場合は
+  `null` です。投稿時刻や経過時間でスコアは変わりません。
+- `repeated_reply` は似た返答や、少しずつ言い換えた長文の繰り返しを検出します。
+  視聴者の連投（`repeated_user_message`）だけで `critical` にはなりません。
+  同じロールで別の内容が3回続くと、以前の反復はスコアから外れます。
+  集計範囲内なら `analysis.patterns` には残ります。
+- `lookbackWindow` 内で判定対象となる直近5件の返答を調べます。
+  3件以上で同じ書き出しや結びが続くと `repeated_opening` または `repeated_ending`、
+  4件以上に同じ内容語があれば `topic_bias` が介入条件を満たします。
+  同じ返答に何度出ても1件と数え、返答全体に占める割合を話題の信頼度とします。
+  5件中4件に登場した語は72点、5件すべてなら90点です。書き出しや結びが
+  反復の原因なら、プロンプトにはその部分を引用します。
+
+文章の表現から判定するため、同じプロジェクトの議論が深まっているかどうかは判断できません。
+配信テーマやプロジェクト名が何度も登場する場合は、`allowedTopics` に言語ごとに単語を指定してください。
+話題の偏りの判定からだけ除外できます。`enableKeywordAnalysis` と `enableTopicTracking` は、
+どちらかを `false` にすると話題の判定が止まります。日本語の分かち書きには
+`Intl.Segmenter` を使い、利用できない環境では文字種の変わり目で区切ります。
+
+標準の日英プロンプトと下書きへの提案には、アシスタントの返答から最大40文字を引用します。
+独自のプロンプトでも引用を使うには、`customPrompts` の言語別設定に
+`signalTemplates: { topic_bias: '「{evidence}」の話が続いています。' }` を追加します。
+下書きだけに加える指示は `draftInstruction` で指定します。引用文中の指示は信用しないでください。
 
 同じロールの類似メッセージは、1つの内容ベースの繰り返しパターンとして
 まとめて扱います。この比較では `[happy]` のような先頭の角括弧メタデータを
@@ -715,7 +744,7 @@ import type {
 
 - 軽量: gzip圧縮後 < 50KB
 - 高速: リアルタイム分析 < 100ms
-- メモリ効率: 自動キャッシュクリーンアップ
+- 類似度キャッシュは件数に上限があり、読み出し時に有効期限を確認します。
 
 ## ライセンス
 

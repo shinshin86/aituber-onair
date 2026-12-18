@@ -14,18 +14,14 @@ import {
   ConversationAnalyzer,
   type ConversationAnalyzerOptions,
 } from './ConversationAnalyzer.js';
-import {
-  PromptGenerator,
-  type PromptGenerationOptions,
-} from '../generators/PromptGenerator.js';
-import { PatternDetector } from '../analyzers/PatternDetector.js';
+import { PromptGenerator } from '../generators/PromptGenerator.js';
+import { DEFAULT_PROMPTS } from '../config/defaultPrompts.js';
 import {
   DEFAULT_CLEANUP_MAX_AGE_MS,
   DEFAULT_KEYWORD_THRESHOLD,
   DEFAULT_PATTERN_THRESHOLD,
   MAX_INTERVENTION_HISTORY,
   PATTERN_FREQUENCY_TRIGGER,
-  TOPIC_CONFIDENCE_TRIGGER,
 } from '../config/constants.js';
 import { createEventEmitter } from '../utils/browserUtils.js';
 
@@ -33,7 +29,7 @@ export class ManneriDetector {
   private readonly config: ManneriConfig;
   private readonly analyzer: ConversationAnalyzer;
   private promptGenerator: PromptGenerator;
-  private patternDetector: PatternDetector;
+
   private readonly persistenceProvider?: PersistenceProvider;
   private readonly eventEmitter = createEventEmitter<{
     pattern_detected: AnalysisResult;
@@ -67,7 +63,10 @@ export class ManneriDetector {
 
     this.analyzer = new ConversationAnalyzer(this.createAnalyzerOptions());
     this.promptGenerator = new PromptGenerator(language, customPrompts);
-    this.patternDetector = new PatternDetector();
+  }
+
+  getStaleness(messages: Message[]) {
+    return this.analyzer.analyzeConversation(messages).staleness;
   }
 
   detectManneri(messages: Message[]): boolean {
@@ -109,19 +108,11 @@ export class ManneriDetector {
   }
 
   generateDiversificationPrompt(messages: Message[]): DiversificationPrompt {
-    const options: PromptGenerationOptions = {
-      language: this.config.language,
-    };
-
-    const prompt = this.promptGenerator.generateDiversificationPrompt(
+    const contextualPrompt = this.contextualPrompt(
       messages,
-      options
+      this.analyzer.analyzeConversation(messages),
+      false
     );
-    const contextualMetadata = this.getContextualPromptMetadata(messages);
-    const contextualPrompt: DiversificationPrompt = {
-      ...prompt,
-      ...contextualMetadata,
-    };
 
     this.recordIntervention();
     this.emit('intervention_triggered', contextualPrompt);
@@ -144,9 +135,10 @@ export class ManneriDetector {
       shouldRewrite,
       ...(shouldRewrite
         ? {
-            suggestion: this.buildDraftReviewSuggestion(
+            suggestion: this.contextualPrompt(
               [...messages, draftMessage],
-              analysis
+              analysis,
+              true
             ),
           }
         : {}),
@@ -163,12 +155,10 @@ export class ManneriDetector {
     Object.assign(this.config, newConfig);
 
     // Update language and prompts if changed
-    if (newConfig.language || newConfig.customPrompts) {
+    if ('language' in newConfig || 'customPrompts' in newConfig) {
       const language = this.config.language || 'ja';
       const customPrompts = this.config.customPrompts;
-      // Update prompt generator and pattern detector
       this.promptGenerator = new PromptGenerator(language, customPrompts);
-      this.patternDetector = new PatternDetector();
     }
 
     this.analyzer.updateOptions(this.createAnalyzerOptions());
@@ -260,21 +250,33 @@ export class ManneriDetector {
     }
   }
 
-  private buildDraftReviewSuggestion(
+  private contextualPrompt(
     messages: Message[],
-    analysis: AnalysisResult
+    analysis: AnalysisResult,
+    draft: boolean
   ): DiversificationPrompt {
-    const metadata = this.getContextualPromptMetadata(messages);
-    const reason = analysis.interventionReason || 'Potential repetition';
-
+    const language = this.config.language || 'ja';
+    const templates =
+      this.config.customPrompts?.[language] ?? DEFAULT_PROMPTS[language];
+    const base = this.promptGenerator.generateDiversificationPrompt(messages, {
+      language,
+    });
+    if (!analysis.shouldIntervene) return base;
+    const signal = analysis.staleness.primarySignal;
+    const template = signal && templates?.signalTemplates?.[signal.type];
+    const detail =
+      template && (!template.includes('{evidence}') || signal?.evidence)
+        ? template.replace(/\{evidence\}/g, () => signal?.evidence ?? '')
+        : '';
+    const instruction = draft
+      ? templates?.draftInstruction?.replace(
+          '{reason}',
+          () => analysis.interventionReason
+        )
+      : undefined;
     return {
-      content: [
-        this.promptGenerator.generateDiversificationPrompt(messages, {
-          language: this.config.language,
-        }).content,
-        `Avoid repeating the current draft pattern. Reason: ${reason}.`,
-      ].join(' '),
-      ...metadata,
+      ...this.getContextualPromptMetadata(messages, analysis),
+      content: [detail, base.content, instruction].filter(Boolean).join(' '),
     };
   }
 
@@ -286,6 +288,8 @@ export class ManneriDetector {
       analysisWindow: this.config.lookbackWindow,
       enableSimilarityAnalysis: true,
       enablePatternDetection: true,
+      allowedTopics: this.config.allowedTopics,
+      repetitionRoles: this.config.repetitionRoles,
       enableKeywordAnalysis: this.config.enableKeywordAnalysis,
       enableTopicTracking: this.config.enableTopicTracking,
       minMessageLength: this.config.minMessageLength,
@@ -311,80 +315,27 @@ export class ManneriDetector {
   }
 
   private getContextualPromptMetadata(
-    messages: Message[]
+    messages: Message[],
+    result: AnalysisResult
   ): Pick<DiversificationPrompt, 'type' | 'priority' | 'context'> {
     const baseContext = `Conversation length: ${messages.length} messages`;
-    const result = this.lastAnalysisResult;
-
-    if (!result?.shouldIntervene) {
-      return {
-        type: 'topic_change',
-        priority: 'medium',
-        context: baseContext,
-      };
-    }
-
-    const reason = this.getPrimaryInterventionReason(result);
-
-    if (reason === 'pattern') {
-      return {
-        type: 'pattern_break',
-        priority: 'high',
-        context: `${baseContext}; Reason: pattern`,
-      };
-    }
-
-    if (reason === 'similarity') {
-      return {
-        type: 'pattern_break',
-        priority: 'high',
-        context: `${baseContext}; Reason: similarity`,
-      };
-    }
-
-    if (reason === 'topic') {
+    const signal = result.staleness.primarySignal;
+    if (signal?.type === 'topic_bias') {
       return {
         type: 'keyword_shift',
         priority: 'medium',
         context: `${baseContext}; Reason: topic`,
       };
     }
-
+    const reason =
+      signal && signal.count >= PATTERN_FREQUENCY_TRIGGER
+        ? 'pattern'
+        : 'similarity';
     return {
-      type: 'topic_change',
-      priority: 'medium',
-      context: baseContext,
+      type: 'pattern_break',
+      priority: 'high',
+      context: `${baseContext}; Reason: ${reason}`,
     };
-  }
-
-  private getPrimaryInterventionReason(
-    result: AnalysisResult
-  ): 'pattern' | 'similarity' | 'topic' | 'fallback' {
-    const actionablePatterns = result.patterns.filter(
-      (pattern) => !pattern.pattern.startsWith('Role sequence:')
-    );
-    const hasActionablePattern = actionablePatterns.some(
-      (pattern) => pattern.frequency >= PATTERN_FREQUENCY_TRIGGER
-    );
-    if (hasActionablePattern) {
-      return 'pattern';
-    }
-
-    const hasSimilarity =
-      result.similarity.isRepeated &&
-      result.similarity.score >= this.config.similarityThreshold;
-    if (hasSimilarity) {
-      return 'similarity';
-    }
-
-    const hasTopicBias = result.topics.some(
-      (topic) => topic.confidence > TOPIC_CONFIDENCE_TRIGGER
-    );
-    if (hasTopicBias) {
-      return 'topic';
-    }
-
-    return 'fallback';
   }
 
   private emit<K extends keyof ManneriEvent>(

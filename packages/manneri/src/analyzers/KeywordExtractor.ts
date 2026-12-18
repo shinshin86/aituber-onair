@@ -10,12 +10,9 @@ import {
   MAX_KEYWORDS,
   MAX_RELATED_KEYWORDS,
   MAX_TOPIC_CLUSTERS,
-  PERSISTENCE_WINDOW_MS,
-  RECENCY_WINDOW_MS,
-  SEMANTIC_SIMILARITY_THRESHOLD,
   TOP_KEYWORDS_LIMIT,
 } from '../config/constants.js';
-import { tokenize, extractKeywords } from '../utils/textUtils.js';
+import { topicWords, extractKeywords } from '../utils/textUtils.js';
 import { measurePerformance } from '../utils/browserUtils.js';
 
 export interface KeywordFrequency {
@@ -96,11 +93,7 @@ export class KeywordExtractor {
           if (!data) continue;
           data.frequency++;
           data.lastSeen = Math.max(data.lastSeen, timestamp);
-          data.score = this.calculateKeywordScore(
-            data.frequency,
-            data.firstSeen,
-            data.lastSeen
-          );
+          data.score = data.frequency;
 
           if (data.contexts.length < MAX_CONTEXTS_PER_KEYWORD) {
             const context = message.content.substring(0, this.maxContextLength);
@@ -161,42 +154,45 @@ export class KeywordExtractor {
   }
 
   analyzeTopicClusters(messages: Message[]): TopicCluster[] {
-    const keywordFrequencies = this.analyzeKeywordFrequencies(messages);
     const clusters = new Map<string, TopicCluster>();
-
-    for (const message of messages) {
-      const keywords = this.extractKeywordsFromMessage(message);
-      const timestamp = message.timestamp || Date.now();
-
-      for (const keyword of keywords) {
-        const relatedKeywords = this.findRelatedKeywords(
-          keyword,
-          keywordFrequencies
-        );
-        const clusterId = this.generateClusterId(relatedKeywords);
-
-        if (clusters.has(clusterId)) {
-          const cluster = clusters.get(clusterId);
-          if (!cluster) continue;
-          cluster.messageCount++;
-          cluster.lastMessage = Math.max(cluster.lastMessage, timestamp);
-          cluster.score = this.calculateClusterScore(cluster);
-        } else {
-          clusters.set(clusterId, {
-            id: clusterId,
-            keywords: relatedKeywords,
-            score: 1,
-            messageCount: 1,
-            firstMessage: timestamp,
-            lastMessage: timestamp,
-          });
-        }
+    const wordsByTurn = messages.map(
+      (message) => new Set(topicWords(message.content, this.options))
+    );
+    wordsByTurn.forEach((words, index) => {
+      const time = messages[index].timestamp ?? 0;
+      for (const word of words) {
+        const cluster = clusters.get(word) ?? {
+          id: word,
+          keywords: [word],
+          score: 0,
+          messageCount: 0,
+          firstMessage: time,
+          lastMessage: time,
+        };
+        cluster.score = ++cluster.messageCount;
+        cluster.lastMessage = time;
+        clusters.set(word, cluster);
       }
-    }
-
-    return Array.from(clusters.values())
+    });
+    const top = [...clusters.values()]
       .sort((a, b) => b.score - a.score)
       .slice(0, MAX_TOPIC_CLUSTERS);
+    // Related words share turns. They never inflate the head word's count.
+    for (const cluster of top) {
+      cluster.keywords.push(
+        ...top
+          .filter(
+            (other) =>
+              other !== cluster &&
+              wordsByTurn.filter(
+                (words) => words.has(cluster.id) && words.has(other.id)
+              ).length >= 2
+          )
+          .slice(0, MAX_RELATED_KEYWORDS - 1)
+          .map((other) => other.id)
+      );
+    }
+    return top;
   }
 
   getTopicInfo(messages: Message[]): TopicInfo[] {
@@ -205,7 +201,7 @@ export class KeywordExtractor {
     return clusters.map((cluster) => ({
       keywords: cluster.keywords,
       score: cluster.score,
-      confidence: Math.min(cluster.score / 10, 1.0),
+      confidence: cluster.messageCount / messages.length,
     }));
   }
 
@@ -248,73 +244,6 @@ export class KeywordExtractor {
     }
 
     return repeatedKeywords.sort((a, b) => b.density - a.density);
-  }
-
-  private calculateKeywordScore(
-    frequency: number,
-    firstSeen: number,
-    lastSeen: number
-  ): number {
-    const recencyFactor = 1 - (Date.now() - lastSeen) / RECENCY_WINDOW_MS;
-    const persistenceFactor = (lastSeen - firstSeen) / PERSISTENCE_WINDOW_MS;
-
-    return (
-      frequency *
-      (1 + Math.max(0, recencyFactor)) *
-      (1 + Math.min(1, persistenceFactor / 24))
-    );
-  }
-
-  private findRelatedKeywords(
-    keyword: string,
-    frequencies: KeywordFrequency[]
-  ): string[] {
-    const related = [keyword];
-
-    for (const freq of frequencies) {
-      if (freq.keyword !== keyword && freq.frequency > 1) {
-        const similarity = this.calculateSemanticSimilarity(
-          keyword,
-          freq.keyword
-        );
-        if (similarity > SEMANTIC_SIMILARITY_THRESHOLD) {
-          related.push(freq.keyword);
-        }
-      }
-    }
-
-    return related.slice(0, MAX_RELATED_KEYWORDS);
-  }
-
-  private calculateSemanticSimilarity(word1: string, word2: string): number {
-    const tokens1 = tokenize(word1, this.options);
-    const tokens2 = tokenize(word2, this.options);
-
-    if (tokens1.length === 0 || tokens2.length === 0) return 0;
-
-    const set1 = new Set(tokens1);
-    const set2 = new Set(tokens2);
-
-    const intersection = new Set([...set1].filter((x) => set2.has(x)));
-    const union = new Set([...set1, ...set2]);
-
-    return intersection.size / union.size;
-  }
-
-  private generateClusterId(keywords: string[]): string {
-    return keywords.sort().join('|');
-  }
-
-  private calculateClusterScore(cluster: TopicCluster): number {
-    const keywordCount = cluster.keywords.length;
-    const messageCount = cluster.messageCount;
-    const timeSpan = cluster.lastMessage - cluster.firstMessage;
-
-    return (
-      keywordCount *
-      messageCount *
-      (1 + Math.min(1, timeSpan / PERSISTENCE_WINDOW_MS))
-    );
   }
 
   private calculateKeywordDensity(

@@ -18,7 +18,8 @@ import { measurePerformance } from '../utils/browserUtils.js';
 
 export class SimilarityAnalyzer {
   private readonly options: TextAnalysisOptions;
-  private readonly cache: Map<string, number> = new Map();
+  private readonly cache: Map<string, { value: number; expires: number }> =
+    new Map();
   private readonly cacheTimeout: number = CACHE_TTL_MS;
   private cacheHits = 0;
   private cacheMisses = 0;
@@ -38,9 +39,9 @@ export class SimilarityAnalyzer {
     const cacheKey = this.getCacheKey(text1, text2);
 
     const cached = this.cache.get(cacheKey);
-    if (cached !== undefined) {
+    if (cached && cached.expires > Date.now()) {
       this.cacheHits++;
-      return cached;
+      return cached.value;
     }
 
     this.cacheMisses++;
@@ -217,11 +218,7 @@ export class SimilarityAnalyzer {
   }
 
   private setCacheValue(key: string, value: number): void {
-    this.cache.set(key, value);
-
-    setTimeout(() => {
-      this.cache.delete(key);
-    }, this.cacheTimeout);
+    this.cache.set(key, { value, expires: Date.now() + this.cacheTimeout });
 
     if (this.cache.size > MAX_CACHE_SIZE) {
       const keysToDelete = Array.from(this.cache.keys()).slice(
@@ -246,6 +243,10 @@ export class SimilarityAnalyzer {
     hits: number;
     misses: number;
   } {
+    const now = Date.now();
+    for (const [key, entry] of this.cache) {
+      if (entry.expires <= now) this.cache.delete(key);
+    }
     const total = this.cacheHits + this.cacheMisses;
 
     return {

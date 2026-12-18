@@ -1,9 +1,12 @@
+import type { SignalType } from './index.js';
 /**
  * Prompt template types for intervention
  */
 
 export interface PromptTemplates {
   intervention: string[];
+  signalTemplates?: Partial<Record<SignalType, string>>;
+  draftInstruction?: string;
   interventionReasons?: {
     similarityHigh: string;
     patternRepetition: string;

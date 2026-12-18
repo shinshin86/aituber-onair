@@ -16,6 +16,8 @@ export interface ManneriConfig {
   excludeKeywords: string[];
   enableTopicTracking: boolean;
   enableKeywordAnalysis: boolean;
+  allowedTopics?: string[];
+  repetitionRoles?: Message['role'][];
   debugMode: boolean;
   // Language and prompt settings
   language?: string;
@@ -50,7 +52,27 @@ export interface DraftReviewResult {
   suggestion?: DiversificationPrompt;
 }
 
+export type SignalType =
+  | 'repeated_reply'
+  | 'repeated_opening'
+  | 'repeated_ending'
+  | 'topic_bias'
+  | 'repeated_user_message';
+export interface StalenessSignal {
+  type: SignalType;
+  strength: number;
+  count: number;
+  evidence?: string;
+  triggered: boolean;
+}
+export interface Staleness {
+  score: number;
+  level: 'fresh' | 'warming' | 'stale' | 'critical';
+  primarySignal: StalenessSignal | null;
+  signals: StalenessSignal[];
+}
 export interface AnalysisResult {
+  staleness: Staleness;
   similarity: SimilarityResult;
   topics: TopicInfo[];
   patterns: ConversationPattern[];
