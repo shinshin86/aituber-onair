@@ -329,6 +329,22 @@ export function calculateTextSimilarity(
   return compareTexts(prepareText(text1, options), prepareText(text2, options));
 }
 
+function characterGrams(text: string, n: number): Set<string> {
+  const set = new Set<string>();
+  for (let i = 0; i <= text.length - n; i++) set.add(text.slice(i, i + n));
+  return set;
+}
+
+// Two short questions can name the same subject and still ask different things.
+function sharesOnlySubject(a: PreparedText, b: PreparedText): boolean {
+  const shared = a.contentWords.filter((word) => b.contentWords.includes(word));
+  if (new Set(shared).size !== 1) return false;
+  const [restA, restB] = [a, b].map((text) =>
+    characterGrams(text.compact.split(shared[0]).join(' '), 2)
+  );
+  return restA.size > 0 && restB.size > 0 && overlap(restA, restB) === 0;
+}
+
 // A pattern scan can compare each turn to every other turn. Build each
 // vocabulary and character index once per scan, not once per pair.
 export function prepareText(
@@ -348,12 +364,7 @@ export function prepareText(
   const terms = new Map<string, number>();
   for (const word of tokens) terms.set(word, (terms.get(word) ?? 0) + 1);
   const norm = Math.sqrt([...terms.values()].reduce((n, v) => n + v * v, 0));
-  const grams = (n: number) => {
-    const set = new Set<string>();
-    for (let i = 0; i <= compact.length - n; i++)
-      set.add(compact.slice(i, i + n));
-    return set;
-  };
+  const grams = (n: number) => characterGrams(compact, n);
   return {
     normalized,
     compact,
@@ -369,12 +380,14 @@ export function prepareText(
 
 type PreparedText = ReturnType<typeof prepareText>;
 
-function overlap(a: Set<string>, b: Set<string>): number {
-  if (a.size > b.size) return overlap(b, a);
+function overlap(a: Set<string>, b: Set<string>, containment = true): number {
+  if (a.size > b.size) return overlap(b, a, containment);
   if (!a.size) return 0;
   let shared = 0;
   for (const gram of a) if (b.has(gram)) shared++;
-  return shared / (a.size >= 3 ? a.size : a.size + b.size - shared);
+  return (
+    shared / (containment && a.size >= 3 ? a.size : a.size + b.size - shared)
+  );
 }
 
 export function compareTexts(a: PreparedText, b: PreparedText): number {
@@ -392,9 +405,11 @@ export function compareTexts(a: PreparedText, b: PreparedText): number {
       overlap(a.trigrams, b.trigrams)
     );
     // A shared grammatical ending alone is weak evidence for short replies.
-    if (
+    const short =
       Math.max(a.compact.length, b.compact.length) <=
-        JAPANESE_SHORT_REPEATED_MAX_LENGTH &&
+      JAPANESE_SHORT_REPEATED_MAX_LENGTH;
+    if (
+      short &&
       !a.compact.includes(b.compact) &&
       !b.compact.includes(a.compact) &&
       !a.contentWords.some((word) => b.contentWords.includes(word)) &&
@@ -405,6 +420,11 @@ export function compareTexts(a: PreparedText, b: PreparedText): number {
       )
     )
       return 0;
+    if (short && sharesOnlySubject(a, b))
+      return Math.max(
+        overlap(a.bigrams, b.bigrams, false),
+        overlap(a.trigrams, b.trigrams, false)
+      );
     // A single segmented word in common does not make whole replies equal.
     if (Math.min(a.length, b.length) < SHORT_TEXT_TOKEN_LIMIT) return chars;
     return Math.max(chars, wordSimilarity(a, b));

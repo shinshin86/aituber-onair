@@ -138,3 +138,21 @@ describe('phrase attribution', () => {
     );
   });
 });
+
+describe('short Japanese viewer messages', () => {
+  const viewer = (lines: string[]): Message[] =>
+    lines.map((content) => ({ role: 'user', content }));
+  it.each([
+    [['ラーメン好き？', 'ラーメンの具は？', '有名なラーメンは？']],
+    [['京都は寒い？', '京都のおすすめは？', '次は京都に行くの？']],
+  ])('keeps different questions about one subject apart: %s', (lines) => {
+    expect(detector().detectManneri(viewer(lines))).toBe(false);
+  });
+  it.each([
+    [['かわいい', 'かわいいね', 'かわいい！']],
+    [['次へ進もう', 'うん、次へ進もう', '次へ進もうよ']],
+    [['ラーメン食べたい', 'ラーメン食べたいな', 'ラーメンが食べたい']],
+  ])('still groups repeated requests: %s', (lines) => {
+    expect(detector().detectManneri(viewer(lines))).toBe(true);
+  });
+});

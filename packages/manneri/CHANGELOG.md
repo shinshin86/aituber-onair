@@ -12,6 +12,8 @@
   Keep it in the analysis window and count it again if it returns.
   Weak matches in short Japanese messages now require shared content to
   avoid treating common grammar as repetition.
+- Short Japanese messages that only name the same subject, such as different
+  questions about ramen, no longer count as the same message.
 - Include bounded assistant evidence in built-in Japanese and English
   prompts. Added optional `signalTemplates` and `draftInstruction`.
 - Recognize single-kanji nouns and mixed-script Japanese compounds in topic
