@@ -6,6 +6,8 @@
 
 [日本語版README](README.ja.md) | [English README](README.md)
 
+Try [Manneri Chat](examples/avatar-chat/README.md) to see how repetition changes Miko’s expression and the meter.
+
 ## Features
 
 - 🔍 **Conversation Similarity Analysis**: Calculate text similarity to detect repetitive patterns

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Replaced the basic browser example with Manneri Chat. Try scripted replies,
+  a live staleness meter, Miko’s reactions and a guided demo in English or Japanese.
+
 - Added `analysis.staleness`, `getStaleness()`, `allowedTopics` and
   `repetitionRoles`. Repeated openings, endings, sustained long replies and
   topics missed by earlier releases can now trigger an intervention.
