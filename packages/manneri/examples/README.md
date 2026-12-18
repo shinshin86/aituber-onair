@@ -1,18 +1,18 @@
 # @aituber-onair/manneri Examples
 
-## Browser Basic
+## [Manneri Chat](avatar-chat/README.md)
 
-Simple browser UI for trying conversation repetition detection, contextual
-diversification prompts, and analyzer statistics.
+Chat with Miko using local replies. Watch her expression and the meter
+change as the conversation repeats or moves to a new topic.
 
 ```sh
-npm -w @aituber-onair/manneri run example:browser-basic
+npm -w @aituber-onair/manneri run example:avatar-chat
 ```
 
 Build the example:
 
 ```sh
-npm -w @aituber-onair/manneri run example:browser-basic:build
+npm -w @aituber-onair/manneri run example:avatar-chat:build
 ```
 
 ## Draft Review Basic

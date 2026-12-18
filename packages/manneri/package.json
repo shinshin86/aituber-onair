@@ -9,8 +9,8 @@
   "files": ["dist", "README.md"],
   "scripts": {
     "build": "tsc --project tsconfig.json",
-    "example:browser-basic": "vite --host 127.0.0.1 examples/browser-basic",
-    "example:browser-basic:build": "vite build examples/browser-basic",
+    "example:avatar-chat": "vite --host 127.0.0.1 examples/avatar-chat",
+    "example:avatar-chat:build": "vite build examples/avatar-chat",
     "example:draft-review": "vite --host 127.0.0.1 examples/draft-review-basic",
     "example:draft-review:build": "vite build examples/draft-review-basic",
     "typecheck": "tsc --noEmit",
@@ -44,6 +44,7 @@
     "@types/node": "^18.15.0",
     "@vitest/coverage-v8": "^1.3.1",
     "jsdom": "^22.1.0",
+    "mesh-avatar": "^0.2.0",
     "typescript": "^5.0.0",
     "vite": "^5.4.21",
     "vitest": "^1.3.1"

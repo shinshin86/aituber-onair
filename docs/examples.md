@@ -332,9 +332,10 @@ npm run dev
 
 ## Manneri Examples
 
-- [`packages/manneri/examples/browser-basic`](../packages/manneri/examples/browser-basic):
-  browser example for trying conversation pattern detection without connecting
-  to an LLM.
+- [`packages/manneri/examples/avatar-chat`](../packages/manneri/examples/avatar-chat):
+  chat with Miko and watch her expression and the meter change as replies repeat.
+- [`packages/manneri/examples/draft-review-basic`](../packages/manneri/examples/draft-review-basic):
+  check a draft reply for repetition before sending.
 
 ## Kizuna Examples
 

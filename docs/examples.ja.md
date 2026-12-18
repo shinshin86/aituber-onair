@@ -330,8 +330,10 @@ npm run dev
 
 ## Manneri サンプル
 
-- [`packages/manneri/examples/browser-basic`](../packages/manneri/examples/browser-basic):
-  LLM に接続せず会話パターン検出を試せるブラウザサンプル。
+- [`packages/manneri/examples/avatar-chat`](../packages/manneri/examples/avatar-chat):
+  会話の繰り返しをメーターとミコの表情で確認できます。
+- [`packages/manneri/examples/draft-review-basic`](../packages/manneri/examples/draft-review-basic):
+  送信前に下書きの繰り返しを確認できます。
 
 ## Kizuna サンプル
 
