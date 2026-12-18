@@ -310,15 +310,20 @@ does not guarantee better Japanese understanding or faster spoken responses.
 | [`openrouter`](https://openrouter.ai/docs/guides/features/decisions) | `Authorization: Bearer <apiKey>` | `~typesafe/jev-latest` | `https://openrouter.ai/api/alpha/decisions` | Not set | 50 / 50 | alpha |
 | [`microsoft`](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-microsoft-decision) | `api-key: <apiKey>` or `Authorization: Bearer <bearerToken>` | Required deployment name; no default | `<endpoint>/providers/microsoft/v1/systemone` | Not set | 50 / 50 | GA (Microsoft-Decision-1.1) |
 | [`liquid`](https://docs.liquid.ai/api/reference/decision-models/make-decisions) | `Authorization: Bearer <apiKey>` | `d1.1` | `https://api.liquid.ai/decisions/v1/systemone` | 128 | 42 / 18 | Published API; GA/Beta label not stated |
-| [`google`](https://aistudio.google.com/api-reference/decisions/create-decision.md) | `x-goog-api-key: <apiKey>` | `gemini-decision-1` | `https://generativelanguage.googleapis.com/v1beta/decisions` | 1,000 | 333 / 142 | Beta |
+| [`google`](https://aistudio.google.com/api-reference/decisions/create-decision.md) | `x-goog-api-key: <apiKey>` | `gemini-decision-2` | `https://generativelanguage.googleapis.com/v1beta/decisions` | 1,000 | 333 / 142 | Beta |
 | [`openai`](https://developers.openai.com/api/docs/guides/decisions) | `Authorization: Bearer <apiKey>` | `gpt-6-luna` | `https://api.openai.com/v1/decisions` | 400 | 133 / 57 | GA |
 | [`cloudflare`](https://developers.cloudflare.com/workers-ai/models/clef/) | REST: `Authorization: Bearer <apiKey>`; binding: none | `clef` | REST: `https://api.cloudflare.com/client/v4/accounts/<accountId>/ai/run/@cf/cloudflare/<model>`; binding: `run('@cf/cloudflare/<model>', body)` | 64 | 21 / 9 | Listed models; GA/Beta label not stated |
 
 Availability labels describe the upstream API/model, not this integration's
-verification level. The linked official references were checked on 2026-11-19;
-where they do not explicitly label GA/Beta, the table leaves that distinction
-unspecified. A question cap of "Not set" means this adapter enforces only its existing
+verification level. We checked the Google documentation on 2026-12-17 and
+the other references on 2026-11-19. Where they do not explicitly label GA/Beta,
+the table leaves that distinction unspecified. A question cap of "Not set" means this adapter enforces only its existing
 50-comment cap; it does not mean the service has unlimited input capacity.
+
+Gemini Decision 2 [calibrates probabilities differently from Decision 1](https://aistudio.google.com/docs/decisions-api#calibration-migration).
+When switching, retune `minConfidence`, `moderatorThreshold`, and `signalThreshold`
+using labeled comments. To keep the previous behavior, set
+`model: 'gemini-decision-1'` in the Google provider options.
 
 For APIs with a question cap, the adapter reserves **3 questions per comment**, or
 **7 with `responsePlan` enabled**, even when some context-dependent questions will

@@ -50,7 +50,7 @@ const settings: Record<
   google: {
     options: {},
     endpoint: 'https://generativelanguage.googleapis.com/v1beta/decisions',
-    model: 'gemini-decision-1',
+    model: 'gemini-decision-2',
     label: 'Google',
     header: 'x-goog-api-key',
   },
@@ -160,7 +160,12 @@ describe.each(transports)('%s Decisions HTTP transport', (transport) => {
   });
 
   it('honors a model override', async () => {
-    const model = transport === 'cloudflare' ? 'clef-flash' : 'custom-model';
+    const model =
+      transport === 'cloudflare'
+        ? 'clef-flash'
+        : transport === 'google'
+          ? 'gemini-decision-1'
+          : 'custom-model';
     const { provider, fetchFn } = setup(transport, { model });
     await provider.analyze(decisionInput);
     expect(JSON.parse(fetchFn.mock.calls[0][1]?.body as string).model).toBe(
