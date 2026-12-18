@@ -1,5 +1,26 @@
 # @aituber-onair/manneri
 
+## Unreleased
+
+- Added `analysis.staleness`, `getStaleness()`, `allowedTopics` and
+  `repetitionRoles`. Repeated openings, endings, sustained long replies and
+  topics missed by earlier releases can now trigger an intervention.
+- Segment Japanese words and strip English punctuation. Topic bias counts
+  assistant replies containing a word independently of time. Disabling keyword
+  analysis now disables topic bias.
+- Stop scoring a repeated pattern after three fresh turns of the same role.
+  Keep it in the analysis window and count it again if it returns.
+  Weak matches in short Japanese messages now require shared content to
+  avoid treating common grammar as repetition.
+- Short Japanese messages that only name the same subject, such as different
+  questions about ramen, no longer count as the same message.
+- Include bounded assistant evidence in built-in Japanese and English
+  prompts. Added optional `signalTemplates` and `draftInstruction`.
+- Recognize single-kanji nouns and mixed-script Japanese compounds in topic
+  analysis. A topic shared by all five replies now reaches critical. Prefer
+  shared phrase evidence and localize Japanese draft instructions.
+- Expire similarity cache entries on read without scheduling timers.
+
 ## 0.4.0
 
 ### Minor Changes

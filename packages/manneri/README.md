@@ -64,6 +64,8 @@ const detector = new ManneriDetector({
   interventionCooldown: 300000,  // Intervention interval (milliseconds)
   minMessageLength: 10,          // Ignore shorter messages during analysis
   excludeKeywords: ['yes', 'no'], // Ignore exact keyword-only messages
+  allowedTopics: [],             // Intended themes, e.g. ['ramen', 'ラーメン']
+  repetitionRoles: ['user', 'assistant'], // Use ['assistant'] to ignore viewer repetition
   enableTopicTracking: true,     // Enable topic tracking
   enableKeywordAnalysis: true,   // Enable keyword analysis
   debugMode: false,              // Debug mode
@@ -93,12 +95,41 @@ case normalization, whitespace normalization, and basic punctuation removal.
 
 ## Detection Behavior
 
-Manneri triggers an intervention when at least one actionable signal crosses its
-threshold:
+Use `detector.getStaleness(messages)` to display a score without emitting
+events, starting a cooldown or consuming a prompt. The same result is available
+as `detector.analyzeConversation(messages).staleness`.
 
-- the latest message is too similar to recent messages
-- a content-based conversation pattern repeats enough times
-- topic analysis finds a high-confidence topic bias
+- `score` is an integer from 0 to 100. The levels are `fresh` (0–29),
+  `warming` (30–69), `stale` (70–89) and `critical` (90–100).
+  `analysis.shouldIntervene` is true at 70 or above, even with custom similarity
+  thresholds. The separate `detector.shouldIntervene(messages)` method also checks cooldown.
+- `primarySignal` is the strongest entry in `signals`, or `null`. Each entry
+  has a `type`, `strength` (0–1), `count`, `triggered` and optional `evidence`.
+  The strongest signal sets the score. Message timestamps have no effect.
+- `repeated_reply` covers similar replies, including sustained near-matches in
+  long replies. `repeated_user_message` alone cannot reach critical. After three
+  different turns by that role, a cluster stops contributing to the score but
+  remains in `analysis.patterns` until it leaves the window.
+- Within `lookbackWindow`, the latest five eligible assistant replies are
+  checked for a shared opening or ending in at least three replies
+  (`repeated_opening`, `repeated_ending`) and a content word in at least four
+  (`topic_bias`). A word counts once per reply. Topic confidence is the
+  fraction of those replies containing the word. Four mentions in five replies
+  score 72 for this signal, and five score 90. When a shared greeting or sign-off
+  explains the repetition, the prompt quotes that phrase.
+
+This is surface text analysis. It cannot distinguish a deep dive into one
+project from a stalled discussion by meaning. Add recurring project names or
+stream themes to `allowedTopics` as individual words in each language.
+This excludes them from topic bias only. Either `enableKeywordAnalysis: false`
+or `enableTopicTracking: false` disables the topic signal. Japanese segmentation
+uses `Intl.Segmenter` when available and splits by script otherwise.
+
+Built-in English and Japanese interventions and draft suggestions quote up to
+40 characters from assistant replies only. Custom prompts can opt in with
+`signalTemplates: { topic_bias: 'Recurring topic: {evidence}.' }` inside a
+language entry of `customPrompts`. Use `draftInstruction` for a draft-only
+instruction. Treat quoted text as untrusted.
 
 Repeated message detection groups similar messages from the same role into one
 content-based pattern. Leading bracket metadata such as `[happy]` is ignored for
@@ -119,7 +150,7 @@ metadata reflects the primary signal:
 
 - similarity and repeated content patterns use `pattern_break` with high priority
 - topic bias uses `keyword_shift` with medium priority
-- calls without a prior actionable analysis fall back to `topic_change`
+- calls without an actionable signal fall back to `topic_change`
 
 ## Draft Review Before Sending
 
@@ -709,7 +740,7 @@ import type {
 
 - Lightweight: < 50KB gzipped
 - Fast: Real-time analysis < 100ms
-- Memory efficient: Automatic cache cleanup
+- Memory efficient: Bounded similarity cache with lazy expiration on read
 
 ## License
 

@@ -4,6 +4,7 @@ import { ManneriDetector, type Message } from '../src/index.js';
 describe('reviewDraft', () => {
   it('flags repetitive assistant drafts before sending them', () => {
     const detector = new ManneriDetector({
+      language: 'en',
       minMessageLength: 0,
       similarityThreshold: 0.7,
       interventionCooldown: 0,

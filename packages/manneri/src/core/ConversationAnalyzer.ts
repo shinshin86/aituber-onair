@@ -1,7 +1,9 @@
+import { measureStaleness, RECENT_REPLIES } from './staleness.js';
 import type {
   Message,
   AnalysisResult,
   SimilarityResult,
+  StalenessSignal,
   TopicInfo,
   ConversationPattern,
   TextAnalysisOptions,
@@ -15,8 +17,6 @@ import {
   DEFAULT_KEYWORD_THRESHOLD,
   DEFAULT_PATTERN_THRESHOLD,
   LOOP_DETECTION_THRESHOLD,
-  PATTERN_FREQUENCY_TRIGGER,
-  TOPIC_CONFIDENCE_TRIGGER,
 } from '../config/constants.js';
 import { DEFAULT_PROMPTS } from '../config/defaultPrompts.js';
 import {
@@ -51,6 +51,8 @@ export interface ConversationAnalyzerOptions {
   minMessageLength: number;
   excludeKeywords: string[];
   textAnalysisOptions: Partial<TextAnalysisOptions>;
+  allowedTopics?: string[];
+  repetitionRoles?: Message['role'][];
   language?: string;
   customPrompts?: LocalizedPromptOverrides;
 }
@@ -100,30 +102,42 @@ export class ConversationAnalyzer {
         this.getAnalysisWindow(messages)
       );
 
+      const roles = this.options.repetitionRoles ?? ['user', 'assistant'];
+      const turns = analysisWindow.filter((m) => roles.includes(m.role));
       const similarity = this.options.enableSimilarityAnalysis
-        ? this.analyzeSimilarity(analysisWindow)
+        ? this.analyzeSimilarity(turns)
         : this.createEmptySimilarityResult();
 
       const topics = this.options.enableTopicTracking
-        ? this.analyzeTopics(analysisWindow)
+        ? this.analyzeTopics(
+            turns.filter((m) => m.role === 'assistant').slice(-RECENT_REPLIES)
+          )
         : [];
 
       const patterns = this.options.enablePatternDetection
-        ? this.analyzePatterns(analysisWindow)
+        ? this.analyzePatterns(turns)
         : [];
 
-      const shouldIntervene = this.shouldIntervene(
+      const staleness = measureStaleness(
+        turns,
         similarity,
+        patterns,
         topics,
-        patterns
+        this.options.enableSimilarityAnalysis
+          ? this.similarityAnalyzer
+          : undefined,
+        this.options.similarityThreshold,
+        this.options.enablePatternDetection
       );
+      const shouldIntervene = staleness.primarySignal?.triggered ?? false;
       const interventionReason = this.getInterventionReason(
         similarity,
         topics,
-        patterns
+        staleness.signals
       );
 
       return {
+        staleness,
         similarity,
         topics,
         patterns,
@@ -188,11 +202,20 @@ export class ConversationAnalyzer {
   }
 
   private analyzeTopics(messages: Message[]): TopicInfo[] {
-    if (!this.options.enableTopicTracking || messages.length === 0) {
+    if (
+      !this.options.enableKeywordAnalysis ||
+      !this.options.enableTopicTracking ||
+      messages.length === 0
+    ) {
       return [];
     }
 
-    return this.keywordExtractor.getTopicInfo(messages);
+    const allowed = new Set(
+      this.options.allowedTopics?.map((word) => word.trim().toLowerCase())
+    );
+    return this.keywordExtractor
+      .getTopicInfo(messages)
+      .filter((topic) => !allowed.has(topic.keywords[0].toLowerCase()));
   }
 
   private analyzePatterns(messages: Message[]): ConversationPattern[] {
@@ -204,35 +227,16 @@ export class ConversationAnalyzer {
     return result.patterns;
   }
 
-  private shouldIntervene(
-    similarity: SimilarityResult,
-    topics: TopicInfo[],
-    patterns: ConversationPattern[]
-  ): boolean {
-    const actionablePatterns = this.getActionablePatterns(patterns);
-    const similarityTrigger =
-      similarity.isRepeated &&
-      similarity.score >= this.options.similarityThreshold;
-
-    const patternTrigger = actionablePatterns.some(
-      (p) => p.frequency >= PATTERN_FREQUENCY_TRIGGER
-    );
-
-    const topicTrigger =
-      topics.length > 0 &&
-      topics.some((t) => t.confidence > TOPIC_CONFIDENCE_TRIGGER);
-
-    return similarityTrigger || patternTrigger || topicTrigger;
-  }
-
   private getInterventionReason(
     similarity: SimilarityResult,
     topics: TopicInfo[],
-    patterns: ConversationPattern[]
+    signals: StalenessSignal[]
   ): string {
     const templates = this.getInterventionReasonTemplates();
     const reasons: string[] = [];
-    const actionablePatterns = this.getActionablePatterns(patterns);
+    const actionablePatterns = signals.filter(
+      (s) => s.triggered && s.type !== 'topic_bias' && s.count >= 3
+    );
 
     if (similarity.isRepeated) {
       reasons.push(
@@ -244,18 +248,14 @@ export class ConversationAnalyzer {
     }
 
     if (actionablePatterns.length > 0) {
-      const maxFrequency = Math.max(
-        ...actionablePatterns.map((p) => p.frequency)
-      );
+      const maxFrequency = Math.max(...actionablePatterns.map((p) => p.count));
       reasons.push(
         templates.patternRepetition.replace('{count}', String(maxFrequency))
       );
     }
 
     if (topics.length > 0) {
-      const highConfidenceTopics = topics.filter(
-        (t) => t.confidence > TOPIC_CONFIDENCE_TRIGGER
-      );
+      const highConfidenceTopics = topics.filter((t) => t.score >= 4);
       if (highConfidenceTopics.length > 0) {
         reasons.push(
           templates.topicBias.replace(
@@ -269,16 +269,6 @@ export class ConversationAnalyzer {
     return reasons.length > 0
       ? reasons.join(', ')
       : templates.thresholdExceeded;
-  }
-
-  private getActionablePatterns(
-    patterns: ConversationPattern[]
-  ): ConversationPattern[] {
-    return patterns.filter((pattern) => !this.isStructuralRolePattern(pattern));
-  }
-
-  private isStructuralRolePattern(pattern: ConversationPattern): boolean {
-    return pattern.pattern.startsWith('Role sequence:');
   }
 
   private getInterventionReasonTemplates(): NonNullable<

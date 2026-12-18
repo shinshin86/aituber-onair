@@ -5,6 +5,15 @@ import type { LocalizedPrompts } from '../types/prompts.js';
  */
 export const DEFAULT_PROMPTS: LocalizedPrompts = {
   ja: {
+    draftInstruction:
+      '同じ表現を繰り返さないように、下書きを書き直してください。理由：{reason}。',
+    signalTemplates: {
+      topic_bias: '「{evidence}」の話が続いています。',
+      repeated_opening: '「{evidence}」で始まる返答が続いています。',
+      repeated_ending: '「{evidence}」で終わる返答が続いています。',
+      repeated_reply: '「{evidence}」に似た返答が続いています。',
+      repeated_user_message: '視聴者が同じ内容を繰り返しています。',
+    },
     intervention: [
       '話題を変えて、新しい内容について話してください。',
       '別の角度から話題を展開してみましょう。',
@@ -19,6 +28,15 @@ export const DEFAULT_PROMPTS: LocalizedPrompts = {
     },
   },
   en: {
+    draftInstruction:
+      'Avoid repeating the current draft pattern. Reason: {reason}.',
+    signalTemplates: {
+      topic_bias: 'The last few replies keep returning to “{evidence}”.',
+      repeated_opening: 'Several replies start with “{evidence}”.',
+      repeated_ending: 'Several replies end with “{evidence}”.',
+      repeated_reply: 'Several replies resemble “{evidence}”.',
+      repeated_user_message: 'The user has repeated a message.',
+    },
     intervention: [
       'Please change the topic and talk about something new.',
       "Let's explore the topic from a different angle.",

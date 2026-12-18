@@ -1,5 +1,7 @@
+/// <reference lib="es2022.intl" />
 import type { TextAnalysisOptions } from '../types/index.js';
 import {
+  JAPANESE_SHORT_REPEATED_MAX_LENGTH,
   DEFAULT_TOP_KEYWORDS,
   HIGH_JACCARD_THRESHOLD,
   SHORT_TEXT_TOKEN_LIMIT,
@@ -52,19 +54,15 @@ export function tokenize(
     ...options,
   };
 
-  const normalized = normalizeText(text, opts);
-
+  const clean = stripLeadingBracketMetadata(text.trim());
+  const normalized = opts.caseSensitive ? clean : clean.toLowerCase();
   const isJapanese =
     opts.language === 'ja' ||
-    (opts.language === 'auto' && containsJapanese(text));
+    (opts.language === 'auto' && containsJapanese(clean));
 
-  let tokens: string[];
-
-  if (isJapanese) {
-    tokens = tokenizeJapanese(normalized);
-  } else {
-    tokens = normalized.split(/\s+/).filter((token) => token.length > 0);
-  }
+  let tokens = isJapanese
+    ? tokenizeJapanese(normalized)
+    : (normalized.match(/[\p{L}\p{N}]+/gu) ?? []);
 
   tokens = tokens.filter((token) => token.length >= opts.minWordLength);
 
@@ -75,44 +73,81 @@ export function tokenize(
   return tokens;
 }
 
+let segmenter: Intl.Segmenter | undefined;
 function tokenizeJapanese(text: string): string[] {
-  const tokens: string[] = [];
-  let currentToken = '';
+  return japaneseSegments(text).map((part) => part.segment);
+}
+function japaneseSegments(text: string) {
+  if (typeof Intl === 'undefined' || typeof Intl.Segmenter !== 'function') {
+    return Array.from(
+      text.matchAll(
+        /[\p{Script=Katakana}ー]+|\p{Script=Han}+|\p{Script=Hiragana}+|[a-zA-Z0-9]+/gu
+      ),
+      (match) => ({ segment: match[0], index: match.index ?? 0 })
+    );
+  }
+  segmenter ??= new Intl.Segmenter('ja', { granularity: 'word' });
+  return Array.from(segmenter.segment(text)).filter((part) => part.isWordLike);
+}
 
-  for (let i = 0; i < text.length; i++) {
-    const char = text[i];
-
-    if (/[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF]/.test(char)) {
-      if (
-        currentToken &&
-        !/[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF]/.test(currentToken)
+// Keep the public tokenizer's word-length rules separate from topic analysis.
+export function topicWords(
+  text: string,
+  options: TextAnalysisOptions
+): string[] {
+  const clean = stripLeadingBracketMetadata(text.trim());
+  if (options.language === 'en' || !containsJapanese(clean))
+    return tokenize(clean, options).filter(isTopicWord);
+  const source = options.caseSensitive ? clean : clean.toLowerCase();
+  const parts = japaneseSegments(source);
+  const words: string[] = [];
+  for (let i = 0; i < parts.length; i++) {
+    const { index, segment } = parts[i];
+    let word = segment;
+    // Some dictionaries split a mixed-script noun into individual syllables.
+    if (/^\p{Script=Han}[\p{Script=Katakana}ー]*$/u.test(word)) {
+      while (
+        i + 1 < parts.length &&
+        parts[i + 1].index === index + word.length &&
+        /^[\p{Script=Katakana}ー]+$/u.test(parts[i + 1].segment)
       ) {
-        tokens.push(currentToken);
-        currentToken = '';
-      }
-      currentToken += char;
-    } else if (/[a-zA-Z0-9]/.test(char)) {
-      if (
-        currentToken &&
-        /[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF]/.test(currentToken)
-      ) {
-        tokens.push(currentToken);
-        currentToken = '';
-      }
-      currentToken += char;
-    } else {
-      if (currentToken) {
-        tokens.push(currentToken);
-        currentToken = '';
+        word += parts[++i].segment;
       }
     }
+    if (/^[\p{N}〇一二三四五六七八九十百千万億]+\p{Script=Han}?$/u.test(word))
+      continue;
+    if (!isTopicWord(word) || /^\p{Script=Hiragana}/u.test(word)) continue;
+    if (/^\p{Script=Han}$/u.test(word)) {
+      const before = source[index - 1] ?? '';
+      const after = source[index + 1] ?? '';
+      // Noun boundaries, excluding numerical classifiers, time and affixes.
+      if (
+        /[\p{N}〇一二三四五六七八九十百千万億]/u.test(before) ||
+        /[年月日時分秒週朝昼夜今昨来前後中上下午毎頃私方的性化用目第大小新旧各全最未再不無御感事物者達等]/u.test(
+          word
+        ) ||
+        (after && !/[\p{P}\sはがをにでとのもへやかだ]/u.test(after))
+      )
+        continue;
+    } else if (word.length < options.minWordLength) continue;
+    words.push(word);
   }
+  return words;
+}
 
-  if (currentToken) {
-    tokens.push(currentToken);
-  }
-
-  return tokens.filter((token) => token.length > 0);
+const generic = new Set(
+  '今日 明日 昨日 今回 最近 自分 皆さん 大事 本当 今度 時間 話題 場合 感じ 質問 思う 思い 好き 良い いい 私達 配信 about after again all also any back because before but by for from get good great here how if in into just know let like more much new now of or really right so some than then there think time to today too very want what when where who why with well would'.split(
+    ' '
+  )
+);
+export function isTopicWord(word: string): boolean {
+  return (
+    /[\p{L}]/u.test(word) &&
+    !/^[\p{Script=Hiragana}ー]+$/u.test(word) &&
+    !generic.has(word.toLowerCase()) &&
+    !isStopWord(word, true) &&
+    !isStopWord(word, false)
+  );
 }
 
 function isStopWord(word: string, isJapanese: boolean): boolean {
@@ -291,117 +326,128 @@ export function calculateTextSimilarity(
   text2: string,
   options: Partial<TextAnalysisOptions> = {}
 ): number {
-  const normalized1 = normalizeText(text1, options);
-  const normalized2 = normalizeText(text2, options);
+  return compareTexts(prepareText(text1, options), prepareText(text2, options));
+}
 
-  // Quick check for exact match after normalization
-  if (normalized1 === normalized2) return 1.0;
+function characterGrams(text: string, n: number): Set<string> {
+  const set = new Set<string>();
+  for (let i = 0; i <= text.length - n; i++) set.add(text.slice(i, i + n));
+  return set;
+}
 
-  const hasJapanese =
-    containsJapanese(normalized1) || containsJapanese(normalized2);
+// Two short questions can name the same subject and still ask different things.
+function sharesOnlySubject(a: PreparedText, b: PreparedText): boolean {
+  const shared = a.contentWords.filter((word) => b.contentWords.includes(word));
+  if (new Set(shared).size !== 1) return false;
+  const [restA, restB] = [a, b].map((text) =>
+    characterGrams(text.compact.split(shared[0]).join(' '), 2)
+  );
+  return restA.size > 0 && restB.size > 0 && overlap(restA, restB) === 0;
+}
 
-  const tokens1 = tokenize(text1, options);
-  const tokens2 = tokenize(text2, options);
+// A pattern scan can compare each turn to every other turn. Build each
+// vocabulary and character index once per scan, not once per pair.
+export function prepareText(
+  text: string,
+  options: Partial<TextAnalysisOptions> = {}
+) {
+  const normalized = normalizeText(text, options);
+  const compact = normalized.replace(/\s+/g, '');
+  const japanese = containsJapanese(normalized);
+  // Single kanji can carry the verb or subject of a short reply.
+  const words = japanese
+    ? tokenize(text, { ...options, minWordLength: 1 })
+    : tokenize(text, options);
+  const tokens = japanese
+    ? words.filter((word) => word.length >= (options.minWordLength ?? 2))
+    : words;
+  const terms = new Map<string, number>();
+  for (const word of tokens) terms.set(word, (terms.get(word) ?? 0) + 1);
+  const norm = Math.sqrt([...terms.values()].reduce((n, v) => n + v * v, 0));
+  const grams = (n: number) => characterGrams(compact, n);
+  return {
+    normalized,
+    compact,
+    japanese,
+    terms,
+    contentWords: japanese ? words.filter(isTopicWord) : [],
+    norm,
+    length: tokens.length,
+    bigrams: japanese ? grams(2) : undefined,
+    trigrams: japanese ? grams(3) : undefined,
+  };
+}
 
-  if (tokens1.length === 0 && tokens2.length === 0) {
-    return hasJapanese
-      ? calculateJapaneseCharacterSimilarity(normalized1, normalized2)
-      : 1.0;
-  }
-  if (tokens1.length === 0 || tokens2.length === 0) {
-    return hasJapanese
-      ? calculateJapaneseCharacterSimilarity(normalized1, normalized2)
-      : 0.0;
-  }
+type PreparedText = ReturnType<typeof prepareText>;
 
-  const set1 = new Set(tokens1);
-  const set2 = new Set(tokens2);
+function overlap(a: Set<string>, b: Set<string>, containment = true): number {
+  if (a.size > b.size) return overlap(b, a, containment);
+  if (!a.size) return 0;
+  let shared = 0;
+  for (const gram of a) if (b.has(gram)) shared++;
+  return (
+    shared / (containment && a.size >= 3 ? a.size : a.size + b.size - shared)
+  );
+}
 
-  const jaccardSimilarity = calculateJaccardSimilarity(set1, set2);
-
-  const characterSimilarity = hasJapanese
-    ? calculateJapaneseCharacterSimilarity(normalized1, normalized2)
-    : 0;
-
-  // For short texts or when Jaccard similarity is very high, just use Jaccard
+export function compareTexts(a: PreparedText, b: PreparedText): number {
+  if (a.normalized === b.normalized) return 1;
   if (
-    tokens1.length < SHORT_TEXT_TOKEN_LIMIT ||
-    tokens2.length < SHORT_TEXT_TOKEN_LIMIT ||
-    jaccardSimilarity > HIGH_JACCARD_THRESHOLD
+    a.japanese &&
+    b.japanese &&
+    a.bigrams &&
+    b.bigrams &&
+    a.trigrams &&
+    b.trigrams
   ) {
-    return Math.max(jaccardSimilarity, characterSimilarity);
+    const chars = Math.max(
+      overlap(a.bigrams, b.bigrams),
+      overlap(a.trigrams, b.trigrams)
+    );
+    // A shared grammatical ending alone is weak evidence for short replies.
+    const short =
+      Math.max(a.compact.length, b.compact.length) <=
+      JAPANESE_SHORT_REPEATED_MAX_LENGTH;
+    if (
+      short &&
+      !a.compact.includes(b.compact) &&
+      !b.compact.includes(a.compact) &&
+      !a.contentWords.some((word) => b.contentWords.includes(word)) &&
+      !(
+        chars >= 0.7 &&
+        /^[\p{Script=Hiragana}]{3}/u.test(a.compact) &&
+        a.compact.slice(0, 3) === b.compact.slice(0, 3)
+      )
+    )
+      return 0;
+    if (short && sharesOnlySubject(a, b))
+      return Math.max(
+        overlap(a.bigrams, b.bigrams, false),
+        overlap(a.trigrams, b.trigrams, false)
+      );
+    // A single segmented word in common does not make whole replies equal.
+    if (Math.min(a.length, b.length) < SHORT_TEXT_TOKEN_LIMIT) return chars;
+    return Math.max(chars, wordSimilarity(a, b));
   }
-
-  // For longer texts, use a combination of Jaccard and token-based similarity
-  const vocabulary = Array.from(new Set([...tokens1, ...tokens2]));
-  const tokenFreq1 = new Map<string, number>();
-  const tokenFreq2 = new Map<string, number>();
-
-  for (const token of tokens1) {
-    tokenFreq1.set(token, (tokenFreq1.get(token) || 0) + 1);
-  }
-  for (const token of tokens2) {
-    tokenFreq2.set(token, (tokenFreq2.get(token) || 0) + 1);
-  }
-
-  // Calculate simple cosine similarity based on token frequencies
-  const vector1 = vocabulary.map((term) => tokenFreq1.get(term) || 0);
-  const vector2 = vocabulary.map((term) => tokenFreq2.get(term) || 0);
-  const cosineSimilarity = calculateCosineSimilarity(vector1, vector2);
-
-  return Math.max(
-    (jaccardSimilarity + cosineSimilarity) / 2,
-    characterSimilarity
-  );
+  return wordSimilarity(a, b);
 }
 
-function calculateJapaneseCharacterSimilarity(
-  text1: string,
-  text2: string
-): number {
-  const compact1 = text1.replace(/\s+/g, '');
-  const compact2 = text2.replace(/\s+/g, '');
-
-  if (compact1.length === 0 && compact2.length === 0) return 1.0;
-  if (compact1.length === 0 || compact2.length === 0) return 0.0;
-
-  return Math.max(
-    calculateCharacterNgramSimilarity(compact1, compact2, 2),
-    calculateCharacterNgramSimilarity(compact1, compact2, 3)
-  );
-}
-
-function calculateCharacterNgramSimilarity(
-  text1: string,
-  text2: string,
-  n: number
-): number {
-  const ngrams1 = createCharacterNgrams(text1, n);
-  const ngrams2 = createCharacterNgrams(text2, n);
-
-  if (ngrams1.length === 0 && ngrams2.length === 0) return 1.0;
-  if (ngrams1.length === 0 || ngrams2.length === 0) return 0.0;
-
-  const set1 = new Set(ngrams1);
-  const set2 = new Set(ngrams2);
-  const intersectionSize = [...set1].filter((ngram) => set2.has(ngram)).length;
-  const unionSize = new Set([...set1, ...set2]).size;
-  const jaccard = unionSize === 0 ? 0 : intersectionSize / unionSize;
-  const smallerSize = Math.min(set1.size, set2.size);
-  const containment =
-    smallerSize >= 3 ? intersectionSize / smallerSize : jaccard;
-
-  return Math.max(jaccard, containment);
-}
-
-function createCharacterNgrams(text: string, n: number): string[] {
-  if (n <= 0) return [];
-  if (text.length < n) return text.length === 0 ? [] : [text];
-
-  const ngrams: string[] = [];
-  for (let i = 0; i <= text.length - n; i++) {
-    ngrams.push(text.slice(i, i + n));
+function wordSimilarity(a: PreparedText, b: PreparedText): number {
+  if (!a.norm || !b.norm) return 0;
+  let shared = 0;
+  let dot = 0;
+  for (const [term, count] of a.terms) {
+    const other = b.terms.get(term);
+    if (other) {
+      shared++;
+      dot += count * other;
+    }
   }
-
-  return ngrams;
+  const jaccard = shared / (a.terms.size + b.terms.size - shared);
+  if (
+    Math.min(a.length, b.length) < SHORT_TEXT_TOKEN_LIMIT ||
+    jaccard > HIGH_JACCARD_THRESHOLD
+  )
+    return jaccard;
+  return (jaccard + dot / (a.norm * b.norm)) / 2;
 }

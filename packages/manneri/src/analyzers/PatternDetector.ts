@@ -16,10 +16,7 @@ import {
   SIGNATURE_WORD_COUNT,
 } from '../config/constants.js';
 import { generateId } from '../utils/browserUtils.js';
-import {
-  calculateTextSimilarity,
-  containsJapanese,
-} from '../utils/textUtils.js';
+import { prepareText, compareTexts } from '../utils/textUtils.js';
 
 export interface PatternDetectionResult {
   patterns: ConversationPattern[];
@@ -102,6 +99,7 @@ export class PatternDetector {
         const existing = sequenceMap.get(pattern);
         if (!existing) continue;
         existing.frequency++;
+        existing.messages = sequence;
         existing.positions.push(i);
       } else {
         sequenceMap.set(pattern, {
@@ -137,19 +135,30 @@ export class PatternDetector {
   private findRepeatedPatterns(messages: Message[]): ConversationPattern[] {
     const repeatedPatterns: ConversationPattern[] = [];
     const clusters: Message[][] = [];
-
+    const texts = new Map(messages.map((m) => [m, prepareText(m.content)]));
     for (const message of messages) {
-      const matchingCluster = clusters.find((cluster) => {
-        return cluster.some((clusterMessage) =>
-          this.isRepeatedMessage(clusterMessage, message)
-        );
-      });
-
-      if (matchingCluster) {
-        matchingCluster.push(message);
-      } else {
-        clusters.push([message]);
-      }
+      const current = texts.get(message);
+      if (!current) continue;
+      const match = clusters.find((cluster) =>
+        cluster.some((previous) => {
+          if (previous.role !== message.role) return false;
+          const other = texts.get(previous);
+          if (!other) return false;
+          const short =
+            current.japanese &&
+            other.japanese &&
+            Math.max(current.compact.length, other.compact.length) <=
+              JAPANESE_SHORT_REPEATED_MAX_LENGTH;
+          return (
+            compareTexts(current, other) >=
+            (short
+              ? JAPANESE_SHORT_REPEATED_SIMILARITY_THRESHOLD
+              : REPEATED_SIMILARITY_THRESHOLD)
+          );
+        })
+      );
+      if (match) match.push(message);
+      else clusters.push([message]);
     }
 
     for (const cluster of clusters) {
@@ -251,36 +260,6 @@ export class PatternDetector {
 
   private normalizeMessageContent(content: string): string {
     return content.trim().replace(/^(?:\[[^\]\r\n]{1,32}\]\s*)+/, '');
-  }
-
-  private isRepeatedMessage(messageA: Message, messageB: Message): boolean {
-    if (messageA.role !== messageB.role) {
-      return false;
-    }
-
-    const contentA = this.normalizeMessageContent(messageA.content);
-    const contentB = this.normalizeMessageContent(messageB.content);
-    const similarity = calculateTextSimilarity(contentA, contentB);
-    const threshold = this.getRepeatedSimilarityThreshold(contentA, contentB);
-
-    return similarity >= threshold;
-  }
-
-  private getRepeatedSimilarityThreshold(
-    contentA: string,
-    contentB: string
-  ): number {
-    const compactA = contentA.replace(/\s+/g, '');
-    const compactB = contentB.replace(/\s+/g, '');
-    const isShortJapanese =
-      containsJapanese(compactA) &&
-      containsJapanese(compactB) &&
-      Math.max(compactA.length, compactB.length) <=
-        JAPANESE_SHORT_REPEATED_MAX_LENGTH;
-
-    return isShortJapanese
-      ? JAPANESE_SHORT_REPEATED_SIMILARITY_THRESHOLD
-      : REPEATED_SIMILARITY_THRESHOLD;
   }
 
   private deduplicatePatterns(
