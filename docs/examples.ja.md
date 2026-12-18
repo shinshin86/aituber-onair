@@ -331,7 +331,7 @@ npm run dev
 ## Manneri サンプル
 
 - [`packages/manneri/examples/avatar-chat`](../packages/manneri/examples/avatar-chat):
-  会話の繰り返しをメーターとミコの表情で確認できます。
+  同じ質問に対するミコの返事を比べます。OFFではラーメンの話が続き、ONではミコが自分で話題を変えます。
 - [`packages/manneri/examples/draft-review-basic`](../packages/manneri/examples/draft-review-basic):
   送信前に下書きの繰り返しを確認できます。
 

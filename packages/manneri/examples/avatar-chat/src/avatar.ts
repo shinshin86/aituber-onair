@@ -18,17 +18,17 @@ export function portrait(
     if (!avatar) return;
     cancelAnimationFrame(frame);
     const happy = level === 'fresh';
-    const angry = level === 'critical';
-    const bored = angry || level === 'stale';
-    avatar.setAutoIdle(!motion.matches && !bored);
+    const stuck = level === 'critical';
+    const troubled = stuck || level === 'stale';
+    avatar.setAutoIdle(!motion.matches && !troubled);
     avatar.setAutoMotion(false);
     avatar.setSwayGain(motion.matches ? 0 : 1);
-    avatar.setEmotion(happy ? 'happy' : angry ? 'angry' : 'neutral', {
+    avatar.setEmotion(happy ? 'happy' : troubled ? 'sad' : 'neutral', {
       playMotion: false,
     });
-    avatar.setExpression(bored ? 'angry' : 'neutral');
+    avatar.setExpression(troubled ? 'sad' : 'neutral');
     avatar.setParameters(
-      angry
+      stuck
         ? {
             angleY: -24,
             angleZ: 13,
@@ -42,7 +42,7 @@ export function portrait(
             browY: -0.65,
             browAngle: 0.85,
           }
-        : bored
+        : troubled
           ? {
               angleX: 16,
               angleZ: -7,
@@ -84,13 +84,13 @@ export function portrait(
       }
       if (talk) {
         const ms = now - start;
-        if (ms > (bored ? 800 : 1650)) {
+        if (ms > (troubled ? 800 : 1650)) {
           model.setSpeaking(false);
           model.setVoiceLevel(0);
           talk = false;
         } else
           model.setVoiceLevel(
-            (bored ? 0.22 : 0.52) *
+            (troubled ? 0.22 : 0.52) *
               (0.9 + 0.6 * Math.sin(ms * 0.028) + 0.25 * Math.sin(ms * 0.017))
           );
       }

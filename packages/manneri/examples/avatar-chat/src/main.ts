@@ -1,11 +1,5 @@
 import { portrait } from './avatar';
-import {
-  conversation,
-  demo,
-  type Group,
-  type Language,
-  type Level,
-} from './chat';
+import { conversation, demoQuestions, type Group, type Language } from './chat';
 import type { StalenessSignal } from '../../../src/index';
 import './styles.css';
 
@@ -32,15 +26,16 @@ $('app').innerHTML = `
 <div id="scene"><canvas id="miko" role="img" aria-label="Miko"></canvas>
 <div id="loading"></div>
 <div class="effects" aria-hidden="true"><span class="stars">✦</span><span class="stars">✦</span><span class="stars">✦</span><span class="stars">✦</span><span class="dots">···</span>
-<svg class="puff" viewBox="0 0 86 60"><path d="M3 8 Q20 13 36 11 C54 -8 82 9 74 26 C94 45 64 65 52 49 C31 63 19 42 26 31 Z"/></svg></div>
+<svg class="drop" viewBox="0 0 24 32"><path d="M12 2 C10 8 2 15 2 21 A10 10 0 0 0 22 21 C22 15 14 8 12 2Z"/></svg></div>
 <strong id="bubble"></strong></div>
 <div class="side">
+<div class="line mode"><div id="switch" role="group" aria-label="Manneri"><b>Manneri</b><button id="off">OFF</button><button id="on">ON</button></div><small id="scripted"></small></div>
 <div id="meter">
 <div class="line"><h2 id="title"></h2><strong id="badge" aria-live="polite"></strong></div>
 <div class="line"><div class="track"><div id="fill"></div></div><strong id="score"></strong><span>/100</span></div>
 <p id="why"></p></div>
 <div id="chat" role="log"></div>
-<aside id="hint" hidden><strong id="instruction"></strong><p id="prompt"></p></aside>
+<aside id="result" role="status" hidden></aside>
 </div></div>
 <div class="line actions"><h2 id="try"></h2><button id="demo"></button><button id="reset">${svg('M4 10a8 8 0 1 1 1 7M4 4v6h6')}<span></span></button></div>
 <div id="chips">${groups.map((group, i) => `<button id="${group}">${icons[i]}<strong></strong><span></span></button>`).join('')}</div>
@@ -51,10 +46,17 @@ const t = (en: string, ja: string) => (lang === 'ja' ? ja : en);
 const input = $('message') as HTMLInputElement;
 const form = document.querySelector('form') as HTMLFormElement;
 let chat = conversation(lang);
-let level: Level = 'fresh';
+
 let timer: number | undefined;
 let failed = false;
-let wasBored = false;
+let enabled = true;
+function mode(on: boolean) {
+  enabled = on;
+  $('on').setAttribute('aria-pressed', String(on));
+  $('off').setAttribute('aria-pressed', String(!on));
+}
+$('on').onclick = () => mode(true);
+$('off').onclick = () => mode(false);
 const avatar = portrait($('miko') as HTMLCanvasElement, (error) => {
   failed = error;
   $('loading').hidden = !error;
@@ -74,15 +76,15 @@ function loading() {
 function reason(signal: StalenessSignal | null) {
   if (!signal)
     return t(
-      'Try five questions on the same topic.',
-      '同じ話題で5回質問してみよう。'
+      'Try the ramen questions or play the demo.',
+      'ラーメンの質問かデモ再生で試せます。'
     );
   const word = signal.evidence;
   switch (signal.type) {
     case 'topic_bias':
       return t(
         `Miko mentioned “${word}” in ${signal.count} replies.`,
-        `「${word}」の話が${signal.count}回出ています。`
+        `ミコが「${word}」に${signal.count}回触れました。`
       );
     case 'repeated_opening':
       return t(
@@ -95,7 +97,10 @@ function reason(signal: StalenessSignal | null) {
         `「${word}」で終わる返事が続いています。`
       );
     case 'repeated_user_message':
-      return t('You’ve asked this before.', '同じ質問が続いています。');
+      return t(
+        'Miko has answered this before.',
+        'ミコが前にも答えた質問です。'
+      );
     case 'repeated_reply':
       return t(
         `Miko gave ${signal.count} similar replies.`,
@@ -115,42 +120,75 @@ function line(text: string, you = false) {
 }
 $('chat').onscroll = () =>
   $('chat').classList.toggle('scrolled', $('chat').scrollTop > 0);
+function note(text: string, muted = false) {
+  const row = document.createElement('div');
+  row.className = muted ? 'note muted' : 'note';
+  row.textContent = text;
+  $('chat').append(row);
+}
 function render(text = '') {
-  const { state, instruction } = chat.send(text);
-  const recovered = !!text && wasBored && state.level === 'fresh';
-  if (state.primarySignal?.triggered) wasBored = true;
-  if (!text || recovered) wasBored = false;
-  level = state.level;
+  $('result').hidden = true;
+  $('chat').hidden = false;
+  const { state, instruction, recovering } = chat.send(text, enabled);
+  const level = state.level;
   const labels = {
     fresh: t('Fresh', '新鮮'),
     warming: t('Warming', 'やや単調'),
     stale: t('Stale', 'マンネリ'),
     critical: t('Critical', '限界'),
   };
+  const pose = instruction || recovering ? 'fresh' : level;
   $('app').dataset.level = level;
-  $('app').classList.toggle('recovered', recovered);
-  $('badge').textContent = labels[level];
+  $('scene').dataset.face = pose;
+  $('app').classList.toggle('recovered', !!instruction);
+  $('badge').textContent = recovering
+    ? t('Recovering', '改善中')
+    : labels[level];
   $('score').textContent = String(state.score);
   $('fill').style.width = `${state.score}%`;
-  $('why').textContent = !text
-    ? reason(null)
-    : state.primarySignal
-      ? reason(state.primarySignal)
-      : t('Miko is enjoying the variety.', 'いろんな話題にミコも楽しそう。');
-  $('hint').hidden = !instruction;
-  $('prompt').textContent = instruction;
-  $('bubble').textContent = recovered
-    ? t('Now we’re talking!', 'やった、新しい話題だ！')
+  $('why').textContent =
+    instruction && !recovering
+      ? t(
+          'Recovered · Miko tried a new angle.',
+          '改善しました。ミコが答え方を変えました。'
+        )
+      : recovering
+        ? t(
+            'Miko changed the subject. The score drops over the next replies.',
+            '話題を変えました。次の返事から少しずつ下がります。'
+          )
+        : !text
+          ? reason(null)
+          : state.primarySignal
+            ? reason(state.primarySignal)
+            : t(
+                'Miko is varying her replies.',
+                'ミコは毎回違う返事をしています。'
+              );
+  $('bubble').textContent = instruction
+    ? t('I’ve got a new angle!', '別の話もしてみよう！')
     : {
-        fresh: t('Tell me more!', 'もっと聞かせて！'),
-        warming: t('Hmm…', 'うーん…'),
-        stale: t('This sounds familiar…', 'さっきも話したような…'),
-        critical: t('Let’s change the topic!', '話題を変えよう！'),
-      }[level];
+        fresh: text
+          ? t('That reminds me!', 'そういえばね！')
+          : t('Hi there!', 'やっほー！'),
+        warming: t('Wait…', 'あれ？'),
+        stale: enabled
+          ? t('Did I say that already?', 'この話、さっきもしたかも…')
+          : t('Umm…', 'えーっと…'),
+        critical: enabled
+          ? t('I’m stuck on repeat…', 'また同じ話しちゃってる…')
+          : t('I can’t think of anything else…', 'ほかの話が出てこない…'),
+      }[pose];
   for (const group of groups)
     child(group, 'span').textContent = chat.chip(group);
   if (text) {
     line(text, true);
+    if (instruction) note(`Manneri → AI: ${instruction}`);
+    if (!enabled && state.score >= 70)
+      note(
+        t('OFF: no instruction is sent', 'OFF：AIへの指示はありません'),
+        true
+      );
     line(chat.messages[chat.messages.length - 1].content);
   } else {
     $('chat').replaceChildren();
@@ -159,7 +197,8 @@ function render(text = '') {
     );
   }
   $('chat').scrollTop = $('chat').scrollHeight;
-  avatar.pose(level, !!text);
+  avatar.pose(pose, !!text);
+  return state.score;
 }
 function controls(playing: boolean) {
   $('demo').innerHTML =
@@ -167,7 +206,7 @@ function controls(playing: boolean) {
     (playing ? t('Stop demo', '停止') : t('Play demo', 'デモ再生'));
   for (const el of document.querySelectorAll<
     HTMLButtonElement | HTMLInputElement
-  >('#chips button,form button,input'))
+  >('#chips button,form button,input,#switch button'))
     el.disabled = playing;
 }
 function stop() {
@@ -177,27 +216,96 @@ function stop() {
 }
 function reset() {
   stop();
+  mode(true);
   chat = conversation(lang);
   input.value = '';
   render();
 }
+function card(title: string, ...details: (string | Node)[]) {
+  $('chat').hidden = true;
+  $('result').hidden = false;
+  const heading = document.createElement('strong');
+  heading.textContent = title;
+  $('result').replaceChildren(heading, ...details);
+}
+interface Run {
+  on: boolean;
+  peak: number;
+  final: number;
+}
+function comparison({ on, peak, final }: Run) {
+  const row = document.createElement('div');
+  row.className = on ? 'run good' : 'run';
+  const name = document.createElement('b');
+  name.textContent = on ? 'ON' : 'OFF';
+  const story = document.createElement('span');
+  story.textContent = on
+    ? t('Changed the subject herself', '自分で話題を変えた')
+    : t('Ramen until the end', '最後までラーメンの話');
+  const score = document.createElement('em');
+  score.textContent = t(
+    `Peak ${peak} → Final ${final}`,
+    `最高 ${peak} → 最後 ${final}`
+  );
+  const track = document.createElement('div');
+  track.className = 'track';
+  const bar = document.createElement('div');
+  bar.style.width = `${final}%`;
+  track.append(bar);
+  row.append(name, story, score, track);
+  return row;
+}
 $('demo').onclick = () => {
   if (timer !== undefined) {
     stop();
+    $('result').hidden = true;
+    $('chat').hidden = false;
+    $('chat').scrollTop = $('chat').scrollHeight;
     return;
   }
   reset();
   controls(true);
-  let step = 0;
-  function play() {
-    render(chat.chip(demo[step++]));
-    if (step === demo.length) {
-      stop();
-      return;
+  const questions = demoQuestions(lang);
+  const results: Run[] = [];
+  function run(on: boolean) {
+    mode(on);
+    chat = conversation(lang);
+    render();
+    let step = 0;
+    let peak = 0;
+    function play() {
+      const score = render(questions[step++]);
+      peak = Math.max(peak, score);
+      if (step < questions.length) {
+        timer = window.setTimeout(play, 2600);
+        return;
+      }
+      results.push({ on, peak, final: score });
+      timer = window.setTimeout(() => {
+        if (on) {
+          stop();
+          card(
+            t(
+              'Same questions, different ending',
+              '同じ質問でも、結果はこんなに違う'
+            ),
+            ...results.map(comparison)
+          );
+        } else {
+          card(
+            t('Next up · Manneri ON', '次は Manneri ON'),
+            t(
+              'Same questions. Will Miko change the subject?',
+              '同じ質問で、ミコは自分から話題を変えるかな？'
+            )
+          );
+          timer = window.setTimeout(() => run(true), 3500);
+        }
+      }, 2600);
     }
-    timer = window.setTimeout(play, 4000);
+    play();
   }
-  play();
+  run(false);
 };
 $('reset').onclick = reset;
 for (const group of groups) $(group).onclick = () => render(chat.chip(group));
@@ -222,20 +330,26 @@ form.onsubmit = (e) => {
 function translate() {
   document.documentElement.lang = lang;
   $('intro').textContent = t(
-    'Repeat a topic to bore Miko. Switch it up to win her back!',
-    '同じ話でミコが退屈に。話題を変えて元気にしよう！'
+    'OFF keeps Miko talking about ramen. With Manneri ON, she changes the subject herself.',
+    'OFFだとラーメンの話ばかり。ONならミコが自分で気づいて話題を変えます。'
   );
-  $('title').textContent = t('Manneri meter', 'マンネリメーター');
+  $('title').textContent = t(
+    'How repetitive Miko’s replies are',
+    'ミコの返事のマンネリ度'
+  );
   $('try').textContent = t('Try a question', '質問を選ぶ');
-  $('instruction').textContent = t('Instruction for the AI', 'AIへの指示');
+  $('scripted').textContent = t(
+    'Scripted replies simulate an LLM following instructions.',
+    'AIが指示に従う様子を台本で再現します。'
+  );
   input.placeholder = t('Write a message…', 'メッセージを入力…');
   input.setAttribute('aria-label', input.placeholder);
   child('send', 'span').textContent = t('Send', '送信');
   child('reset', 'span').textContent = t('Reset', 'リセット');
   const labels = [
-    t('New topic', '新しい話題'),
-    t('Same topic', '同じ話題'),
-    t('Same question again', '同じ質問を繰り返す'),
+    t('Ask about a new topic', '新しい話題を聞く'),
+    t('Questions that lead to ramen', 'ラーメンの話になりがちな質問'),
+    t('Repeat the question', '同じ質問を繰り返す'),
   ];
   groups.forEach((g, i) => {
     child(g, 'strong').textContent = labels[i];

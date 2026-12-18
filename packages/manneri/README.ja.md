@@ -4,7 +4,7 @@
 
 **Manneri** は、AIチャットボットの会話における繰り返しパターンを検出し、話題変更プロンプトを提供してより魅力的な会話を実現するシンプルなJavaScriptライブラリです。
 
-ミコの表情とメーターで会話の繰り返しを確認できる [Manneri Chat](examples/avatar-chat/README.ja.md) を試せます。
+[Manneri Chat](examples/avatar-chat/README.ja.md) で同じ質問を試してみましょう。OFFではラーメンの話を続けるミコが、ONでは自分で話題を変えます。
 
 ## 特徴
 

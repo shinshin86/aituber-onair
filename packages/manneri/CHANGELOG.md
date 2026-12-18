@@ -1,5 +1,13 @@
 # @aituber-onair/manneri
 
+## Unreleased
+
+### Changed
+
+- Manneri Chat now compares the same questions with intervention off and on.
+  It shows the generated instruction before Miko’s scripted change of subject
+  and compares peak and final scores for both conversations.
+
 ## 0.5.0
 
 ### Minor Changes

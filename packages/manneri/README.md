@@ -6,7 +6,7 @@
 
 [日本語版README](README.ja.md) | [English README](README.md)
 
-Try [Manneri Chat](examples/avatar-chat/README.md) to see how repetition changes Miko’s expression and the meter.
+Try [Manneri Chat](examples/avatar-chat/README.md) to compare the same questions with Manneri off and on. With it on, Miko notices her replies repeating and changes the subject.
 
 ## Features
 

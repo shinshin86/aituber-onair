@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md)
 
-Chat with Miko and watch the meter rise as her replies start to repeat.
+With Manneri off, Miko keeps talking about ramen. Turn it on and she changes the subject herself.
 From the repository root, run the following commands and open the local URL
 printed by Vite.
 
@@ -11,19 +11,40 @@ npm ci
 npm -w @aituber-onair/manneri run example:avatar-chat
 ```
 
-- Choose **Same topic** five times. Each question is different, but Miko
-  keeps coming back to ramen. Her expression changes as the meter rises.
-- Choose **New topic** three times to bring her back. Reset, then try
-  **Same question again** three times to compare identical replies.
-- **Play demo** starts a new conversation and plays the first sequence in
-  about 30 seconds. Stop to take over. Reset or switch languages to start over.
+Play the 40-second demo to compare peak and final scores for the same seven
+questions. Stop at any point to take over. Switching modes keeps the transcript
+and affects the next reply. Reset or change languages to clear the conversation.
 
-The replies are scripted. Free text selects a reply by keyword or cycles
-through fallback lines. Repeating the same input gets the same answer.
-Everything runs locally with no API key, external requests or audio.
-The sample uses `getStaleness()` on the transcript with `minMessageLength: 0`.
-At 70 or above it displays the actual `generateDiversificationPrompt()`
-output. No model receives that instruction.
+Try the ramen questions with Manneri on. The chat shows the generated instruction
+just before Miko changes the subject. Repeat the color question to hear a different
+angle. Free text matches keywords or cycles through fallback lines. Scripted
+replies simulate an LLM locally with no API key, external requests or audio.
+
+Both modes score only Miko’s replies with `getStaleness(messages)`. Earlier
+replies still count, so the score falls over several turns. The demo includes
+short replies and sets the cooldown to zero for back-to-back interventions.
+With Manneri on, check after adding the question and before choosing a reply.
+For a real LLM, pass the instruction to your model like this.
+
+```ts
+import { ManneriDetector, type Message } from '@aituber-onair/manneri';
+
+const detector = new ManneriDetector({
+  language: 'en',
+  repetitionRoles: ['assistant'],
+  minMessageLength: 0,
+  interventionCooldown: 0,
+});
+
+async function reply(messages: Message[], askLLM: (input: Message[]) => Promise<string>) {
+  const input = [...messages];
+  if (detector.shouldIntervene(messages)) {
+    const { content } = detector.generateDiversificationPrompt(messages);
+    input.unshift({ role: 'system', content });
+  }
+  return askLLM(input);
+}
+```
 
 Build with `npm -w @aituber-onair/manneri run example:avatar-chat:build`.
 
