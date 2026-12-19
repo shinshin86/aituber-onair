@@ -11,7 +11,10 @@ import {
   BrowserPcmTurnCapture,
   type BrowserPcmTurnCaptureOptions,
 } from './BrowserPcmTurnCapture';
-import { LocalWorkerClient } from './LocalWorkerClient';
+import {
+  LocalWorkerClient,
+  type LocalTranscriptionInput,
+} from './LocalWorkerClient';
 import type { CapturedAudioTurn } from './PcmTurnAssembler';
 import { resampleTo16k } from './resampleTo16k';
 import {
@@ -41,11 +44,7 @@ interface LocalWorker {
   readonly hasFailed: boolean;
   load(model: LocalModel, device?: 'auto' | 'wasm'): Promise<void>;
   onProgress(listener: (progress: TranscriptionProgress) => void): () => void;
-  transcribe(input: {
-    audio: Float32Array;
-    model: LocalModel;
-    language?: string;
-  }): Promise<string>;
+  transcribe(input: LocalTranscriptionInput): Promise<string>;
   dispose(): void;
 }
 
@@ -81,6 +80,18 @@ const DEFAULT_DEPENDENCIES: LocalSessionDependencies = {
 };
 
 function validateOptions(options: LocalOptions): void {
+  if (
+    options.provider === 'local-haas' &&
+    options.mode !== undefined &&
+    options.mode !== 'verbatim' &&
+    options.mode !== 'intended'
+  ) {
+    throw new TranscriptionSessionError(
+      'invalid-configuration',
+      options.provider,
+      'Local Haas mode must be verbatim or intended.'
+    );
+  }
   if (
     options.provider === 'local-haas' &&
     options.device !== undefined &&
@@ -418,6 +429,9 @@ export class LocalTranscriptionSession extends BaseRealtimeTranscriptionSession 
         text = await workerClient.transcribe({
           audio,
           model: this.model,
+          ...(this.options.provider === 'local-haas'
+            ? { mode: this.options.mode ?? 'verbatim' }
+            : {}),
           ...(this.language ? { language: this.language } : {}),
         });
       } catch (cause) {

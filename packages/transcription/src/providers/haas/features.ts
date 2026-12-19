@@ -8,7 +8,9 @@ export function logMel(
   window: Float32Array,
   bank: Float32Array
 ) {
-  const frames = Math.max(3, Math.floor(audio.length / 160));
+  // v1.5 pads short input to 480 samples before applying pre-emphasis.
+  const samples = Math.max(480, audio.length);
+  const frames = Math.floor(samples / 160);
   const padded = Math.ceil((frames + 1) / 16) * 16;
   const mel = new Float32Array(padded * 128);
 
@@ -20,9 +22,9 @@ export function logMel(
     for (let j = 0; j < 400; j++) {
       const i = t * 160 + j - 200;
       buffer[j + 56] =
-        i < 0 || i >= audio.length
+        i < 0 || i >= samples
           ? 0
-          : window[j] * (audio[i] - 0.97 * (audio[i - 1] ?? 0));
+          : window[j] * ((audio[i] ?? 0) - 0.97 * (audio[i - 1] ?? 0));
     }
     fft.realTransform(spectrum, buffer);
     for (let j = 0; j < 257; j++)

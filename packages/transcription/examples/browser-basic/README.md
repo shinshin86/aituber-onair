@@ -39,8 +39,11 @@ listening. Gemini Live Transcribe connections are limited to 10 minutes.
 Open `http://127.0.0.1:5174/?provider=local-haas`. Select **Auto** to prefer
 WebGPU or **CPU (WASM)** to avoid GPU use. Click **Start transcription** and
 wait for microphone access and the listening indicator before speaking.
-Pause to finalize a turn. The first run downloads about 167 MiB of model
+Pause to finalize a turn. The first run downloads 168.05 MiB of Haas-ja v1.5 Ternary model
 data from Hugging Face and a 23 MiB WASM runtime. Audio stays in the browser.
+
+Choose **Verbatim** (default) to keep fillers or **Intended** to reduce fillers
+and false starts. The mode applies to both the microphone and audio files.
 
 The production build copies `LICENSE`, [`THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md)
 and `licenses/` into `dist/`. Keep them with the worker and WASM when deploying

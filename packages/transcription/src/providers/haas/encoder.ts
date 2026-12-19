@@ -278,6 +278,8 @@ async function encoderBlock(preferGPU: boolean) {
 export async function createEncoder(w: Weights, preferGPU: boolean) {
   const frontend = await subsampler(w, preferGPU);
   const block = await encoderBlock(preferGPU);
+  // Offline v1.5 uses full attention and skips FiLM without a speaker vector.
+  // The transcription mode only affects the prediction network.
   const layers = Array.from({ length: 24 }, (_, i) => block.bind(w, i));
   const window = w.floats('preprocessor.featurizer.window');
   const bank = w.floats('preprocessor.featurizer.fb');

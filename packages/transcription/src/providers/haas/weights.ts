@@ -3,19 +3,21 @@
 import { Reader } from 'protobufjs/minimal';
 import type { TranscriptionProgress } from '../../types';
 
+// Studio Yebisu v1.5, based on third-intelligence/Haas-ja-v1.5 at
+// 47249ad0723ee1c8863f5c992325f7e83c69c6d0. Source hashes: THIRD_PARTY_NOTICES.md.
 const FILE = 'haas-ja-ternary.safetensors';
-const REVISION = 'ca524571ffb88d048abf3fba3211e2e2d1fad9e4';
-const MODEL_URL = `https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.0-Ternary/resolve/${REVISION}/${FILE}`;
-const SIZE = 174627045;
+const REVISION = 'fcf26b08e09086a101995644c6d29cfc28cf9563';
+const MODEL_URL = `https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.5-Ternary-4bit/resolve/${REVISION}/output/${FILE}`;
+const SIZE = 176211094;
 const SHA256 =
-  'd213d05ce39b86a345ed165eec036d3620b040c0945ca66508297b98d3b5d84f';
+  '7336e3c5430803d504587f0365b16488f444116f6c6b8f087c57ceb62f0ab1c7';
 
 export async function loadWeights(
   progress: (p: TranscriptionProgress) => void
 ) {
   let cache: Cache | undefined;
   try {
-    cache = await globalThis.caches?.open('aituber-haas-v1');
+    cache = await globalThis.caches?.open('aituber-haas-v1.5');
   } catch {
     // Some browser privacy settings block access to the cache itself.
   }
@@ -59,6 +61,9 @@ export async function loadWeights(
     await cache?.delete(MODEL_URL).catch(() => false);
     throw new Error('Haas model integrity check failed. Please retry.');
   }
+  // Keep the old offline copy until the replacement passes verification.
+  if (cache)
+    await globalThis.caches.delete('aituber-haas-v1').catch(() => false);
   if (!hit && cache)
     await cache.put(MODEL_URL, new Response(data)).catch(() => undefined);
   return new Weights(data);
@@ -129,6 +134,8 @@ export class Weights {
   floats(key: string): Float32Array {
     const bytes = this.bytes(key);
     const h = this.header[key];
+    // Copy out of the checkpoint so release() can free its backing buffer.
+    if (h.dtype === 'F32') return new Float32Array(bytes.slice().buffer);
     if (h.dtype === 'I8') {
       const scales = this.floats(`${key}_scale`);
       const width = bytes.length / scales.length;

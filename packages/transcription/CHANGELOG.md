@@ -1,5 +1,13 @@
 # @aituber-onair/transcription
 
+## Unreleased
+
+### Changed
+
+- Local Haas now uses the Haas-ja v1.5 ternary checkpoint. The optional
+  `mode` defaults to `verbatim`. Select `intended` to reduce disfluencies.
+  The browser example supports both modes for microphone and file input.
+
 ## 0.0.5
 
 ### Added

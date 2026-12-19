@@ -77,20 +77,25 @@ await session.dispose();
 ブラウザ内で日本語の音声を文字に変換します。音声は端末の外に送信しません。
 API キーや文字起こし用のサーバーは不要です。
 
-初回は Hugging Face から [Haas-ja-v1.0-Ternary](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.0-Ternary)
-（166.54 MiB）を取得します。これは StudioYebisu が Third Intelligence の
-[Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) を三値化した非公式版です。
+初回は Hugging Face から [Haas-ja v1.5 Ternary](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.5-Ternary-4bit)
+（168.05 MiB）を取得します。これは StudioYebisu が Third Intelligence の
+[Haas-ja-v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5) を三値化した非公式版です。
 元モデルと三値版の重み、付属の推論コードには [Apache License 2.0](./licenses/Apache-2.0.txt) が適用されます。
 Worker は SHA-256 で内容を確認し、Cache Storage が使える場合は
 次回のために保存します。Worker 内でエンコーダーの三値の重みを 2 ビットに詰め替え、
 ONNX Runtime Web で計算します。npm パッケージには Worker と WASM（約 23 MiB）が含まれます。
-モデルの重みは含まれません。
+モデルの重みは含まれません。v1.5 の検証後、同じサイトに残っている旧版のキャッシュを削除します。
+
+`mode` を省略すると `verbatim` になり、「えーと」などの言いよどみも含めて書き起こします。
+`intended` を選ぶと、言いよどみや言い直しを減らすように認識します。
+音声によっては両モードで同じ結果になることもあります。
 
 ```ts
 import { createRealtimeTranscriptionSession } from '@aituber-onair/transcription';
 
 const session = createRealtimeTranscriptionSession({
   provider: 'local-haas',
+  mode: 'verbatim',
   device: 'auto',
   silenceDurationMs: 500,
 });

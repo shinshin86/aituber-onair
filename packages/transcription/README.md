@@ -75,22 +75,28 @@ Only `local-whisper` and `local-haas` emit `onProgress` during initialization.
 
 ### Local Haas (Japanese, experimental)
 
-Local Haas runs [Haas-ja-v1.0-Ternary](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.0-Ternary)
+Local Haas runs [Haas-ja v1.5 Ternary](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.5-Ternary-4bit)
 in a browser worker. StudioYebisu created this unofficial ternary conversion
-of Third Intelligence's [Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0).
+of Third Intelligence's [Haas-ja-v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5).
 Both models and their upstream inference scripts are distributed under the
 [Apache License 2.0](./licenses/Apache-2.0.txt). The worker
-downloads the 166.54 MiB checkpoint from Hugging Face on first use,
+downloads the 168.05 MiB checkpoint from Hugging Face on first use,
 verifies its SHA-256 and caches it when Cache Storage is available. The worker
 repacks ternary encoder weights into 2-bit blocks for ONNX Runtime Web. The
 package ships the worker and WASM runtime (about 23 MiB), without the model.
 Audio stays on the device. No API key or transcription server is needed.
+After verification, the worker removes the old v1.0 model cache for this origin.
+
+Omit `mode` or use `verbatim` to preserve fillers and false starts. Set
+`mode: 'intended'` to reduce them. The model may produce the same text
+in both modes depending on the recording.
 
 ```ts
 import { createRealtimeTranscriptionSession } from '@aituber-onair/transcription';
 
 const session = createRealtimeTranscriptionSession({
   provider: 'local-haas',
+  mode: 'verbatim',
   device: 'auto',
   silenceDurationMs: 500,
 });

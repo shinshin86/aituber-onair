@@ -50,6 +50,7 @@ const geminiLanguages = element<HTMLInputElement>('#gemini-languages');
 const geminiKeywords = element<HTMLInputElement>('#gemini-keywords');
 const geminiMode = element<HTMLSelectElement>('#gemini-mode');
 const haasFields = element<HTMLDivElement>('#local-haas-fields');
+const haasMode = element<HTMLSelectElement>('#haas-mode');
 const haasDevice = element<HTMLSelectElement>('#haas-device');
 const haasSilence = element<HTMLInputElement>('#haas-silence');
 const haasFile = element<HTMLInputElement>('#haas-file');
@@ -141,6 +142,10 @@ function commaSeparated(value: string): string[] {
 
 function selectedProvider(): TranscriptionProviderName {
   return providerSelect.value as TranscriptionProviderName;
+}
+
+function selectedHaasMode() {
+  return haasMode.value === 'intended' ? 'intended' : 'verbatim';
 }
 
 function selectedHaasDevice() {
@@ -308,6 +313,7 @@ function renderState(state: TranscriptionState): void {
   stopButton.disabled = !active;
   localWhisperModel.disabled = busy;
   haasFile.disabled = busy;
+  haasMode.disabled = busy;
   haasDevice.disabled = busy;
   haasSilence.disabled = busy;
   haasRun.disabled = busy || !haasFile.files?.length;
@@ -402,6 +408,7 @@ function createSession(): RealtimeTranscriptionSession {
         provider: 'local-haas',
         workerUrl: localHaasWorkerUrl,
         device: selectedHaasDevice(),
+        mode: selectedHaasMode(),
         silenceDurationMs: Number(haasSilence.value),
       });
     case 'local-whisper':
@@ -568,7 +575,11 @@ async function transcribeFile() {
     }
     worker.onProgress(handleProgress);
     await worker.load('haas-ja', selectedHaasDevice());
-    const text = await worker.transcribe({ audio, model: 'haas-ja' });
+    const text = await worker.transcribe({
+      audio,
+      model: 'haas-ja',
+      mode: selectedHaasMode(),
+    });
     if (fileWorker !== worker) return;
     if (text) appendFinal(text);
     else setError(new Error(translate(displayLanguage, 'haasEmpty')));

@@ -27,19 +27,24 @@ describe('Haas-ja Ternary', () => {
 
   it('decodes BF16, half scales and per-row signed weights', () => {
     const header = JSON.stringify({
+      mode: { dtype: 'F32', data_offsets: [12, 16] },
       x: { dtype: 'BF16', data_offsets: [0, 4] },
       y_scale: { dtype: 'F16', data_offsets: [4, 8] },
       y: { dtype: 'I8', data_offsets: [8, 12] },
     });
     const padded = header.padEnd(Math.ceil(header.length / 8) * 8);
-    const data = new Uint8Array(padded.length + 20);
+    const data = new Uint8Array(padded.length + 24);
     new DataView(data.buffer).setUint32(0, padded.length, true);
     data.set(new TextEncoder().encode(padded), 8);
     data.set(
       [0x80, 0x3f, 0, 0xc0, 0, 0x38, 0, 0x40, 2, 254, 2, 254],
       8 + padded.length
     );
+    new DataView(data.buffer).setFloat32(padded.length + 20, -0.75, true);
     const weights = new Weights(data);
+    const term = weights.floats('mode');
+    expect([...term]).toEqual([-0.75]);
+    expect(term.buffer).not.toBe(data.buffer);
     expect([...weights.floats('x')]).toEqual([1, -2]);
     expect([...weights.floats('y')]).toEqual([1, -1, 4, -4]);
   });
@@ -61,10 +66,17 @@ describe('Haas-ja Ternary', () => {
       match: vi.fn(async () => new Response(new Uint8Array([1]))),
       delete: vi.fn(async () => true),
     };
-    vi.stubGlobal('caches', { open: vi.fn(async () => cache) });
+    const storage = { open: vi.fn(async () => cache), delete: vi.fn() };
+    vi.stubGlobal('caches', storage);
     const progress = vi.fn();
     await expect(loadWeights(progress)).rejects.toThrow('integrity');
-    expect(cache.delete).toHaveBeenCalledOnce();
+    expect(storage.open).toHaveBeenCalledWith('aituber-haas-v1.5');
+    expect(storage.delete).not.toHaveBeenCalled();
+    expect(cache.delete).toHaveBeenCalledWith(
+      expect.stringContaining(
+        'Haas-ja-v1.5-Ternary-4bit/resolve/fcf26b08e09086a101995644c6d29cfc28cf9563/output/haas-ja-ternary.safetensors'
+      )
+    );
     expect(progress).toHaveBeenCalledWith({ phase: 'initialize' });
   });
 
@@ -92,6 +104,8 @@ describe('Haas-ja Ternary', () => {
     const pieces: string[] = [];
     pieces[257] = '▁こんにちは';
     pieces[258] = '▁AI';
+    pieces[259] = '▁。';
+    expect(decodePieces([257, 259, 258], pieces)).toBe('こんにちは。 AI');
     const bytes = [...new TextEncoder().encode('猫')].map((b) => b + 1);
     expect(decodePieces([257, ...bytes, 258, ...bytes], pieces)).toBe(
       'こんにちは猫 AI猫'

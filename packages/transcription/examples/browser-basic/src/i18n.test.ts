@@ -8,6 +8,12 @@ import {
 } from './i18n';
 
 describe('browser example i18n', () => {
+  it.each(['en', 'ja'] as const)('describes both Haas modes in %s', (lang) => {
+    expect(translate(lang, 'haasVerbatim')).toMatch(/verbatim/i);
+    expect(translate(lang, 'haasIntended')).toMatch(/intended/i);
+    expect(translate(lang, 'haasNotice')).toContain('168.05 MiB');
+  });
+
   it('selects Japanese when any browser language is Japanese', () => {
     expect(detectDisplayLanguage(['en-US', 'ja-JP'])).toBe('ja');
     expect(detectDisplayLanguage(['en-US'])).toBe('en');
