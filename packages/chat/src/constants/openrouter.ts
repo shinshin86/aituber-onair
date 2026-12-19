@@ -40,6 +40,7 @@ export const MODEL_GOOGLE_GEMINI_3_8_FLASH = 'google/gemini-3.8-flash';
 export const MODEL_GOOGLE_GEMINI_4_ARGON = 'google/gemini-4-argon';
 export const MODEL_GOOGLE_GEMINI_4_CARBON = 'google/gemini-4-carbon';
 export const MODEL_GOOGLE_GEMINI_4_NEON = 'google/gemini-4-neon';
+export const MODEL_GOOGLE_GEMINI_HELIUM = 'google/gemini-helium';
 export const MODEL_GOOGLE_GEMINI_4_HYDROGEN = 'google/gemini-4-hydrogen';
 export const MODEL_INCLUSIONAI_LING_3_0_FLASH_VL_FREE =
   'inclusionai/ling-3.0-flash-vl:free';
@@ -133,6 +134,7 @@ export const OPENROUTER_MODELS_WITHOUT_REASONING_BUDGET: readonly string[] = [
 
   MODEL_GOOGLE_GEMINI_4_ARGON,
   MODEL_GOOGLE_GEMINI_4_CARBON,
+  MODEL_GOOGLE_GEMINI_HELIUM,
   MODEL_GOOGLE_GEMINI_4_HYDROGEN,
   MODEL_GOOGLE_GEMINI_4_NEON,
   MODEL_UNBIASED_PARETO_26_10,
@@ -650,6 +652,10 @@ const OPENROUTER_MODEL_REASONING: Record<
     efforts: ['xhigh', 'high', 'medium', 'low'],
     defaultEffort: 'low',
   },
+  [MODEL_GOOGLE_GEMINI_HELIUM]: {
+    efforts: ['high', 'medium', 'low'],
+    defaultEffort: 'low',
+  },
   [MODEL_GOOGLE_GEMINI_4_HYDROGEN]: {
     efforts: ['high', 'medium', 'low'],
     defaultEffort: 'low',
@@ -753,6 +759,7 @@ export const OPENROUTER_VISION_SUPPORTED_MODELS = [
   MODEL_GOOGLE_GEMINI_3_8_FLASH,
   MODEL_GOOGLE_GEMINI_4_ARGON,
   MODEL_GOOGLE_GEMINI_4_CARBON,
+  MODEL_GOOGLE_GEMINI_HELIUM,
   MODEL_GOOGLE_GEMINI_4_HYDROGEN,
   MODEL_GOOGLE_GEMINI_4_NEON,
   MODEL_INCLUSIONAI_LING_3_0_FLASH_VL_FREE,

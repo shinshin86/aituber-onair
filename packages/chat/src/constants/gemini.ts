@@ -9,6 +9,7 @@ export const MODEL_GEMINI_3_8_FLASH = 'gemini-3.8-flash';
 export const MODEL_GEMINI_4_ARGON = 'gemini-4-argon';
 export const MODEL_GEMINI_4_CARBON = 'gemini-4-carbon';
 export const MODEL_GEMINI_4_NEON = 'gemini-4-neon';
+export const MODEL_GEMINI_HELIUM = 'gemini-helium';
 export const MODEL_GEMINI_4_HYDROGEN = 'gemini-4-hydrogen';
 /** @deprecated Google routes requests to gemini-3.8-flash. Use MODEL_GEMINI_3_8_FLASH. */
 export const MODEL_GEMINI_3_7_FLASH = 'gemini-3.7-flash';
@@ -34,6 +35,7 @@ export const MODEL_GEMINI_2_5_FLASH_LITE_PREVIEW_06_17 =
   'gemini-2.5-flash-lite-preview-06-17';
 
 export const GEMINI_RECOMMENDED_MODELS = [
+  MODEL_GEMINI_HELIUM,
   MODEL_GEMINI_4_NEON,
   MODEL_GEMINI_4_CARBON,
   MODEL_GEMINI_4_HYDROGEN,
@@ -66,7 +68,12 @@ export const GEMINI_VISION_SUPPORTED_MODELS = [
   ...GEMINI_DEPRECATED_MODELS,
 ];
 
-export type GeminiReasoningEffort = 'minimal' | 'low' | 'medium' | 'high';
+export type GeminiReasoningEffort =
+  | 'minimal'
+  | 'low'
+  | 'medium'
+  | 'high'
+  | 'xhigh';
 
 const GEMINI_FLASH_REASONING_EFFORTS: readonly GeminiReasoningEffort[] = [
   'minimal',
@@ -107,6 +114,10 @@ const GEMINI_LOW_MINIMUM_REASONING_EFFORT_MODELS = [
 export function getGeminiSupportedReasoningEfforts(
   model: string,
 ): readonly GeminiReasoningEffort[] {
+  if (model === MODEL_GEMINI_HELIUM) {
+    return ['minimal', 'low', 'medium', 'high', 'xhigh'];
+  }
+
   if (model === MODEL_GEMINI_4_NEON) {
     return ['low', 'medium', 'high'];
   }

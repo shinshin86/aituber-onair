@@ -790,6 +790,14 @@ supported models からは外しています。代わりに `claude-sonnet-5-5` 
 
 #### Google Gemini
 
+[Gemini Helium](https://aistudio.google.com/docs/changelog)（`gemini-helium`、
+`MODEL_GEMINI_HELIUM`）を明示選択できます。ストリーミング・画像入力・
+関数呼び出しに対応し、チャット用の思考レベル既定値は `minimal` です。
+`chatOnce` や `visionChatOnce` で会話を手動で継続する場合は、同じプロバイダーとモデルで、
+返された `assistant_message` をメモリ上の履歴に再利用してください。Googleの署名が
+元のパートに保持されます。プロバイダーの生データをログに出したり、署名付き履歴を
+JSONに永続化したりしないでください。
+
 Gemini 4のモデル（現在はCarbon・Hydrogen・Neon）は、`v1beta`のGenerateContent REST経由で
 テキスト・画像入力、ストリーミング、関数呼び出しに対応する安定版の明示選択肢です。
 思考は必須で、このパッケージでは`low`（応答速度を考慮した初期値）・`medium`・`high`を選べます。
@@ -876,6 +884,9 @@ Gemini 2.5 ProとFlashは2026-11-02に非推奨となりました。定数は
 [Googleの変更履歴](https://aistudio.google.com/docs/changelog)を参照してください。
 
 #### OpenRouter
+
+[Gemini Helium](https://openrouter.ai/google/gemini-helium/)（`google/gemini-helium`、
+`MODEL_GOOGLE_GEMINI_HELIUM`）を明示選択できます。ストリーミング・画像入力・ツール呼び出しに対応します。
 
 Qwen4 35B A3B（`qwen/qwen4-35b-a3b`）とMiniMax M4（`minimax/minimax-m4`）は、有料の明示選択肢です。
 Chat Completionsでテキスト・画像入力、ストリーミング、ツール呼び出しに対応します。

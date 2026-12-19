@@ -4,8 +4,13 @@
 export const NEON_HISTORY = Symbol('neon-history');
 
 type NeonHistory =
-  | { route: 'native'; parts: unknown[] }
-  | { route: 'openrouter'; endpoint: string; details: unknown[] };
+  | { route: 'native'; model?: string; parts: unknown[] }
+  | {
+      route: 'openrouter';
+      endpoint: string;
+      model?: string;
+      details: unknown[];
+    };
 
 export type NeonHistoryCarrier = { [NEON_HISTORY]?: NeonHistory };
 

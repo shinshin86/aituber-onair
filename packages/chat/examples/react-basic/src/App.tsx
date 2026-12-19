@@ -222,7 +222,8 @@ function App() {
     reasoning_effort === 'minimal' ||
     reasoning_effort === 'low' ||
     reasoning_effort === 'medium' ||
-    reasoning_effort === 'high'
+    reasoning_effort === 'high' ||
+    reasoning_effort === 'xhigh'
       ? reasoning_effort
       : undefined;
   const geminiReasoningEffort = normalizeGeminiReasoningEffort(
@@ -619,6 +620,8 @@ function App() {
                           selectedModel === MODEL_GLM_5_4) ||
                         selectedModel === 'gemini-4-neon' ||
                         selectedModel === 'google/gemini-4-neon' ||
+                        selectedModel === 'gemini-helium' ||
+                        selectedModel === 'google/gemini-helium' ||
                         selectedModel === 'minimax/minimax-m4'
                           ? `${provider}/${selectedModel}`
                           : undefined,
@@ -753,7 +756,8 @@ function App() {
                   reasoning_effort === 'minimal' ||
                   reasoning_effort === 'low' ||
                   reasoning_effort === 'medium' ||
-                  reasoning_effort === 'high'
+                  reasoning_effort === 'high' ||
+                  reasoning_effort === 'xhigh'
                     ? reasoning_effort
                     : undefined;
                 setReasoningEffort(

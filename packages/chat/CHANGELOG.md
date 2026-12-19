@@ -4,6 +4,9 @@
 
 ### Added
 
+- Add Gemini Helium as an opt-in model for Gemini and OpenRouter with
+  streaming, image input, and tool calls. Existing provider defaults are unchanged.
+
 - Add GPT-6.3 Astra as an opt-in OpenRouter model with image input, streaming,
   and function tools. Reasoning defaults to `low`; provider defaults
   are unchanged.
