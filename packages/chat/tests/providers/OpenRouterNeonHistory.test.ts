@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MODEL_GOOGLE_GEMINI_4_NEON } from '../../src/constants/openrouter';
+import {
+  MODEL_GOOGLE_GEMINI_4_NEON,
+  MODEL_GOOGLE_GEMINI_HELIUM,
+} from '../../src/constants/openrouter';
 import { OpenRouterChatService } from '../../src/services/providers/openrouter/OpenRouterChatService';
 import type { ToolChatCompletion } from '../../src/types';
 import { getNeonHistory } from '../../src/utils/neonHistory';
@@ -233,4 +236,47 @@ describe('OpenRouter Gemini 4 Neon history', () => {
       );
     }
   });
+});
+
+it('retains Helium reasoning on tool continuation only for the same model', async () => {
+  const post = vi
+    .spyOn(ChatServiceHttpClient, 'post')
+    .mockResolvedValueOnce(
+      oneShot({
+        content: null,
+        tool_calls: [tool],
+        reasoning_details: [encrypted],
+      }),
+    )
+    .mockResolvedValueOnce(oneShot({ content: 'Done' }))
+    .mockResolvedValueOnce(oneShot({ content: 'Neon follow-up' }));
+  const helium = new OpenRouterChatService(
+    'test-key',
+    MODEL_GOOGLE_GEMINI_HELIUM,
+    MODEL_GOOGLE_GEMINI_HELIUM,
+  );
+  const turn = await helium.chatOnce([user], false);
+  expect(turn.stop_reason).toBe('tool_use');
+  if (!turn.assistant_message) throw new Error('Expected assistant message');
+  const result = {
+    role: 'tool',
+    tool_call_id: tool.id,
+    content: 'Found',
+  } as const;
+  const history = [user, turn.assistant_message, result];
+  await helium.chatOnce(history, false);
+  expect(post.mock.calls[0][1].reasoning).toEqual({ effort: 'low' });
+  expect(post.mock.calls[1][1].messages[1].reasoning_details).toEqual([
+    encrypted,
+  ]);
+
+  const neon = new OpenRouterChatService(
+    'test-key',
+    MODEL_GOOGLE_GEMINI_4_NEON,
+    MODEL_GOOGLE_GEMINI_4_NEON,
+  );
+  await neon.chatOnce(history, false);
+  expect(post.mock.calls[2][1].messages[1]).not.toHaveProperty(
+    'reasoning_details',
+  );
 });

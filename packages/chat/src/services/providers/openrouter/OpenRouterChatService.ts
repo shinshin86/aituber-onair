@@ -34,6 +34,7 @@ import {
   MODEL_GOOGLE_GEMINI_4_ARGON,
   MODEL_GOOGLE_GEMINI_4_CARBON,
   MODEL_GOOGLE_GEMINI_4_HYDROGEN,
+  MODEL_GOOGLE_GEMINI_HELIUM,
   MODEL_GOOGLE_GEMINI_4_NEON,
   MODEL_MINIMAX_M4,
   MODEL_OPENROUTER_SAKANA_NAMAZU,
@@ -67,8 +68,11 @@ type M4ReasoningHistory = {
   };
 };
 
+const preservesGeminiReasoningHistory = (model: string): boolean =>
+  model === MODEL_GOOGLE_GEMINI_4_NEON || model === MODEL_GOOGLE_GEMINI_HELIUM;
+
 const preservesReasoningHistory = (model: string): boolean =>
-  model === MODEL_GOOGLE_GEMINI_4_NEON || model === MODEL_MINIMAX_M4;
+  preservesGeminiReasoningHistory(model) || model === MODEL_MINIMAX_M4;
 
 const isOpenRouterAutoModel = (model: string): boolean =>
   [MODEL_OPENROUTER_AUTO, MODEL_OPENROUTER_AUTO_BETA].includes(model.trim());
@@ -118,8 +122,8 @@ export class OpenRouterChatService implements ChatService {
   private reasoning_effort?: OpenRouterReasoningEffort;
   private includeReasoning?: boolean;
   private reasoningMaxTokens?: number;
-  private lastRequestTime: number = 0;
-  private requestCount: number = 0;
+  private lastRequestTime = 0;
+  private requestCount = 0;
 
   /**
    * Constructor
@@ -399,10 +403,11 @@ export class OpenRouterChatService implements ChatService {
       messages: stripSarashinaReasoning(messages).map((message) => {
         const history = getNeonHistory(message);
         if (
-          model === MODEL_GOOGLE_GEMINI_4_NEON &&
+          preservesGeminiReasoningHistory(model) &&
           message.role === 'assistant' &&
           history?.route === 'openrouter' &&
-          history.endpoint === this.endpoint
+          history.endpoint === this.endpoint &&
+          (history.model ?? MODEL_GOOGLE_GEMINI_4_NEON) === model
         ) {
           return { ...message, reasoning_details: history.details };
         }
@@ -425,14 +430,15 @@ export class OpenRouterChatService implements ChatService {
     // Add max_tokens if specified
     const tokenLimit =
       maxTokens !== undefined
-        ? model === MODEL_GOOGLE_GEMINI_4_NEON
+        ? preservesGeminiReasoningHistory(model)
           ? Math.min(maxTokens, 65_536)
           : maxTokens
         : model === MODEL_GOOGLE_GEMINI_4_NEON
           ? 65_536
           : model === MODEL_GOOGLE_GEMINI_4_ARGON ||
               model === MODEL_GOOGLE_GEMINI_4_CARBON ||
-              model === MODEL_GOOGLE_GEMINI_4_HYDROGEN
+              model === MODEL_GOOGLE_GEMINI_4_HYDROGEN ||
+              model === MODEL_GOOGLE_GEMINI_HELIUM
             ? Math.max(
                 32_768,
                 getMaxTokensForResponseLength(this.responseLength),
@@ -621,6 +627,7 @@ export class OpenRouterChatService implements ChatService {
                 [NEON_HISTORY]: {
                   route: 'openrouter',
                   endpoint: this.endpoint,
+                  model,
                   details,
                 },
               }

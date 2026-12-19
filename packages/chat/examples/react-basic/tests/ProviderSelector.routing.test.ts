@@ -630,9 +630,10 @@ it('hides retired OpenRouter choices even when a fetched catalog still lists the
 it.each([
   ['Gemini 4 Carbon', 'gemini-4-carbon'],
   ['Gemini 4 Hydrogen', 'gemini-4-hydrogen'],
+  ['Gemini Helium', 'gemini-helium'],
   ['Gemini 4 Neon', 'gemini-4-neon'],
 ])(
-  'configures direct %s with low thinking and sends a streamed request',
+  'configures direct %s with its chat thinking default and sends a streamed request',
   async (label, modelId) => {
     fetchMock.mockResolvedValue({
       ...createSseResponse([
@@ -649,12 +650,13 @@ it.each([
     await click(button(label, 'model'));
     await changeInput('#api-key', 'test-ui-key');
     const effort = element<HTMLSelectElement>('#gemini-reasoning-effort');
-    expect(Array.from(effort.options, (option) => option.value)).toEqual([
-      'low',
-      'medium',
-      'high',
-    ]);
-    expect(effort.value).toBe('low');
+    expect(Array.from(effort.options, (option) => option.value)).toEqual(
+      modelId === 'gemini-helium'
+        ? ['minimal', 'low', 'medium', 'high', 'xhigh']
+        : ['low', 'medium', 'high'],
+    );
+    const expectedEffort = modelId === 'gemini-helium' ? 'minimal' : 'low';
+    expect(effort.value).toBe(expectedEffort);
     expect(element<HTMLInputElement>('#image-upload').disabled).toBe(false);
     await sendMessage();
     expect(fetchMock.mock.calls[0][0]).toContain(
@@ -662,7 +664,10 @@ it.each([
     );
     expect(requestBody().generationConfig).toEqual({
       maxOutputTokens: modelId === 'gemini-4-neon' ? 65536 : 32768,
-      thinkingConfig: { includeThoughts: false, thinkingLevel: 'LOW' },
+      thinkingConfig: {
+        includeThoughts: false,
+        thinkingLevel: expectedEffort.toUpperCase(),
+      },
     });
   },
 );

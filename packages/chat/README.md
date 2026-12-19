@@ -811,6 +811,10 @@ in the supported model list; use `claude-sonnet-5-5` instead.
 
 #### Google Gemini
 
+[Gemini Helium](https://aistudio.google.com/docs/changelog) (`gemini-helium`,
+`MODEL_GEMINI_HELIUM`) is an opt-in chat model with streaming, image input and
+function calling on the Gemini API. It defaults to `minimal` thinking for chat.
+
 Gemini 4 models (currently Carbon, Hydrogen, and Neon) are explicit stable
 options with text/image input, streaming, and function calling through
 `v1beta` GenerateContent REST. Thinking is mandatory; this package exposes
@@ -910,6 +914,10 @@ Gemini 2.5 Pro and Flash were deprecated on 2026-11-02 and are exported in
 See [Google changelog](https://aistudio.google.com/docs/changelog).
 
 #### OpenRouter
+
+[Gemini Helium](https://openrouter.ai/google/gemini-helium/)
+(`google/gemini-helium`, `MODEL_GOOGLE_GEMINI_HELIUM`) is also available as an
+opt-in model, with streaming, image input and tool calls.
 
 Qwen4 35B A3B (`qwen/qwen4-35b-a3b`) and MiniMax M4
 (`minimax/minimax-m4`) are explicit paid Chat Completions choices for text,

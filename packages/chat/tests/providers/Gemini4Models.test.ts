@@ -4,10 +4,12 @@ import {
   MODEL_GEMINI_4_ARGON,
   MODEL_GEMINI_4_CARBON,
   MODEL_GEMINI_4_HYDROGEN,
+  MODEL_GEMINI_HELIUM,
   MODEL_GEMINI_4_NEON,
   MODEL_GOOGLE_GEMINI_4_ARGON,
   MODEL_GOOGLE_GEMINI_4_CARBON,
   MODEL_GOOGLE_GEMINI_4_HYDROGEN,
+  MODEL_GOOGLE_GEMINI_HELIUM,
   MODEL_GOOGLE_GEMINI_4_NEON,
   MODEL_GEMINI_3_1_FLASH_LITE,
   MODEL_GOOGLE_GEMMA_4_31B_IT_FREE,
@@ -31,6 +33,13 @@ const GEMINI_4_MODELS = [
     openRouterModel: MODEL_GOOGLE_GEMINI_4_CARBON,
     implicitCap: 32_768,
     nonStreamingCap: 32_768,
+  },
+  {
+    label: 'Helium',
+    model: MODEL_GEMINI_HELIUM,
+    openRouterModel: MODEL_GOOGLE_GEMINI_HELIUM,
+    implicitCap: 32_768,
+    nonStreamingCap: 65_536,
   },
   {
     label: 'Hydrogen',
@@ -117,7 +126,10 @@ describe.each(GEMINI_4_MODELS)(
         const body = post.mock.calls[0][1] as any;
         expect(body.generationConfig).toEqual({
           maxOutputTokens: implicitCap,
-          thinkingConfig: { includeThoughts: false, thinkingLevel: 'LOW' },
+          thinkingConfig: {
+            includeThoughts: false,
+            thinkingLevel: model === MODEL_GEMINI_HELIUM ? 'MINIMAL' : 'LOW',
+          },
         });
         expect(body.contents).toEqual([
           { role: 'user', parts: [{ text: 'Hello' }] },
@@ -147,7 +159,11 @@ describe.each(GEMINI_4_MODELS)(
         const config = (post.mock.calls[0][1] as any).generationConfig;
         expect(config.thinkingConfig).toEqual({
           includeThoughts: false,
-          thinkingLevel: level,
+          thinkingLevel:
+            model === MODEL_GEMINI_HELIUM &&
+            (effort === undefined || effort === 'minimal')
+              ? 'MINIMAL'
+              : level,
         });
         expect(config).not.toHaveProperty('thinkingBudget');
       },
@@ -303,14 +319,16 @@ describe.each(GEMINI_4_MODELS)(
               role: 'model',
               parts: [
                 {
-                  [model === MODEL_GEMINI_4_NEON
+                  [model === MODEL_GEMINI_4_NEON ||
+                  model === MODEL_GEMINI_HELIUM
                     ? 'functionCall'
                     : 'function_call']: {
                     id: 'gemini4-call',
                     name: 'weather',
                     args: { city: 'Tokyo' },
                   },
-                  [model === MODEL_GEMINI_4_NEON
+                  [model === MODEL_GEMINI_4_NEON ||
+                  model === MODEL_GEMINI_HELIUM
                     ? 'thoughtSignature'
                     : 'thought_signature']: 'opaque-signature',
                 },
@@ -320,7 +338,8 @@ describe.each(GEMINI_4_MODELS)(
               role: 'user',
               parts: [
                 {
-                  [model === MODEL_GEMINI_4_NEON
+                  [model === MODEL_GEMINI_4_NEON ||
+                  model === MODEL_GEMINI_HELIUM
                     ? 'functionResponse'
                     : 'function_response']: {
                     id: 'gemini4-call',
@@ -364,7 +383,8 @@ it.each(GEMINI_4_MODELS)(
       max_tokens: implicitCap,
       stream: false,
       reasoning:
-        openRouterModel === MODEL_GOOGLE_GEMINI_4_NEON
+        openRouterModel === MODEL_GOOGLE_GEMINI_4_NEON ||
+        openRouterModel === MODEL_GOOGLE_GEMINI_HELIUM
           ? { effort: 'low' }
           : { effort: 'low', exclude: true },
     });

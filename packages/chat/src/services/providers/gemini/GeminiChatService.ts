@@ -14,6 +14,7 @@ import {
   MODEL_GEMINI_4_ARGON,
   MODEL_GEMINI_4_CARBON,
   MODEL_GEMINI_4_HYDROGEN,
+  MODEL_GEMINI_HELIUM,
   MODEL_GEMINI_4_NEON,
   GEMINI_VISION_SUPPORTED_MODELS,
   normalizeGeminiReasoningEffort,
@@ -51,7 +52,7 @@ export class GeminiChatService implements ChatService {
   private tools: ToolDefinition[];
   private mcpServers: MCPServerConfig[];
   private mcpToolSchemas: ToolDefinition[] = [];
-  private mcpSchemasInitialized: boolean = false;
+  private mcpSchemasInitialized = false;
   private mcpSchemaInitializationError?: unknown;
   private responseLength?: ChatResponseLength;
   private reasoningEffort?: GeminiReasoningEffort;
@@ -70,6 +71,7 @@ export class GeminiChatService implements ChatService {
       model === MODEL_GEMINI_4_ARGON ||
       model === MODEL_GEMINI_4_CARBON ||
       model === MODEL_GEMINI_4_HYDROGEN ||
+      model === MODEL_GEMINI_HELIUM ||
       model === MODEL_GEMINI_4_NEON
     );
   }
@@ -77,7 +79,7 @@ export class GeminiChatService implements ChatService {
   private resolveThinkingConfig(model: string):
     | {
         includeThoughts: false;
-        thinkingLevel: 'MINIMAL' | 'LOW' | 'MEDIUM' | 'HIGH';
+        thinkingLevel: 'MINIMAL' | 'LOW' | 'MEDIUM' | 'HIGH' | 'XHIGH';
       }
     | undefined {
     const effort = normalizeGeminiReasoningEffort(model, this.reasoningEffort);
@@ -88,7 +90,8 @@ export class GeminiChatService implements ChatService {
           | 'MINIMAL'
           | 'LOW'
           | 'MEDIUM'
-          | 'HIGH',
+          | 'HIGH'
+          | 'XHIGH',
       };
     }
 
@@ -106,9 +109,11 @@ export class GeminiChatService implements ChatService {
     if (!part.text) return false;
 
     // A thought summary is history metadata, not visible answer text.
-    // Apply this only to Gemma 4 and Neon to preserve existing behavior.
+    // Apply this only to Gemma 4, Neon, and Helium to preserve existing behavior.
     if (
-      (this.isGemma4Model(model) || model === MODEL_GEMINI_4_NEON) &&
+      (this.isGemma4Model(model) ||
+        model === MODEL_GEMINI_4_NEON ||
+        model === MODEL_GEMINI_HELIUM) &&
       part.thought === true
     ) {
       return false;
@@ -401,7 +406,10 @@ export class GeminiChatService implements ChatService {
     const maxOutputTokens = this.isGemini4Model(model)
       ? Math.min(
           maxTokens ?? (isNeon ? 65_536 : Math.max(32_768, implicitMaxTokens)),
-          stream || isNeon || model === MODEL_GEMINI_4_HYDROGEN
+          stream ||
+            isNeon ||
+            model === MODEL_GEMINI_4_HYDROGEN ||
+            model === MODEL_GEMINI_HELIUM
             ? 65_536
             : 32_768,
         )
@@ -460,7 +468,9 @@ export class GeminiChatService implements ChatService {
       try {
         // REST accepts camelCase; avoid recursively rewriting opaque history or tool arguments.
         const payload =
-          firstVer === 'v1' || isNeon ? body : this.adaptKeysForApi(body);
+          firstVer === 'v1' || isNeon || model === MODEL_GEMINI_HELIUM
+            ? body
+            : this.adaptKeysForApi(body);
         return await fetchOnce(firstVer, payload);
       } catch (e: any) {
         // Retry with v1beta when a v1 request looks unsupported for this model.
@@ -656,7 +666,7 @@ export class GeminiChatService implements ChatService {
 
   async chatOnce(
     messages: Message[],
-    stream: boolean = true,
+    stream = true,
     onPartialResponse: (t: string) => void = () => {},
     maxTokens?: number,
   ): Promise<ToolChatCompletion> {
@@ -671,7 +681,7 @@ export class GeminiChatService implements ChatService {
   /* ────────────────────────────────────────────────────────── */
   async visionChatOnce(
     messages: MessageWithVision[],
-    stream: boolean = false,
+    stream = false,
     onPartialResponse: (t: string) => void = () => {},
     maxTokens?: number,
   ): Promise<ToolChatCompletion> {

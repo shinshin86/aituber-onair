@@ -154,6 +154,12 @@ const modelCases = [
       'low',
     ],
     [
+      'Gemini Helium (OpenRouter)',
+      'google/gemini-helium',
+      ['high', 'medium', 'low'],
+      'low',
+    ],
+    [
       'Gemini 4 Hydrogen (OpenRouter)',
       'google/gemini-4-hydrogen',
       ['high', 'medium', 'low'],
@@ -524,6 +530,16 @@ describe('React sample model-to-transport flows (mock network only)', () => {
         expect(reasoning.checked).toBe(true);
         expect(container.textContent).toContain(
           'Neon reasoning history is used for continuity on this route',
+        );
+      }
+      if (model.model === 'google/gemini-helium') {
+        const reasoning = element<HTMLInputElement>(
+          '#openrouter-include-reasoning',
+        );
+        expect(reasoning.disabled).toBe(true);
+        expect(reasoning.checked).toBe(true);
+        expect(container.textContent).toContain(
+          'Helium reasoning history is used for continuity on this route',
         );
       }
       if (model.model === 'minimax/minimax-m4') {

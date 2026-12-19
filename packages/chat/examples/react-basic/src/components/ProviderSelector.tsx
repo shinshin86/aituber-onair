@@ -78,9 +78,11 @@ import {
   MODEL_GOOGLE_GEMINI_4_ARGON,
   MODEL_GOOGLE_GEMINI_4_CARBON,
   MODEL_GOOGLE_GEMINI_4_HYDROGEN,
+  MODEL_GOOGLE_GEMINI_HELIUM,
   MODEL_GOOGLE_GEMINI_4_NEON,
   MODEL_GEMINI_4_CARBON,
   MODEL_GEMINI_4_HYDROGEN,
+  MODEL_GEMINI_HELIUM,
   MODEL_GEMINI_4_NEON,
   MODEL_QWEN_QWEN_3_8_MAX_0902,
   MODEL_QWEN_QWEN_4_MAX,
@@ -404,6 +406,18 @@ const providerInfo: Record<Provider, ProviderInfo> = {
 };
 
 export const allModels: ProviderModel[] = [
+  {
+    id: MODEL_GEMINI_HELIUM,
+    name: 'Gemini Helium',
+    provider: 'gemini',
+    default: false,
+  },
+  {
+    id: MODEL_GOOGLE_GEMINI_HELIUM,
+    name: 'Gemini Helium (OpenRouter)',
+    provider: 'openrouter',
+    default: false,
+  },
   {
     id: MODEL_GEMINI_4_HYDROGEN,
     name: 'Gemini 4 Hydrogen',
@@ -1757,7 +1771,8 @@ export default function ProviderSelector({
     reasoning_effort === 'minimal' ||
     reasoning_effort === 'low' ||
     reasoning_effort === 'medium' ||
-    reasoning_effort === 'high'
+    reasoning_effort === 'high' ||
+    reasoning_effort === 'xhigh'
       ? reasoning_effort
       : undefined;
   const geminiReasoningEffort = normalizeGeminiReasoningEffort(
@@ -2506,6 +2521,7 @@ export default function ProviderSelector({
                     type="checkbox"
                     checked={
                       selectedModel === MODEL_GOOGLE_GEMINI_4_NEON ||
+                      selectedModel === MODEL_GOOGLE_GEMINI_HELIUM ||
                       selectedModel === MODEL_MINIMAX_M4 ||
                       openrouterIncludeReasoning ||
                       false
@@ -2516,6 +2532,7 @@ export default function ProviderSelector({
                     disabled={
                       disabled ||
                       selectedModel === MODEL_GOOGLE_GEMINI_4_NEON ||
+                      selectedModel === MODEL_GOOGLE_GEMINI_HELIUM ||
                       selectedModel === MODEL_MINIMAX_M4 ||
                       !catalogSupportsReasoning(
                         selectedModel,
@@ -2530,9 +2547,11 @@ export default function ProviderSelector({
                 <span className="helper-text">
                   {selectedModel === MODEL_GOOGLE_GEMINI_4_NEON
                     ? 'Neon reasoning history is used for continuity on this route and is not displayed.'
-                    : selectedModel === MODEL_MINIMAX_M4
-                      ? 'MiniMax M4 reasoning history is used for continuity on this route and is not displayed.'
-                      : 'Excluding reasoning avoids empty responses'}
+                    : selectedModel === MODEL_GOOGLE_GEMINI_HELIUM
+                      ? 'Helium reasoning history is used for continuity on this route and is not displayed.'
+                      : selectedModel === MODEL_MINIMAX_M4
+                        ? 'MiniMax M4 reasoning history is used for continuity on this route and is not displayed.'
+                        : 'Excluding reasoning avoids empty responses'}
                 </span>
               </div>
 

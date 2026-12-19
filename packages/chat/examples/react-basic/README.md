@@ -193,6 +193,8 @@ built-in model status is `available`.
   memory: JSON persistence/reloading of signed Neon history is not supported.
   The React example also enforces this route boundary. Do not log raw messages.
   See the [Neon migration guide](https://aistudio.google.com/docs/whats-new-gemini-4-neon).
+- Gemini Helium is available under Gemini (`gemini-helium`) and OpenRouter
+  (`google/gemini-helium`) without changing either provider default.
 - Gemini 4 Hydrogen (`gemini-4-hydrogen`) is available on the rate-limited free tier.
   Google defaults to `high`; the package exposes `low` (default), `medium`, and `high`.
   The undocumented REST enum for `xhigh` is not exposed.
