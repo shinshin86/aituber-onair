@@ -6,7 +6,6 @@ import {
   type AniwaffleModel,
   type CartesiaLanguage,
   type CartesiaOutputContainer,
-  type ChibiTtsLoader,
   type ElevenLabsApplyTextNormalization,
   type FishAudioFormat,
   type FishAudioLatency,
@@ -67,6 +66,7 @@ import {
   VOICEPEAK_WEIGHT_KEYS,
 } from './constants';
 import { usePiperPlusStatus } from './hooks/usePiperPlusStatus';
+import { loadChibiTts } from './lib/chibiTts';
 
 const createInitialVoicepeakEmotionWeights = (): Record<
   (typeof VOICEPEAK_WEIGHT_KEYS)[number],
@@ -1479,8 +1479,7 @@ function App() {
           options.piperPlusNoiseScale = parsedNoiseScale;
         }
       } else if (engine === 'chibiTts') {
-        options.chibiTtsLoader = (() =>
-          import('chibi-runtime/tts')) satisfies ChibiTtsLoader;
+        options.chibiTtsLoader = loadChibiTts;
 
         const parsedSpeed = Number.parseFloat(chibiTtsSpeed);
         if (!Number.isNaN(parsedSpeed)) {
