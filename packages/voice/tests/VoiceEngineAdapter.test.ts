@@ -1046,6 +1046,31 @@ describe('VoiceEngineAdapter', () => {
     });
   });
 
+  describe('chibi-tts Integration', () => {
+    it('should apply updated options to the next request', async () => {
+      mockEngine.fetchAudio.mockResolvedValue(new ArrayBuffer(1024));
+      const onPlay = vi.fn();
+      const adapter = new VoiceEngineAdapter({
+        engineType: 'chibiTts',
+        speaker: 'yamato',
+        chibiTtsLoader: vi.fn(),
+        onPlay,
+      });
+
+      adapter.updateOptions({ speaker: 'mio', chibiTtsSpeed: 1.2 });
+      await adapter.speak({ text: 'こんにちは' });
+
+      expect(mockGetEngine).toHaveBeenCalledWith('chibiTts');
+      expect(mockEngine.setSpeed).toHaveBeenCalledWith(1.2);
+      expect(mockEngine.fetchAudio).toHaveBeenCalledWith(
+        { style: 'neutral', message: 'こんにちは' },
+        'mio',
+        undefined,
+      );
+      expect(onPlay).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('Web Speech Integration', () => {
     it('should speak directly without fetching or playing audio buffers', async () => {
       const onPlay = vi.fn();

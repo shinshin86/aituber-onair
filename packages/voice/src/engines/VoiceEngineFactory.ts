@@ -2,6 +2,7 @@ import { VoiceEngineType } from '../types/voiceEngine.js';
 import { AivisCloudEngine } from './AivisCloudEngine.js';
 import { AivisSpeechEngine } from './AivisSpeechEngine.js';
 import { CartesiaEngine } from './CartesiaEngine.js';
+import { ChibiTtsEngine } from './ChibiTtsEngine.js';
 import { DeepgramEngine } from './DeepgramEngine.js';
 import { ElevenLabsEngine } from './ElevenLabsEngine.js';
 import { FishAudioEngine } from './FishAudioEngine.js';
@@ -42,6 +43,7 @@ const ENGINE_CONSTRUCTORS = {
   openaiCompatible: OpenAiCompatibleEngine,
   minimax: MinimaxEngine,
   piperPlus: PiperPlusEngine,
+  chibiTts: ChibiTtsEngine,
   webSpeech: WebSpeechEngine,
   none: NoneEngine,
 } as const satisfies Record<VoiceEngineType, new () => VoiceEngine>;

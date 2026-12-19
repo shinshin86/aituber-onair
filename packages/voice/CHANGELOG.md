@@ -1,5 +1,11 @@
 # @aituber-onair/voice
 
+## Unreleased
+
+### Minor Changes
+
+- Add the chibi-tts engine (`engineType: 'chibiTts'`), which generates Japanese speech in the browser with no server or API key. Install the optional `chibi-runtime` package and pass `chibiTtsLoader: () => import('chibi-runtime/tts')`. The React example adds chibi-tts with a voice selector and speed control.
+
 ## 0.34.0
 
 ### Minor Changes

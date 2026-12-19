@@ -18,5 +18,6 @@ export type VoiceEngineType =
   | 'aivisCloud'
   | 'minimax'
   | 'piperPlus'
+  | 'chibiTts'
   | 'webSpeech'
   | 'none';

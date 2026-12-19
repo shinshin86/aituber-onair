@@ -76,6 +76,17 @@ describe('voice engine capabilities', () => {
     expect(webSpeech.runtimes).toEqual(['browser']);
   });
 
+  it('describes chibi-tts as a local engine without an API key', () => {
+    expect(getVoiceEngineCapabilities('chibiTts')).toEqual({
+      engineType: 'chibiTts',
+      requiresApiKey: false,
+      supportsEmotion: false,
+      supportsVoiceList: false,
+      supportsCustomEndpoint: false,
+      runtimes: ['browser', 'node', 'server'],
+    });
+  });
+
   it('lists all voice engine capabilities', () => {
     const capabilities = getAllVoiceEngineCapabilities();
 

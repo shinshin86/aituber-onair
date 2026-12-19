@@ -6,6 +6,7 @@ import {
   type AniwaffleModel,
   type CartesiaLanguage,
   type CartesiaOutputContainer,
+  type ChibiTtsLoader,
   type ElevenLabsApplyTextNormalization,
   type FishAudioFormat,
   type FishAudioLatency,
@@ -329,6 +330,7 @@ function App() {
     useState<OutputStereoOption>('default');
   const [piperPlusSpeed, setPiperPlusSpeed] = useState('');
   const [piperPlusNoiseScale, setPiperPlusNoiseScale] = useState('');
+  const [chibiTtsSpeed, setChibiTtsSpeed] = useState('');
   const [text, setText] = useState(DEFAULT_DEMO_TEXT);
   const [status, setStatus] = useState(
     'Ready! Select an engine and enter text.',
@@ -597,7 +599,9 @@ function App() {
         ? 'Switched to piperPlus. Place assets in public/piper/ and review the setup guide below.'
         : engine === 'webSpeech'
           ? 'Switched to webSpeech. Browser SpeechSynthesis will play audio directly.'
-          : `Switched to ${engine}. Default URL: ${defaults.apiUrl}`,
+          : engine === 'chibiTts'
+            ? 'Switched to chibiTts. The first use downloads about 10 MB of model files.'
+            : `Switched to ${engine}. Default URL: ${defaults.apiUrl}`,
     );
     setStatusType('success');
   }, [engine]);
@@ -1474,6 +1478,14 @@ function App() {
         if (!Number.isNaN(parsedNoiseScale)) {
           options.piperPlusNoiseScale = parsedNoiseScale;
         }
+      } else if (engine === 'chibiTts') {
+        options.chibiTtsLoader = (() =>
+          import('chibi-runtime/tts')) satisfies ChibiTtsLoader;
+
+        const parsedSpeed = Number.parseFloat(chibiTtsSpeed);
+        if (!Number.isNaN(parsedSpeed)) {
+          options.chibiTtsSpeed = parsedSpeed;
+        }
       }
 
       if (apiUrl) {
@@ -2087,6 +2099,12 @@ function App() {
                   noiseScale: {
                     value: piperPlusNoiseScale,
                     onChange: setPiperPlusNoiseScale,
+                  },
+                }}
+                chibiTts={{
+                  speed: {
+                    value: chibiTtsSpeed,
+                    onChange: setChibiTtsSpeed,
                   },
                 }}
               />

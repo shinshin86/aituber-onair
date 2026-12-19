@@ -25,6 +25,16 @@ vi.mock('../../../src/services/audio/AudioPlayerFactory', () => ({
   },
 }));
 
+const chibi = vi.hoisted(() => ({
+  speak: vi.fn(() => ({
+    audio: new Float32Array([0, 0.5]),
+    sampleRate: 24000,
+  })),
+}));
+vi.mock('chibi-runtime/tts', () => ({
+  load: async () => ({ voices: ['yamato', 'mio'], speak: chibi.speak }),
+}));
+
 type Route = (init: RequestInit) => Response | Promise<Response>;
 let root: Root;
 let container: HTMLDivElement;
@@ -475,6 +485,23 @@ describe('Voice sample DOM flow with fake network and audio', () => {
       },
     });
     expect(audio.played).toHaveBeenCalledTimes(2);
+  });
+
+  it('speaks with the selected chibi-tts voice and speed without a request', async () => {
+    await change('engine', 'chibiTts');
+    expect(field('speaker').value).toBe('yamato');
+    expect(container.querySelector('#apiKey')).toBeNull();
+
+    await change('speaker', 'mio');
+    await change('chibiTtsSpeed', '1.2');
+    await change('text', 'こんにちは');
+    await click(speakButton);
+
+    expect(chibi.speak).toHaveBeenCalledWith('こんにちは', {
+      voice: 'mio',
+      speed: 1.2,
+    });
+    expect(audio.played).toHaveBeenCalledTimes(1);
   });
 
   it('speaks with a built-in Aniwaffle voice, then a listed voice on the stereo model', async () => {

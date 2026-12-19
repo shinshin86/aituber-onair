@@ -3,6 +3,7 @@ import { AivisCloudEngine } from '../src/engines/AivisCloudEngine';
 import { AniwaffleEngine } from '../src/engines/AniwaffleEngine';
 import { AivisSpeechEngine } from '../src/engines/AivisSpeechEngine';
 import { CartesiaEngine } from '../src/engines/CartesiaEngine';
+import { ChibiTtsEngine } from '../src/engines/ChibiTtsEngine';
 import { DeepgramEngine } from '../src/engines/DeepgramEngine';
 import { ElevenLabsEngine } from '../src/engines/ElevenLabsEngine';
 import { FishAudioEngine } from '../src/engines/FishAudioEngine';
@@ -41,6 +42,7 @@ const expectedEngineConstructors = {
   aivisCloud: AivisCloudEngine,
   minimax: MinimaxEngine,
   piperPlus: PiperPlusEngine,
+  chibiTts: ChibiTtsEngine,
   webSpeech: WebSpeechEngine,
   none: NoneEngine,
 } as const satisfies Record<VoiceEngineType, new () => unknown>;

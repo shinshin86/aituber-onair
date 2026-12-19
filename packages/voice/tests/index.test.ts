@@ -11,6 +11,7 @@ import type {
   InworldVoiceServiceOptions,
   PiperPlusAssets,
   PiperPlusVoiceServiceOptions,
+  ChibiTtsVoiceServiceOptions,
   WebSpeechVoiceServiceOptions,
 } from '../src';
 import { EmotionParser, VoiceEngineAdapter, textToScreenplay } from '../src';
@@ -75,6 +76,8 @@ describe('Voice Package Exports', () => {
     expect(voicePackage.OpenAiCompatibleEngine).toBeDefined();
     expect(voicePackage.MinimaxEngine).toBeDefined();
     expect(voicePackage.PiperPlusEngine).toBeDefined();
+    expect(voicePackage.ChibiTtsEngine).toBeDefined();
+    expect(voicePackage.CHIBI_TTS_VOICES).toEqual(['yamato', 'mio']);
     expect(voicePackage.WebSpeechEngine).toBeDefined();
   });
 
@@ -98,6 +101,22 @@ describe('Voice Package Exports', () => {
 
     expect(assets.modelFile).toBe('model.onnx');
     expect(options.engineType).toBe('piperPlus');
+  });
+
+  it('should expose chibi-tts public types through the package root', () => {
+    const options: ChibiTtsVoiceServiceOptions = {
+      engineType: 'chibiTts',
+      speaker: 'mio',
+      chibiTtsLoader: async () => ({
+        load: async () => ({
+          voices: ['mio'],
+          speak: () => ({ audio: new Float32Array(), sampleRate: 24000 }),
+        }),
+      }),
+      chibiTtsSpeed: 1.2,
+    };
+
+    expect(options.engineType).toBe('chibiTts');
   });
 
   it('should expose Web Speech public types through the package root', () => {

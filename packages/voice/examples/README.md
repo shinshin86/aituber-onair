@@ -31,7 +31,7 @@ npm run dev
 
 ### Features
 
-- **Multiple TTS Engines**: OpenAI TTS, OpenAI-Compatible TTS, Gradium, Aniwaffle, VOICEVOX, AIVIS Speech, VoicePeak, MiniMax, Web Speech API
+- **Multiple TTS Engines**: OpenAI TTS, OpenAI-Compatible TTS, Gradium, Aniwaffle, VOICEVOX, AIVIS Speech, VoicePeak, MiniMax, chibi-tts, Web Speech API
 - **AivisSpeech Controls**: Tune speed, pitch, intonation strength, tempo dynamics, and silence lengths with AivisSpeech独自拡張
 - **VOICEVOX Query Controls**: Adjust talk speed, pitch, intonation, silence lengths, sampling rate, stereo, and query flags directly from the UI
 - **MiniMax Parameter Controls**: Adjust speed, volume, pitch, sample rate, bitrate, and format directly from the settings UI

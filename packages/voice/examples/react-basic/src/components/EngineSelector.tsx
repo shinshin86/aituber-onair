@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react';
-import type { OpenRouterTtsModel } from '@aituber-onair/voice';
+import {
+  CHIBI_TTS_VOICES,
+  type OpenRouterTtsModel,
+} from '@aituber-onair/voice';
 import {
   ANIWAFFLE_VOICE_OPTIONS,
   DEEPGRAM_PRESET_VOICE_OPTIONS,
@@ -165,6 +168,30 @@ export function EngineSelector({
             voice selection. Match your text to the voice locale.
             {openRouterModel.startsWith('microsoft/') &&
               ' Japanese is not currently listed in the MAI voice catalog.'}
+          </p>
+        </div>
+      );
+    }
+
+    if (engine === 'chibiTts') {
+      return (
+        <div className="form-group">
+          <label htmlFor="speaker">Speaker:</label>
+          <select
+            id="speaker"
+            value={speaker}
+            onChange={(e) => onSpeakerChange(e.target.value)}
+          >
+            {CHIBI_TTS_VOICES.map((voice) => (
+              <option key={voice} value={voice}>
+                {voice}
+              </option>
+            ))}
+          </select>
+          <p className="helper-text">
+            Japanese speech generated in this browser, with no server or API
+            key. The first use downloads about 10 MB of model files from Hugging
+            Face and keeps them in the browser cache.
           </p>
         </div>
       );
@@ -754,6 +781,7 @@ export function EngineSelector({
           <option value="aniwaffle">Aniwaffle</option>
           <option value="openaiCompatible">OpenAI-Compatible TTS</option>
           <option value="piperPlus">Piper Plus (Browser WASM)</option>
+          <option value="chibiTts">chibi-tts (Browser WASM)</option>
           <option value="webSpeech">Web Speech API (Browser)</option>
         </select>
       </div>

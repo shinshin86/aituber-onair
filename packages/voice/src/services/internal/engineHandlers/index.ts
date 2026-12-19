@@ -15,6 +15,7 @@ import { noneEngineHandler } from './none.js';
 import { openRouterEngineHandler } from './openRouter.js';
 import { openAiEngineHandler } from './openai.js';
 import { openAiCompatibleEngineHandler } from './openaiCompatible.js';
+import { chibiTtsEngineHandler } from './chibiTts.js';
 import { piperPlusEngineHandler } from './piperPlus.js';
 import type { EngineHandler } from './types.js';
 import { unrealSpeechEngineHandler } from './unrealSpeech.js';
@@ -52,6 +53,7 @@ const engineHandlers = {
   aivisCloud: aivisCloudEngineHandler,
   minimax: minimaxEngineHandler,
   piperPlus: piperPlusEngineHandler,
+  chibiTts: chibiTtsEngineHandler,
   webSpeech: webSpeechEngineHandler,
   none: noneEngineHandler,
 } as const satisfies EngineHandlerRegistry;

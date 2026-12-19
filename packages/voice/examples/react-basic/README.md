@@ -67,6 +67,7 @@ The app will open at `http://localhost:3000` with hot reload enabled.
 - **AIVIS Speech** - Emotion-aware synthesis
 - **VoicePeak** - Professional voice synthesis with single-tag and weighted emotion UI (`vpeakserver v0.2.0+` required for weighted mode)
 - **MiniMax** - Advanced Chinese/Japanese TTS
+- **chibi-tts** - Japanese speech generated in the browser with no server or API key; about 10 MB of model files are downloaded on first use
 - **Web Speech API** - Browser-native speechSynthesis playback with no API key and sample-side language filtering
 
 ### Dynamic Configuration
@@ -358,6 +359,16 @@ See [models](https://aniwaffle.com/docs/models) and
 # window.speechSynthesis, so audio ArrayBuffer callbacks are not available.
 # Use the "Browser voice list" button to select a local browser voice.
 ```
+
+#### chibi-tts
+```bash
+# No API key, server, or asset setup is required. chibi-runtime is installed
+# with this example, and the model files are fetched from Hugging Face on the
+# first playback. Open the app over https or localhost.
+```
+
+`vite.config.ts` excludes `chibi-runtime` from dependency pre-bundling so that
+the dev server can find its `.wasm` files.
 
 ## Piper Plus Setup
 

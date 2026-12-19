@@ -192,6 +192,13 @@ export const ENGINE_DEFAULTS = {
     placeholder: '',
     speaker: 'default',
   },
+  chibiTts: {
+    apiUrl: '',
+    needsApiKey: false,
+    acceptsApiKey: false,
+    placeholder: 'No API key needed',
+    speaker: 'yamato',
+  },
   webSpeech: {
     apiUrl: '',
     needsApiKey: false,
@@ -755,6 +762,13 @@ export const SLIDER_CONFIG: Record<string, SliderConfig> = {
     suffix: 's',
   },
   piperPlusSpeed: {
+    min: 0.5,
+    max: 2.0,
+    step: 0.05,
+    defaultValue: 1,
+    suffix: 'x',
+  },
+  chibiTtsSpeed: {
     min: 0.5,
     max: 2.0,
     step: 0.05,
