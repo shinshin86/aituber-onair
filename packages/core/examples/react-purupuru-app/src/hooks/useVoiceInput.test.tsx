@@ -193,6 +193,7 @@ describe('useVoiceInput', () => {
         apiKey: 'unused',
         model: 'server-model',
         haasDevice: 'wasm',
+        haasMode: 'intended',
         whisperModel: 'base',
       };
       render({ mode: 'once', service, local, onFinal: vi.fn() });
@@ -203,7 +204,7 @@ describe('useVoiceInput', () => {
         provider: service,
         workerUrl: '/transcription/' + service + '.worker.js',
         ...(service === 'local-haas'
-          ? { device: 'wasm' }
+          ? { mode: 'intended', device: 'wasm' }
           : { model: 'base', language: 'ja' }),
       });
       act(() => {
@@ -222,6 +223,41 @@ describe('useVoiceInput', () => {
       expect(latest.notice).toEqual({ type: 'on-device', service });
     },
   );
+
+  it('recreates Local Haas sessions when haasMode changes', async () => {
+    const local: LocalVoiceInputSettings = {
+      baseUrl: '',
+      model: '',
+      apiKey: '',
+      haasMode: 'verbatim',
+      haasDevice: 'auto',
+    };
+    render({ mode: 'once', service: 'local-haas', local, onFinal: vi.fn() });
+    act(() => latest.toggle());
+    await flush();
+    const first = latestSession();
+    expect(first.options).toMatchObject({
+      provider: 'local-haas',
+      mode: 'verbatim',
+      device: 'auto',
+    });
+    act(() => latest.toggle());
+    render({
+      mode: 'once',
+      service: 'local-haas',
+      local: { ...local, haasMode: 'intended' },
+      onFinal: vi.fn(),
+    });
+    act(() => latest.toggle());
+    await flush();
+    expect(first.dispose).toHaveBeenCalledOnce();
+    expect(latestSession()).not.toBe(first);
+    expect(latestSession().options).toMatchObject({
+      provider: 'local-haas',
+      mode: 'intended',
+      device: 'auto',
+    });
+  });
 
   it('shows connecting until the service accepts audio', async () => {
     render({

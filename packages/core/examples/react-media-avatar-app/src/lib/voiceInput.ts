@@ -23,6 +23,7 @@ export interface LocalVoiceInputSettings {
   model: string;
   apiKey: string;
   haasDevice?: 'auto' | 'wasm';
+  haasMode?: 'verbatim' | 'intended';
   whisperModel?: LocalWhisperModelSize;
   whisperLanguage?: 'ja' | 'auto';
 }
@@ -46,6 +47,10 @@ export const normalizeLocalVoiceInputSettings = (
     haasDevice:
       saved?.haasDevice === 'wasm' || saved?.haasDevice === 'auto'
         ? saved.haasDevice
+        : undefined,
+    haasMode:
+      saved?.haasMode === 'intended' || saved?.haasMode === 'verbatim'
+        ? saved.haasMode
         : undefined,
     whisperLanguage:
       saved?.whisperLanguage === 'auto' || saved?.whisperLanguage === 'ja'
@@ -150,7 +155,12 @@ export const createVoiceInputSession = (
       import.meta.env.BASE_URL + 'transcription/' + service + '.worker.js';
     return createRealtimeTranscriptionSession(
       service === 'local-haas'
-        ? { provider: service, device: local.haasDevice ?? 'auto', workerUrl }
+        ? {
+            provider: service,
+            mode: local.haasMode ?? 'verbatim',
+            device: local.haasDevice ?? 'auto',
+            workerUrl,
+          }
         : {
             provider: service,
             model: local.whisperModel ?? 'tiny',

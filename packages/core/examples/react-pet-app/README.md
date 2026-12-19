@@ -215,9 +215,11 @@ device without a transcription API key or server. The app sends the final
 text to the configured chat provider. Chat and speech synthesis still use
 their own settings.
 
-- **Local Haas** recognizes Japanese. Auto prefers WebGPU and falls back to
-  WASM. Choose **CPU（WASM）** to reserve the GPU for the avatar. The first
-  run downloads about 167 MiB of model data and 23 MiB of WASM.
+- **Local Haas** recognizes Japanese using Haas-ja v1.5 Ternary. Choose
+  **逐語（verbatim）** (default) to keep fillers or **整文（intended）** to
+  reduce fillers and false starts. Auto prefers WebGPU and falls back to WASM;
+  choose **CPU（WASM）** to reserve the GPU for the avatar. The first run
+  downloads about 168 MiB of model data and 23 MiB of WASM.
 - **Local Whisper** requires WebGPU. It defaults to Japanese. For other
   languages, select **自動判定（多言語）** to detect the language automatically.
   Choose Tiny (default, about 122 MB), Base (209 MB), or Small (589 MB).

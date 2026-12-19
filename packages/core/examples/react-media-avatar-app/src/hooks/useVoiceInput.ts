@@ -191,7 +191,8 @@ export function useVoiceInput({
         sessionServiceRef.current === target &&
         (target !== 'local' || sameLocalSettings) &&
         (target !== 'local-haas' ||
-          sessionLocalRef.current?.haasDevice === localSettings.haasDevice) &&
+          (sessionLocalRef.current?.haasDevice === localSettings.haasDevice &&
+            sessionLocalRef.current?.haasMode === localSettings.haasMode)) &&
         (target !== 'local-whisper' ||
           (sessionLocalRef.current?.whisperModel ===
             localSettings.whisperModel &&
