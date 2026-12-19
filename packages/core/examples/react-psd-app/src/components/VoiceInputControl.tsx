@@ -296,9 +296,32 @@ export function VoiceInputControl({
               />
               {service === option.value && service === 'local-haas' && (
                 <div className="voice-menu-key voice-menu-local">
-                  <label htmlFor={keyInputId}>推論に使うデバイス</label>
+                  <label htmlFor={keyInputId}>文字起こしモード</label>
                   <select
                     id={keyInputId}
+                    value={local.haasMode ?? 'verbatim'}
+                    onChange={(event) =>
+                      onLocalChange({
+                        ...local,
+                        haasMode:
+                          event.target.value === 'intended'
+                            ? 'intended'
+                            : 'verbatim',
+                      })
+                    }
+                  >
+                    <option value="verbatim">
+                      逐語（verbatim）・言いよどみも残す
+                    </option>
+                    <option value="intended">
+                      整文（intended）・言い直しを整理する
+                    </option>
+                  </select>
+                  <label htmlFor={keyInputId + '-device'}>
+                    推論に使うデバイス
+                  </label>
+                  <select
+                    id={keyInputId + '-device'}
                     value={local.haasDevice ?? 'auto'}
                     onChange={(event) =>
                       onLocalChange({
@@ -312,7 +335,7 @@ export function VoiceInputControl({
                     <option value="wasm">CPU（WASM）</option>
                   </select>
                   <p className="voice-menu-note">
-                    初回にモデル（約167 MiB）と WASM（約23 MiB）を取得します。
+                    初回に Haas-ja v1.5 モデル（約168 MiB）と WASM（約23 MiB）を取得します。
                   </p>
                 </div>
               )}

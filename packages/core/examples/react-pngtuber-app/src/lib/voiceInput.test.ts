@@ -24,15 +24,25 @@ describe('voice input settings', () => {
     expect(
       normalizeLocalVoiceInputSettings({
         haasDevice: 'wasm',
+        haasMode: 'intended',
         whisperModel: 'small',
       }),
-    ).toMatchObject({ haasDevice: 'wasm', whisperModel: 'small' });
+    ).toMatchObject({
+      haasDevice: 'wasm',
+      haasMode: 'intended',
+      whisperModel: 'small',
+    });
     expect(
       normalizeLocalVoiceInputSettings({
         haasDevice: 'other',
+        haasMode: 'smart',
         whisperModel: 'other',
       }),
-    ).toMatchObject({ haasDevice: undefined, whisperModel: undefined });
+    ).toMatchObject({
+      haasDevice: undefined,
+      haasMode: undefined,
+      whisperModel: undefined,
+    });
     expect(isCloudVoiceInputService('local')).toBe(false);
     expect(isVoiceInputService('whisper')).toBe(false);
   });
