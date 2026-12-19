@@ -161,43 +161,50 @@ describe('LocalTranscriptionSession', () => {
     Reflect.deleteProperty(window, 'isSecureContext');
   });
 
-  it('runs Japanese Haas without WebGPU and does not suppress Whisper-specific phrases', async () => {
-    Reflect.deleteProperty(navigator, 'gpu');
-    vi.stubGlobal('crypto', { subtle: {} });
-    vi.stubGlobal('fetch', vi.fn());
-    expect(isTranscriptionProviderSupported('local-haas')).toBe(true);
-    expect(isTranscriptionProviderSupported('local-whisper')).toBe(false);
-    const session = createSession({
-      provider: 'local-haas',
-      device: 'wasm',
-      silenceDurationMs: 350,
-    });
-    const onTranscript = vi.fn();
-    session.onTranscript(onTranscript);
-    workerClient.transcribe.mockResolvedValue('ご視聴ありがとうございました');
-    const load = deferred<void>();
-    workerClient.load.mockReturnValueOnce(load.promise);
-    const start = session.start();
-    expect(getUserMedia).not.toHaveBeenCalled();
-    expect(workerClient.load).toHaveBeenCalledWith('haas-ja', 'wasm');
-    expect(String(createWorkerClient.mock.calls[0][0])).toMatch(
-      /local-haas.worker.js$/
-    );
-    load.resolve();
-    await start;
-    expect(createCapture).toHaveBeenCalledWith(
-      stream,
-      expect.objectContaining({ silenceDurationMs: 350 })
-    );
-    capture?.emitTurn(capturedTurn(500, 48000));
-    await session.stop();
-    expect(workerClient.transcribe.mock.calls[0][0].audio.length).toBe(8000);
-    expect(onTranscript).toHaveBeenCalledWith({
-      utteranceId: 'local-haas:1',
-      isFinal: true,
-      text: 'ご視聴ありがとうございました',
-    });
-  });
+  it.each([undefined, 'verbatim', 'intended'] as const)(
+    'runs Japanese Haas without WebGPU in mode %s and keeps Whisper-specific phrases',
+    async (mode) => {
+      Reflect.deleteProperty(navigator, 'gpu');
+      vi.stubGlobal('crypto', { subtle: {} });
+      vi.stubGlobal('fetch', vi.fn());
+      expect(isTranscriptionProviderSupported('local-haas')).toBe(true);
+      expect(isTranscriptionProviderSupported('local-whisper')).toBe(false);
+      const session = createSession({
+        provider: 'local-haas',
+        device: 'wasm',
+        mode,
+        silenceDurationMs: 350,
+      });
+      const onTranscript = vi.fn();
+      session.onTranscript(onTranscript);
+      workerClient.transcribe.mockResolvedValue('ご視聴ありがとうございました');
+      const load = deferred<void>();
+      workerClient.load.mockReturnValueOnce(load.promise);
+      const start = session.start();
+      expect(getUserMedia).not.toHaveBeenCalled();
+      expect(workerClient.load).toHaveBeenCalledWith('haas-ja', 'wasm');
+      expect(String(createWorkerClient.mock.calls[0][0])).toMatch(
+        /local-haas.worker.js$/
+      );
+      load.resolve();
+      await start;
+      expect(createCapture).toHaveBeenCalledWith(
+        stream,
+        expect.objectContaining({ silenceDurationMs: 350 })
+      );
+      capture?.emitTurn(capturedTurn(500, 48000));
+      await session.stop();
+      expect(workerClient.transcribe.mock.calls[0][0].mode).toBe(
+        mode ?? 'verbatim'
+      );
+      expect(workerClient.transcribe.mock.calls[0][0].audio.length).toBe(8000);
+      expect(onTranscript).toHaveBeenCalledWith({
+        utteranceId: 'local-haas:1',
+        isFinal: true,
+        text: 'ご視聴ありがとうございました',
+      });
+    }
+  );
 
   it('cancels an in-flight Haas download before requesting the microphone', async () => {
     vi.stubGlobal('crypto', { subtle: {} });
@@ -220,6 +227,17 @@ describe('LocalTranscriptionSession', () => {
     expect(
       createRealtimeTranscriptionSession({ provider: 'local-haas' }).provider
     ).toBe('local-haas');
+    expect(() =>
+      createRealtimeTranscriptionSession({
+        provider: 'local-haas',
+        mode: 'smart' as LocalHaasTranscriptionOptions['mode'],
+      })
+    ).toThrowError(
+      expect.objectContaining({
+        code: 'invalid-configuration',
+        provider: 'local-haas',
+      })
+    );
     expect(() =>
       createSession({ provider: 'local-haas', silenceDurationMs: 149 })
     ).toThrowError(

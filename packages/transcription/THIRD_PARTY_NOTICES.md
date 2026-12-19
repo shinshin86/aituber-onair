@@ -11,20 +11,35 @@ The worker downloads the checkpoint directly from Hugging Face on first use.
 Neither the npm package nor the browser example contains model weights.
 
 - Original model and inference code by Third Intelligence, Inc. —
-  [Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0/tree/660728d39019e5e065046154beca44ac9a66a540)
+  [Haas-ja-v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5/tree/47249ad0723ee1c8863f5c992325f7e83c69c6d0)
   ([Apache License 2.0](./licenses/Apache-2.0.txt)).
 - Unofficial ternary conversion and Python inference scripts by StudioYebisu —
-  [Haas-ja-v1.0-Ternary](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.0-Ternary/tree/ca524571ffb88d048abf3fba3211e2e2d1fad9e4)
+  [Haas-ja-v1.5-Ternary-4bit](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.5-Ternary-4bit/tree/fcf26b08e09086a101995644c6d29cfc28cf9563)
   ([Apache License 2.0](./licenses/Apache-2.0.txt)). This is a community
   conversion, independent of Third Intelligence.
 
 AITuber OnAir adapted the inference logic from StudioYebisu's
-[`haas.py`](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.0-Ternary/blob/ca524571ffb88d048abf3fba3211e2e2d1fad9e4/haas.py)
-and [`packing.py`](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.0-Ternary/blob/ca524571ffb88d048abf3fba3211e2e2d1fad9e4/packing.py)
+[`haas.py`](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.5-Ternary-4bit/blob/fcf26b08e09086a101995644c6d29cfc28cf9563/haas.py)
+and [`packing.py`](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.5-Ternary-4bit/blob/fcf26b08e09086a101995644c6d29cfc28cf9563/packing.py)
 for the browser. The TypeScript implementation in `src/providers/haas/`
 computes speech features with fft.js, repacks ternary weights in memory for
 ONNX Runtime Web, builds the FastConformer graph and decodes tokens using
-typed arrays. The cached checkpoint remains unchanged.
+typed arrays. The offline decoder applies the checkpoint’s FP32 prediction
+term in intended mode and removes spaces before punctuation. The cached
+checkpoint remains unchanged. Only the ternary ASR checkpoint is used.
+The separate speaker encoder and 4-bit weights are not included.
+
+See Studio Yebisu’s [original NOTICE](./licenses/Haas-ja-v1.5-NOTICE.txt)
+and [license with third-party notices](./licenses/Haas-ja-v1.5-LICENSE.txt).
+
+Files at the Studio Yebisu revision above (bytes and SHA-256):
+
+| Path | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `README.md` | 4440 | `b523f4ee55f311b3adb887d0e988d4a90b0bcfa21e4b2a0f2cd81fc7fcd4fe36` |
+| `haas.py` | 21834 | `dbb4a06104f0c1789639f15254cb89ee5fb2dd3f3021500aef6e5d13754ad3c2` |
+| `packing.py` | 5867 | `858b44c081057354615eeabc9e32fe0e5f3bd1425d0da3924c1bca89ab233f44` |
+| `output/haas-ja-ternary.safetensors` | 176211094 | `7336e3c5430803d504587f0365b16488f444116f6c6b8f087c57ceb62f0ab1c7` |
 
 If you host or redistribute the checkpoint yourself, include the
 [Apache License 2.0](./licenses/Apache-2.0.txt), retain the applicable

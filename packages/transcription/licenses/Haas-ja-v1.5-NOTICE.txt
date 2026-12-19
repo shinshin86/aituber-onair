@@ -1,0 +1,18 @@
+Haas-ja v1.5 Ternary & 4bit
+Copyright 2026 Studio Yebisu
+
+Unofficial modification of Third Intelligence's Haas-ja-v1.5 (Apache-2.0)
+https://huggingface.co/third-intelligence/Haas-ja-v1.5/tree/47249ad0723ee1c8863f5c992325f7e83c69c6d0
+Haas-ja-v1.5.nemo SHA-256 1c1f202b7d832883c6e12e4866ef90cf3d4c1e30a46ce4f0a4616b5b7c81289d
+
+Studio Yebisu converted the ASR weights to a mixed ternary format,
+distilled the encoder in both transcription modes, adapted FiLM layers
+and packaged the result with the tokenizer in safetensors.
+Studio Yebisu also converted the upstream ASR weights to a mixed 4-bit format.
+Separate speaker encoder weights are excluded. See LICENSE for third-party
+notices including ReDimNet2 (https://github.com/PalabraAI/redimnet2).
+
+Distillation and evaluation used Japanese FLEURS, Alexis Conneau et al.,
+Google, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+https://huggingface.co/datasets/google/fleurs
+Audio was processed for training and scoring. Dataset files are not included.

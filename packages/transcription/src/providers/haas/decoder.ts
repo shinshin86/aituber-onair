@@ -1,5 +1,6 @@
 // Adapted from StudioYebisu's haas.py (Apache-2.0) for typed-array decoding.
 // See THIRD_PARTY_NOTICES.md for sources and changes.
+import type { LocalHaasTranscriptionOptions } from '../../types';
 import type { Weights } from './weights';
 
 const BLANK = 3072;
@@ -141,27 +142,34 @@ export function decodePieces(ids: number[], pieces: string[]) {
   }
   return (result + decoder.decode(Uint8Array.from(bytes)))
     .replace(/▁/g, ' ')
+    .replace(/\s(?=\p{P})/gu, '')
     .trim();
 }
 
 export function createDecoder(w: Weights) {
   const pieces = w.vocabulary();
   const embedding = w.floats('decoder.prediction.embed.weight');
+  const intended = w.floats('mode_tags.prednet_term');
   const layers = [predictorLayer(w, 0), predictorLayer(w, 1)];
   const normalize = norm(w, 'decoder.prediction.dec_rnn.final_norm');
   const project = linear(w, 'joint.pred', true);
   const encode = linear(w, 'joint.enc', true);
   const joint = linear(w, 'joint.joint_net.2', true);
-  function predict(token: number) {
+  function predict(token: number, mode: LocalHaasTranscriptionOptions['mode']) {
     let x: Float32Array = embedding.subarray(token * 640, (token + 1) * 640);
+    // Condition every prediction, including the initial blank, before KDA.
+    if (mode === 'intended') x = x.map((value, i) => value + intended[i]);
     for (const layer of layers) x = layer(x, token === BLANK);
     return project(normalize(x));
   }
 
   // Greedy TDT decoding. Blank tokens always advance the audio cursor.
-  return (audio: Float32Array) => {
+  return (
+    audio: Float32Array,
+    mode: LocalHaasTranscriptionOptions['mode'] = 'verbatim'
+  ) => {
     const ids: number[] = [];
-    let pred = predict(BLANK);
+    let pred = predict(BLANK, mode);
     for (let t = 0; t < audio.length / 1024; ) {
       const frame = encode(audio.subarray(t * 1024, (t + 1) * 1024));
       for (let count = 1; ; count++) {
@@ -170,7 +178,7 @@ export function createDecoder(w: Weights) {
         const duration = argmax(scores, BLANK + 1, scores.length);
         if (id !== BLANK) {
           ids.push(id);
-          pred = predict(id);
+          pred = predict(id, mode);
         }
         if (duration || id === BLANK || count >= 10) {
           t += Math.max(1, duration);

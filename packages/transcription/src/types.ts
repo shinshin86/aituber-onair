@@ -131,6 +131,8 @@ export interface GeminiLiveTranscriptionOptions {
 
 export interface LocalHaasTranscriptionOptions {
   provider: 'local-haas';
+  /** Preserve speech as spoken (default) or smooth fillers and corrections. */
+  mode?: 'verbatim' | 'intended';
   /** Prefer WebGPU when available (auto), or run on CPU only. */
   device?: 'auto' | 'wasm';
   /** End-of-utterance silence. Default: 500 ms; minimum: 150 ms. */

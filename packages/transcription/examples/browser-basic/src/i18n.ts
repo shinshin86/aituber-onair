@@ -82,7 +82,10 @@ const englishMessages = {
   geminiCost:
     'Gemini usage may be billed while transcription is running. A Live Transcribe connection is limited to 10 minutes.',
   haasNotice:
-    'Japanese only. The first run downloads Haas-ja Ternary (167 MiB) and the WASM runtime (23 MiB). Audio stays in this browser. Pause after speaking to see the result.',
+    'Japanese only. The first run downloads Haas-ja v1.5 Ternary (168.05 MiB) and the WASM runtime (23 MiB). Audio stays in this browser. Pause after speaking to see the result.',
+  haasMode: 'Transcription mode',
+  haasVerbatim: 'Verbatim · Keep fillers',
+  haasIntended: 'Intended · Smooth out corrections',
   haasDevice: 'Inference device',
   haasAuto: 'Auto (prefer WebGPU)',
   haasFile: 'Try an audio file instead',
@@ -222,7 +225,10 @@ const japaneseMessages: Messages = {
   geminiCost:
     '文字起こし中はGeminiの利用料金が発生する場合があります。Live Transcribeの1接続は最大10分です。',
   haasNotice:
-    '日本語専用です。初回に Haas-ja 三値版（約167 MiB）と WASM（約23 MiB）をダウンロードします。音声はブラウザ内で処理し、話し終えると結果が表示されます。',
+    '日本語専用です。初回に Haas-ja v1.5 三値版（168.05 MiB）と WASM（約23 MiB）をダウンロードします。音声はブラウザ内で処理し、話し終えると結果が表示されます。',
+  haasMode: '文字起こしモード',
+  haasVerbatim: '逐語（verbatim）・言いよどみも残す',
+  haasIntended: '整文（intended）・言い直しを整理する',
   haasDevice: '推論に使うデバイス',
   haasAuto: '自動（WebGPU 優先）',
   haasFile: '音声ファイルで試す',

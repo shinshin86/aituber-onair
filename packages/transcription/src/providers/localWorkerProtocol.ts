@@ -1,4 +1,8 @@
-import type { LocalWhisperModelSize, TranscriptionProgress } from '../types';
+import type {
+  LocalHaasTranscriptionOptions,
+  LocalWhisperModelSize,
+  TranscriptionProgress,
+} from '../types';
 
 export type LocalModel = LocalWhisperModelSize | 'haas-ja';
 
@@ -15,6 +19,7 @@ export type LocalWorkerRequest<M extends LocalModel = LocalModel> =
       audio: Float32Array;
       model: M;
       language?: string;
+      mode?: LocalHaasTranscriptionOptions['mode'];
       debug?: boolean;
     };
 

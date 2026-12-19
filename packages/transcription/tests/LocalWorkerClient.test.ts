@@ -62,6 +62,34 @@ describe('LocalWorkerClient', () => {
     vi.unstubAllGlobals();
   });
 
+  it('sends Haas mode with the audio rather than the model load', async () => {
+    const client = new LocalWorkerClient('/worker.js');
+    const worker = currentWorker();
+    const loading = client.load('haas-ja');
+    worker.emit({ type: 'ready', model: 'haas-ja' });
+    await loading;
+    const result = client.transcribe({
+      model: 'haas-ja',
+      mode: 'intended',
+      audio: new Float32Array(160),
+    });
+    await vi.waitFor(() => expect(worker.postedMessages).toHaveLength(2));
+    const { message } = worker.postedMessages[1];
+    expect(message).toMatchObject({
+      type: 'transcribe',
+      mode: 'intended',
+      model: 'haas-ja',
+    });
+    if (message.type === 'transcribe')
+      worker.emit({
+        type: 'result',
+        requestId: message.requestId,
+        text: 'はい',
+      });
+    await expect(result).resolves.toBe('はい');
+    client.dispose();
+  });
+
   it('loads the model once and resolves on ready', async () => {
     const client = new LocalWorkerClient('/worker.js');
 
