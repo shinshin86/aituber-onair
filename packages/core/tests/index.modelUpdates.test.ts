@@ -31,6 +31,9 @@ describe('Released Chat and Voice model exports', () => {
     'MODEL_GOOGLE_GEMINI_4_HYDROGEN',
     'MODEL_GEMINI_4_NEON',
     'MODEL_GOOGLE_GEMINI_4_NEON',
+    'MODEL_GEMINI_HELIUM',
+    'MODEL_GOOGLE_GEMINI_HELIUM',
+    'MODEL_OPENAI_GPT_6_3_ASTRA',
     'MODEL_TENCENT_HY4_FLASH',
     'MODEL_QWEN_QWEN_4_MAX',
     'MODEL_OPENAI_GPT_6_2_SOL',
@@ -348,6 +351,90 @@ describe('Published Chat 0.72 transport through Core', () => {
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(body.model).toBe('deepseek-v4-1-flash-1017');
     expect(body).not.toHaveProperty('reasoning_effort');
+  });
+});
+
+describe('Published Chat 0.80 Gemini Helium through Core', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const geminiReply = (parts: unknown[], stream: boolean) => {
+    const payload = { candidates: [{ content: { role: 'model', parts } }] };
+    return new Response(
+      stream ? `data: ${JSON.stringify(payload)}\n\n` : JSON.stringify(payload),
+    );
+  };
+
+  it('exposes Helium thinking levels and defaults native chat to MINIMAL', async () => {
+    expect(
+      core.getGeminiSupportedReasoningEfforts(core.MODEL_GEMINI_HELIUM),
+    ).toEqual(['minimal', 'low', 'medium', 'high', 'xhigh']);
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(geminiReply([{ text: 'Hello' }], false));
+    vi.stubGlobal('fetch', fetchMock);
+    const service = core.ChatServiceFactory.createChatService('gemini', {
+      apiKey: 'mock-key',
+      model: core.MODEL_GEMINI_HELIUM,
+    });
+    await service.chatOnce!([{ role: 'user', content: 'Hello' }], false);
+    const [url, request] = fetchMock.mock.calls[0];
+    expect(url).toContain('/v1beta/models/gemini-helium:generateContent');
+    expect(JSON.parse(request.body).generationConfig).toEqual({
+      maxOutputTokens: 32_768,
+      thinkingConfig: { includeThoughts: false, thinkingLevel: 'MINIMAL' },
+    });
+  });
+
+  it('sends XHIGH when Helium is configured with xhigh effort', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(geminiReply([{ text: 'Hello' }], false));
+    vi.stubGlobal('fetch', fetchMock);
+    const service = core.ChatServiceFactory.createChatService('gemini', {
+      apiKey: 'mock-key',
+      model: core.MODEL_GEMINI_HELIUM,
+      reasoning_effort: 'xhigh',
+    });
+    await service.chatOnce!([{ role: 'user', content: 'Hello' }], false);
+    expect(
+      JSON.parse(fetchMock.mock.calls[0][1].body).generationConfig
+        .thinkingConfig,
+    ).toEqual({ includeThoughts: false, thinkingLevel: 'XHIGH' });
+  });
+
+  it('replays signed Helium parts within one Core tool loop', async () => {
+    const call = {
+      functionCall: { id: 'call-1', name: 'lookup', args: { city: 'Osaka' } },
+      thoughtSignature: 'mock-tool-signature',
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(geminiReply([call], true))
+      .mockResolvedValueOnce(geminiReply([{ text: 'Sunny' }], false));
+    vi.stubGlobal('fetch', fetchMock);
+    const service = core.ChatServiceFactory.createChatService('gemini', {
+      apiKey: 'mock-key',
+      model: core.MODEL_GEMINI_HELIUM,
+      tools: [{ name: 'lookup', parameters: { type: 'object' } }],
+    });
+    const processor = new core.ChatProcessor(
+      service,
+      { systemPrompt: '', useMemory: false },
+      undefined,
+      async (blocks: core.ToolUseBlock[]) =>
+        blocks.map((block) => ({
+          type: 'tool_result' as const,
+          tool_use_id: block.id,
+          content: 'sunny',
+        })),
+    );
+    await processor.processTextChat('Weather?');
+    const contents = JSON.parse(fetchMock.mock.calls[1][1].body).contents;
+    expect(contents[1]).toEqual({ role: 'model', parts: [call] });
+    expect(processor.getChatLog().at(-1)).toMatchObject({
+      role: 'assistant',
+      content: 'Sunny',
+    });
   });
 });
 

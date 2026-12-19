@@ -134,6 +134,7 @@ describe('released model settings', () => {
       'minimal',
     ],
     ['google/gemini-4-neon', ['xhigh', 'high', 'medium', 'low'], 'low'],
+    ['google/gemini-helium', ['high', 'medium', 'low'], 'low'],
     ['tencent/hy4-flash', [], undefined],
     ['inclusionai/ling-3.2-flash', [], undefined],
     [
@@ -163,6 +164,11 @@ describe('released model settings', () => {
     ],
     [
       'openai/gpt-6.2-astra',
+      ['max', 'xhigh', 'high', 'medium', 'low'],
+      'low',
+    ],
+    [
+      'openai/gpt-6.3-astra',
       ['max', 'xhigh', 'high', 'medium', 'low'],
       'low',
     ],
@@ -328,6 +334,7 @@ describe('released model settings', () => {
     expect(options()).toContain('gemini-4-carbon');
     expect(options()).toContain('gemini-4-hydrogen');
     expect(options()).toContain('gemini-4-neon');
+    expect(options()).toContain('gemini-helium');
     expect(options()).not.toContain('gemini-2.5-pro');
     expect(options()).not.toContain('gemini-2.5-flash');
     for (const model of [
@@ -346,6 +353,21 @@ describe('released model settings', () => {
         'high',
       ]);
     }
+    await choose('model', 'gemini-helium');
+    const heliumEffort = container.querySelector<HTMLSelectElement>(
+      '#geminiReasoningEffort',
+    )!;
+    // The previous model's `low` is still supported, so it carries over.
+    expect(heliumEffort.value).toBe('low');
+    expect([...heliumEffort.options].map((option) => option.value)).toEqual([
+      'minimal',
+      'low',
+      'medium',
+      'high',
+      'xhigh',
+    ]);
+    await choose('geminiReasoningEffort', 'xhigh');
+    expect(heliumEffort.value).toBe('xhigh');
     await choose('chatProvider', 'openrouter');
     const carbon = [
       ...container.querySelectorAll<HTMLButtonElement>('.model-item'),

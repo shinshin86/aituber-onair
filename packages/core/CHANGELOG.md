@@ -1,5 +1,16 @@
 # @aituber-onair/core
 
+## 0.26.42
+
+### Patch Changes
+
+- Update to Chat 0.80.0. Re-export `MODEL_GEMINI_HELIUM` (`gemini-helium`),
+  `MODEL_GOOGLE_GEMINI_HELIUM` (`google/gemini-helium`), and
+  `MODEL_OPENAI_GPT_6_3_ASTRA` (`openai/gpt-6.3-astra`) and add them to the
+  Basic model pickers. Provider defaults are unchanged.
+- Let the Basic example keep `xhigh` as a Gemini thinking level so it can be
+  selected for Helium.
+
 ## 0.26.41
 
 ### Patch Changes

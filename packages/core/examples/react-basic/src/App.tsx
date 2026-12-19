@@ -1769,7 +1769,8 @@ const App: React.FC = () => {
       reasoning_effort === 'minimal' ||
       reasoning_effort === 'low' ||
       reasoning_effort === 'medium' ||
-      reasoning_effort === 'high'
+      reasoning_effort === 'high' ||
+      reasoning_effort === 'xhigh'
         ? reasoning_effort
         : undefined;
     const normalized = normalizeGeminiReasoningEffort(model, requestedEffort);
@@ -2039,7 +2040,8 @@ const App: React.FC = () => {
         reasoning_effort === 'minimal' ||
         reasoning_effort === 'low' ||
         reasoning_effort === 'medium' ||
-        reasoning_effort === 'high'
+        reasoning_effort === 'high' ||
+        reasoning_effort === 'xhigh'
           ? reasoning_effort
           : undefined;
       providerOptions.reasoning_effort = normalizeGeminiReasoningEffort(
@@ -3315,7 +3317,8 @@ const App: React.FC = () => {
     reasoning_effort === 'minimal' ||
     reasoning_effort === 'low' ||
     reasoning_effort === 'medium' ||
-    reasoning_effort === 'high'
+    reasoning_effort === 'high' ||
+    reasoning_effort === 'xhigh'
       ? reasoning_effort
       : undefined;
   const geminiReasoningEffortValue = model
