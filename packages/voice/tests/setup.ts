@@ -1,4 +1,12 @@
+import { Blob as NodeBlob } from 'node:buffer';
 import { vi } from 'vitest';
+
+// jsdom's Blob has no arrayBuffer(), and on newer Node versions
+// Response.blob() returns that Blob. Use Node's Blob instead of a
+// FileReader-based polyfill, which never settles under fake timers.
+if (!Blob.prototype.arrayBuffer) {
+  globalThis.Blob = NodeBlob as unknown as typeof Blob;
+}
 
 // Mock HTMLAudioElement for browser-based voice engines
 Object.defineProperty(global, 'HTMLAudioElement', {
