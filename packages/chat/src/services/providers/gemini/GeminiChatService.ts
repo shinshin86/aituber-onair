@@ -62,6 +62,10 @@ export class GeminiChatService implements ChatService {
   /** Common tool id → Gemini function-call metadata required for replay. */
   private functionCallContextMap = new Map<string, GeminiFunctionCallContext>();
 
+  private preservesNativeHistory(model: string): boolean {
+    return model === MODEL_GEMINI_4_NEON || model === MODEL_GEMINI_HELIUM;
+  }
+
   private isGemma4Model(model: string): boolean {
     return /^gemma-4-/.test(model);
   }
@@ -296,7 +300,7 @@ export class GeminiChatService implements ChatService {
             onPartialResponse,
             this.model,
           );
-          return this.model === MODEL_GEMINI_4_NEON
+          return this.preservesNativeHistory(this.model)
             ? completion
             : StreamTextAccumulator.getFullText(completion.blocks);
         },
@@ -306,7 +310,7 @@ export class GeminiChatService implements ChatService {
           'Received functionCall. Use chatOnce() loop when tools are enabled.',
       });
     } catch (err) {
-      if (this.model !== MODEL_GEMINI_4_NEON)
+      if (!this.preservesNativeHistory(this.model))
         console.error('Error in processChat:', err);
       throw err;
     }
@@ -330,7 +334,7 @@ export class GeminiChatService implements ChatService {
             onPartialResponse,
             this.visionModel,
           );
-          return this.visionModel === MODEL_GEMINI_4_NEON
+          return this.preservesNativeHistory(this.visionModel)
             ? completion
             : StreamTextAccumulator.getFullText(completion.blocks);
         },
@@ -347,7 +351,7 @@ export class GeminiChatService implements ChatService {
           'Received functionCall. Use visionChatOnce() loop when tools are enabled.',
       });
     } catch (err) {
-      if (this.visionModel !== MODEL_GEMINI_4_NEON)
+      if (!this.preservesNativeHistory(this.visionModel))
         console.error('Error in processVisionChat:', err);
       throw err;
     }
@@ -370,24 +374,28 @@ export class GeminiChatService implements ChatService {
         ),
     );
     const isNeon = model === MODEL_GEMINI_4_NEON;
-    // Neon history is explicit and request-scoped, not keyed by answer text.
+    const preservesNativeHistory = this.preservesNativeHistory(model);
+    // Native history is explicit and request-scoped, not keyed by answer text.
     // Copies of the call maps keep signatures for tool calls that callers
     // rebuild from blocks without the in-memory assistant_message.
-    const converterOptions = isNeon
+    const converterOptions = preservesNativeHistory
       ? {
-          neonHistory: true,
+          nativeHistoryModel: model,
+          requestModel: model,
           callIdMap: new Map(this.callIdMap),
           functionCallContextMap: new Map<string, GeminiFunctionCallContext>(
             this.functionCallContextMap,
           ),
         }
       : {
+          requestModel: model,
           callIdMap: this.callIdMap,
           functionCallContextMap: this.functionCallContextMap,
         };
     const contents =
       hasVision ||
-      (isNeon && messages.some((message) => Array.isArray(message.content)))
+      (preservesNativeHistory &&
+        messages.some((message) => Array.isArray(message.content)))
         ? await convertVisionMessagesToGeminiFormat(
             messages as MessageWithVision[],
             converterOptions,
@@ -468,7 +476,7 @@ export class GeminiChatService implements ChatService {
       try {
         // REST accepts camelCase; avoid recursively rewriting opaque history or tool arguments.
         const payload =
-          firstVer === 'v1' || isNeon || model === MODEL_GEMINI_HELIUM
+          firstVer === 'v1' || preservesNativeHistory
             ? body
             : this.adaptKeysForApi(body);
         return await fetchOnce(firstVer, payload);
@@ -496,7 +504,7 @@ export class GeminiChatService implements ChatService {
       return res;
     } catch (error: any) {
       // Enhanced error logging for debugging
-      if (error.body && !isNeon) {
+      if (error.body && !preservesNativeHistory) {
         console.error('Gemini API Error Details:', error.body);
         console.error('Request Body:', JSON.stringify(body, null, 2));
       }
@@ -504,7 +512,10 @@ export class GeminiChatService implements ChatService {
     }
   }
 
-  private createFunctionCallBlock(part: any): ToolChatBlock | undefined {
+  private createFunctionCallBlock(
+    part: any,
+    model: string,
+  ): ToolChatBlock | undefined {
     const functionCall = part.functionCall ?? part.function_call;
     if (!functionCall) return undefined;
 
@@ -512,6 +523,7 @@ export class GeminiChatService implements ChatService {
     this.callIdMap.set(toolUseId, functionCall.name);
     this.functionCallContextMap.set(toolUseId, {
       name: functionCall.name,
+      model,
       providerCallId: functionCall.id,
       thoughtSignature: part.thoughtSignature ?? part.thought_signature,
     });
@@ -562,12 +574,12 @@ export class GeminiChatService implements ChatService {
 
       for (const cand of obj.candidates ?? []) {
         for (const part of cand.content?.parts ?? []) {
-          if (model === MODEL_GEMINI_4_NEON) modelParts.push(part);
+          if (this.preservesNativeHistory(model)) modelParts.push(part);
           if (this.shouldExposeTextPart(part, model)) {
             onPartial(part.text);
             StreamTextAccumulator.addTextBlock(textBlocks, part.text);
           }
-          const functionCallBlock = this.createFunctionCallBlock(part);
+          const functionCallBlock = this.createFunctionCallBlock(part, model);
           if (functionCallBlock) toolBlocks.push(functionCallBlock);
           const functionResponseBlock = this.createFunctionResponseBlock(part);
           if (functionResponseBlock) toolBlocks.push(functionResponseBlock);
@@ -612,11 +624,11 @@ export class GeminiChatService implements ChatService {
 
     for (const cand of data.candidates ?? []) {
       for (const part of cand.content?.parts ?? []) {
-        if (model === MODEL_GEMINI_4_NEON) modelParts.push(part);
+        if (this.preservesNativeHistory(model)) modelParts.push(part);
         if (this.shouldExposeTextPart(part, model)) {
           textBlocks.push({ type: 'text', text: part.text });
         }
-        const functionCallBlock = this.createFunctionCallBlock(part);
+        const functionCallBlock = this.createFunctionCallBlock(part, model);
         if (functionCallBlock) toolBlocks.push(functionCallBlock);
         const functionResponseBlock = this.createFunctionResponseBlock(part);
         if (functionResponseBlock) toolBlocks.push(functionResponseBlock);
@@ -636,12 +648,16 @@ export class GeminiChatService implements ChatService {
     return {
       blocks: [...textBlocks, ...toolBlocks],
       stop_reason: calls.length ? 'tool_use' : 'end',
-      ...(model === MODEL_GEMINI_4_NEON && modelParts.length
+      ...(this.preservesNativeHistory(model) && modelParts.length
         ? {
             assistant_message: {
               role: 'assistant',
               content: StreamTextAccumulator.getFullText(textBlocks),
-              [NEON_HISTORY]: { route: 'native' as const, parts: modelParts },
+              [NEON_HISTORY]: {
+                route: 'native' as const,
+                model,
+                parts: modelParts,
+              },
               ...(calls.length
                 ? {
                     tool_calls: calls.map((call) => ({

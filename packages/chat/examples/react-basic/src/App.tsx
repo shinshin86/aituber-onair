@@ -620,6 +620,8 @@ function App() {
                           selectedModel === MODEL_GLM_5_4) ||
                         selectedModel === 'gemini-4-neon' ||
                         selectedModel === 'google/gemini-4-neon' ||
+                        selectedModel === 'gemini-helium' ||
+                        selectedModel === 'google/gemini-helium' ||
                         selectedModel === 'minimax/minimax-m4'
                           ? `${provider}/${selectedModel}`
                           : undefined,

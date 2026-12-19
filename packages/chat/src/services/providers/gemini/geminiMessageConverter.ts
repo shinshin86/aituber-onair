@@ -1,3 +1,4 @@
+import { MODEL_GEMINI_4_NEON } from '../../../constants/gemini.js';
 import { Message, MessageWithVision } from '../../../types/index.js';
 import { ChatServiceHttpClient } from '../../../utils/chatServiceHttpClient.js';
 import { getNeonHistory } from '../../../utils/neonHistory.js';
@@ -10,11 +11,13 @@ type GeminiMessage = {
 export type GeminiFunctionCallContext = {
   name: string;
   providerCallId?: string;
+  model?: string;
   thoughtSignature?: string;
 };
 
 type ConverterOptions = {
-  neonHistory?: boolean;
+  nativeHistoryModel?: string;
+  requestModel?: string;
   callIdMap?: Map<string, string>;
   functionCallContextMap?: Map<string, GeminiFunctionCallContext>;
 };
@@ -56,10 +59,10 @@ export function convertMessagesToGeminiFormat(
   for (const msg of messages) {
     if (msg.role === 'system') continue;
     const role = mapRoleToGemini(msg.role);
-    const neonParts = getNeonModelParts(msg, options);
-    if (neonParts) {
+    const nativeParts = getNativeModelParts(msg, options);
+    if (nativeParts) {
       pushCurrent();
-      gemini.push({ role: 'model', parts: neonParts });
+      gemini.push({ role: 'model', parts: nativeParts });
       continue;
     }
 
@@ -116,10 +119,10 @@ export async function convertVisionMessagesToGeminiFormat(
   for (const msg of messages) {
     if (msg.role === 'system') continue;
     const role = mapRoleToGemini(msg.role);
-    const neonParts = getNeonModelParts(msg, options);
-    if (neonParts) {
+    const nativeParts = getNativeModelParts(msg, options);
+    if (nativeParts) {
       pushCurrent();
-      geminiMessages.push({ role: 'model', parts: neonParts });
+      geminiMessages.push({ role: 'model', parts: nativeParts });
       continue;
     }
 
@@ -199,14 +202,19 @@ export function extractGeminiSystemInstruction(
   return parts.length > 0 ? { parts } : undefined;
 }
 
-/** Only replay parts explicitly carried on a Neon assistant message. */
-function getNeonModelParts(
+/** Replay opaque provider parts only for the same native model. */
+function getNativeModelParts(
   message: Message | MessageWithVision,
   options: ConverterOptions,
 ): unknown[] | undefined {
-  if (!options.neonHistory || message.role !== 'assistant') return undefined;
+  if (!options.nativeHistoryModel || message.role !== 'assistant')
+    return undefined;
   const history = getNeonHistory(message);
-  if (history?.route !== 'native') return undefined;
+  if (
+    history?.route !== 'native' ||
+    (history.model ?? MODEL_GEMINI_4_NEON) !== options.nativeHistoryModel
+  )
+    return undefined;
 
   // Restore provider call IDs for the matching tool results in this request.
   const calls = history.parts.flatMap((part: any) => {
@@ -219,14 +227,22 @@ function getNeonModelParts(
     options.functionCallContextMap?.set(call.id, {
       name: providerCall.name,
       providerCallId: providerCall.id,
+      model: options.nativeHistoryModel,
     });
   }
   return history.parts;
 }
 
+function getFunctionCallContext(id: string, options: ConverterOptions) {
+  const context = options.functionCallContextMap?.get(id);
+  return context?.model && context.model !== options.requestModel
+    ? undefined
+    : context;
+}
+
 function createFunctionCallPart(call: any, options: ConverterOptions) {
   options.callIdMap?.set(call.id, call.function.name);
-  const context = options.functionCallContextMap?.get(call.id);
+  const context = getFunctionCallContext(call.id, options);
   const part: any = {
     functionCall: {
       ...(context?.providerCallId ? { id: context.providerCallId } : {}),
@@ -244,7 +260,7 @@ function createFunctionCallPart(call: any, options: ConverterOptions) {
 
 function createFunctionResponsePart(msg: any, options: ConverterOptions) {
   const toolCallId = msg.tool_call_id;
-  const context = options.functionCallContextMap?.get(toolCallId);
+  const context = getFunctionCallContext(toolCallId, options);
   const functionResponse: any = {
     ...(context?.providerCallId ? { id: context.providerCallId } : {}),
     name:

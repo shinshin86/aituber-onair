@@ -793,6 +793,10 @@ supported models からは外しています。代わりに `claude-sonnet-5-5` 
 [Gemini Helium](https://aistudio.google.com/docs/changelog)（`gemini-helium`、
 `MODEL_GEMINI_HELIUM`）を明示選択できます。ストリーミング・画像入力・
 関数呼び出しに対応し、チャット用の思考レベル既定値は `minimal` です。
+`chatOnce` や `visionChatOnce` で会話を手動で継続する場合は、同じプロバイダーとモデルで、
+返された `assistant_message` をメモリ上の履歴に再利用してください。Googleの署名が
+元のパートに保持されます。プロバイダーの生データをログに出したり、署名付き履歴を
+JSONに永続化したりしないでください。
 
 Gemini 4のモデル（現在はCarbon・Hydrogen・Neon）は、`v1beta`のGenerateContent REST経由で
 テキスト・画像入力、ストリーミング、関数呼び出しに対応する安定版の明示選択肢です。

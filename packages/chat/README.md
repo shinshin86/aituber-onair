@@ -814,6 +814,10 @@ in the supported model list; use `claude-sonnet-5-5` instead.
 [Gemini Helium](https://aistudio.google.com/docs/changelog) (`gemini-helium`,
 `MODEL_GEMINI_HELIUM`) is an opt-in chat model with streaming, image input and
 function calling on the Gemini API. It defaults to `minimal` thinking for chat.
+When continuing a turn manually with `chatOnce` or `visionChatOnce`, reuse the
+returned `assistant_message` in memory with the same model and provider. This
+preserves Google's signatures on their original parts. Do not log raw provider
+data or JSON-persist the signed history.
 
 Gemini 4 models (currently Carbon, Hydrogen, and Neon) are explicit stable
 options with text/image input, streaming, and function calling through
