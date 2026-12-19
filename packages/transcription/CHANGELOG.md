@@ -1,12 +1,18 @@
 # @aituber-onair/transcription
 
-## Unreleased
+## 0.0.6
 
 ### Changed
 
-- Local Haas now uses the Haas-ja v1.5 ternary checkpoint. The optional
-  `mode` defaults to `verbatim`. Select `intended` to reduce disfluencies.
-  The browser example supports both modes for microphone and file input.
+- Upgraded `local-haas` from Haas-ja v1.0 Ternary to Haas-ja v1.5 Ternary
+  (168.05 MiB) with pinned Hugging Face revision and SHA-256 verification.
+  After verification, the worker removes the old `aituber-haas-v1` cache for
+  the current origin.
+- Added the optional `mode` option (`'verbatim'` default, or `'intended'` to
+  reduce fillers and false starts) to `LocalHaasTranscriptionOptions` and the
+  browser example UI.
+- Updated `THIRD_PARTY_NOTICES.md` and added upstream Haas-ja v1.5 license
+  and notice files under `licenses/`.
 
 ## 0.0.5
 
