@@ -65,7 +65,7 @@ test('generated templates use published dependency ranges', async () => {
     const packageJson = JSON.parse(
       await readFile(path.join(templateRoot, template, 'package.json'), 'utf8'),
     );
-    assert.equal(packageJson.dependencies['@aituber-onair/core'], '^0.26.41');
+    assert.equal(packageJson.dependencies['@aituber-onair/core'], '^0.26.42');
     assert.equal(
       packageJson.dependencies['@aituber-onair/comment-intelligence'],
       '^0.0.10',

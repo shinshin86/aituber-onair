@@ -1,5 +1,11 @@
 # AITuber OnAir Core
 
+### Chat 0.80.0 の Gemini Helium 対応
+
+Core 0.26.42 から `MODEL_GEMINI_HELIUM`（`gemini-helium`、Gemini API）と `MODEL_GOOGLE_GEMINI_HELIUM`（`google/gemini-helium`、OpenRouter）をインポートできます。どちらも明示的に選ぶモデルで、テキスト・画像入力、ストリーミング、ツール呼び出しに対応します。各プロバイダーの既定モデルは変わりません。Gemini API の推論は `minimal`（チャット用のパッケージ既定値）、`low`、`medium`、`high`、`xhigh` から、OpenRouter は `low`（既定値）、`medium`、`high` から選べます。Helium は Neon と同じく署名付きのモデル履歴を返します。Core は1回のツール呼び出しループの中ではこれをそのまま送り返しますが、会話ログには表示される返答テキストだけを残します。ターンをまたいで署名付きの履歴を保つ場合は、Chat を直接使い、返された `assistant_message` を履歴に追加してください。
+
+あわせて、OpenRouter 用の `MODEL_OPENAI_GPT_6_3_ASTRA`（`openai/gpt-6.3-astra`）もインポートできます。画像入力、ストリーミング、ツール呼び出しに対応し、推論の既定値は `low` です。React Basic のモデル設定でいずれも選べます。
+
 ### Chat 0.78.0
 
 Core 0.26.40 から、OpenRouter 用に `MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1214`（`deepseek/deepseek-v4.1-flash-1214`）と `MODEL_INCLUSIONAI_LING_3_2_FLASH`（`inclusionai/ling-3.2-flash`、有料）をインポートできます。React Basic のモデル設定でどちらも選べます。どちらもテキスト・画像入力、ストリーミング、ツール呼び出しに対応します。Flash 1214 の推論の既定値は `none` で、Ling に推論レベルの設定はありません。DeepSeek の API を直接使う場合の `deepseek-flash` は、DeepSeek V4.1 Flash 1214 を指すようになりました。

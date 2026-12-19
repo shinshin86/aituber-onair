@@ -1,5 +1,15 @@
 # React Basic Example - AITuber OnAir Core
 
+### Chat 0.80.0
+
+Core 0.26.42 uses Chat 0.80.0. Gemini Helium is available under Gemini
+(`gemini-helium`) and OpenRouter (`google/gemini-helium`) with text and image
+input, streaming, and tool calls. Under Gemini, reasoning starts at `minimal`;
+`low`, `medium`, `high`, and `xhigh` are also available. Under OpenRouter, it
+starts at `low`, with `medium` and `high`. OpenRouter also adds
+`openai/gpt-6.3-astra` (image input, streaming, tool calls; reasoning starts at
+`low`). Provider default models are unchanged.
+
 ### Chat 0.78.0
 
 Core 0.26.40 uses Chat 0.78.0 and Voice 0.34.0. OpenRouter chat supports

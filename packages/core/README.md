@@ -1,5 +1,21 @@
 # AITuber OnAir Core
 
+### Gemini Helium in Chat 0.80.0
+
+Core 0.26.42 exports `MODEL_GEMINI_HELIUM` (`gemini-helium`, Gemini API) and
+`MODEL_GOOGLE_GEMINI_HELIUM` (`google/gemini-helium`, OpenRouter). Both are
+opt-in models with text and image input, streaming, and tool calls; provider
+default models are unchanged. Native Gemini offers `minimal` (the package
+default for chat), `low`, `medium`, `high`, and `xhigh`. OpenRouter offers
+`low` (default), `medium`, and `high`. Like Neon, Helium returns signed model
+history. Core forwards it unchanged within one tool-call loop, but the chat log
+keeps only the visible reply text. To keep signed history across turns, call
+Chat directly and append the returned `assistant_message`.
+
+Core also exports `MODEL_OPENAI_GPT_6_3_ASTRA` (`openai/gpt-6.3-astra`), an
+opt-in OpenRouter route with image input, streaming, and tool calls. Reasoning
+defaults to `low`. Select any of these in React Basic.
+
 ### Chat 0.78.0
 
 Core 0.26.40 exports `MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1214`
