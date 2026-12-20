@@ -63,7 +63,7 @@ export function VoiceStage({
             ✦
           </span>
           <span>
-            いまの声: <strong>軽い声（mio）</strong>
+            いまの声: <strong>mio</strong>
             <small>chibi-tts のモデルをブラウザ内で合成</small>
           </span>
         </div>
@@ -85,7 +85,7 @@ export function VoiceStage({
       <div className="voice-stage">
         <div className="voice-progress" role="status">
           <span className="voice-progress-text">
-            軽い声（mio）を読み込んでいます…
+            mioの声を読み込んでいます…
             <small>
               初回だけ、chibi-tts のモデル（{CHIBI_DOWNLOAD}
               ）をブラウザに置きます
@@ -111,12 +111,12 @@ export function VoiceStage({
 
   const lightVoiceLink = (
     <button type="button" className="link voice-link" onClick={onUseChibi}>
-      軽い声（mio、{CHIBI_DOWNLOAD}）で話す
+      mioの声（軽量、{CHIBI_DOWNLOAD}）で話す
     </button>
   );
   const lightVoiceError = chibiStatus === 'error' && (
     <p className="voice-progress-text" role="alert">
-      軽い声の準備に失敗しました。
+      mioの声の準備に失敗しました。
     </p>
   );
 

@@ -22,15 +22,15 @@ const VOICES: { id: DownloadableVoice; label: string; detail: string }[] = [
   },
   {
     id: 'chibiTts',
-    label: '軽い声（mio）',
-    detail: `chibi-tts・${CHIBI_DOWNLOAD}`,
+    label: 'mioの声',
+    detail: `chibi-tts・軽量・${CHIBI_DOWNLOAD}`,
   },
 ];
 
 const STEPS = [
   {
     title: '選んだ声を準備します',
-    detail: `ミコの声は、${PIPER_DOWNLOAD}をブラウザに読み込みます。軽い声（mio）は${CHIBI_DOWNLOAD}です。2回目からは、保存したものを使います。`,
+    detail: `ミコの声は、${PIPER_DOWNLOAD}をブラウザに読み込みます。mioの声は${CHIBI_DOWNLOAD}です。2回目からは、保存したものを使います。`,
   },
   {
     title: '準備できたら、ミコが挨拶します',

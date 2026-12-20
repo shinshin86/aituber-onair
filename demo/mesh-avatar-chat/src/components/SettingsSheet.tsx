@@ -252,12 +252,12 @@ export function SettingsSheet({
               disabled={chibiStatus === 'loading'}
               onChange={() => onSelectVoice('chibiTts')}
             />
-            軽い声（mio、chibi-tts、ブラウザ内で合成）
+            mioの声（chibi-tts、軽量、ブラウザ内で合成）
           </label>
           {tts.engine === 'chibiTts' && chibiStatus === 'ready' && (
             <label className="slider">
               <span>
-                軽い声の速さ <strong>{tts.chibiSpeed.toFixed(2)}×</strong>
+                mioの声の速さ <strong>{tts.chibiSpeed.toFixed(2)}×</strong>
               </span>
               <input
                 type="range"
@@ -339,7 +339,7 @@ export function SettingsSheet({
           >
             piper-plus
           </a>
-          で学習した合成音声モデルです。軽い声は
+          で学習した合成音声モデルです。mioの声は
           <a
             href="https://github.com/simulacra-inc/chibi-tts"
             target="_blank"
@@ -347,7 +347,7 @@ export function SettingsSheet({
           >
             chibi-tts
           </a>
-          （Apache-2.0）の mio で、ミコ専用の声ではありません。
+          （Apache-2.0）の音声で、ミコ専用の声ではありません。
         </p>
       </div>
     </div>
