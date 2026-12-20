@@ -7,9 +7,10 @@ import { type VoiceMode, VoiceStage } from './components/VoiceStage';
 import { useAudioMotion } from './hooks/useAudioMotion';
 import { type AssistantReply, useChatCore } from './hooks/useChatCore';
 import { useGeminiNano } from './hooks/useGeminiNano';
-import { useSettings } from './hooks/useSettings';
+import { type VoiceKind, useSettings } from './hooks/useSettings';
 import { useSpeechEnvelope } from './hooks/useSpeechEnvelope';
 import { useTts } from './hooks/useTts';
+import type { DownloadableVoice } from './lib/voiceFiles';
 import { listJapaneseVoices } from './lib/webSpeechVoice';
 
 const REPO_URL = 'https://github.com/shinshin86/aituber-onair';
@@ -41,14 +42,19 @@ const FALLBACK_REPLY: AssistantReply = {
   emotion: 'sad',
 };
 
-/** Phones and metered connections should not download about 150MB on their own. */
-function shouldAutoPreparePiper(): boolean {
+/** Phones and metered connections start with the light voice selected. */
+function prefersLightVoice(): boolean {
   const connection = (
     navigator as Navigator & { connection?: { saveData?: boolean } }
   ).connection;
-  if (connection?.saveData) return false;
-  if (window.matchMedia('(pointer: coarse)').matches) return false;
-  return window.innerWidth >= 760;
+  if (connection?.saveData) return true;
+  if (window.matchMedia('(pointer: coarse)').matches) return true;
+  return window.innerWidth < 760;
+}
+
+function getInitialVoice(saved: VoiceKind): DownloadableVoice {
+  if (saved !== 'webSpeech') return saved;
+  return prefersLightVoice() ? 'chibiTts' : 'piperPlus';
 }
 
 export default function App() {
@@ -80,6 +86,8 @@ export default function App() {
   const autoSwitchedRef = useRef(false);
   /** True once Miko's voice took over; after that, the browser voice is an explicit choice */
   const [autoSwitched, setAutoSwitched] = useState(false);
+  /** The light voice should take over once its files are ready */
+  const chibiWantedRef = useRef(false);
   const greetedRef = useRef(false);
   const emotionSeqRef = useRef(0);
   const settingsRef = useRef(settings);
@@ -100,6 +108,7 @@ export default function App() {
         voice: current.engine,
         webSpeechVoice: current.webSpeechVoice,
         piperSpeed: current.piperSpeed,
+        chibiSpeed: current.chibiSpeed,
       });
     },
     [tts],
@@ -122,15 +131,40 @@ export default function App() {
   const voiceMode: VoiceMode =
     settings.tts.engine === 'piperPlus' && tts.piperReady
       ? 'piper'
-      : webSpeechEarly || (autoSwitched && settings.tts.engine === 'webSpeech')
-        ? 'web'
-        : 'waiting';
+      : settings.tts.engine === 'chibiTts' && tts.chibiStatus === 'ready'
+        ? 'chibi'
+        : webSpeechEarly ||
+            (autoSwitched && settings.tts.engine === 'webSpeech')
+          ? 'web'
+          : 'waiting';
 
-  const handleStart = useCallback(() => {
-    setStarted(true);
-    if (nano.status === 'available') nano.warmUp();
-    if (shouldAutoPreparePiper()) void tts.preparePiper();
-  }, [nano, tts]);
+  /** Prepares the light voice if needed, then switches to it. */
+  const handleUseChibi = useCallback(async () => {
+    chibiWantedRef.current = true;
+    if (!(await tts.prepareChibi()) || !chibiWantedRef.current) return;
+    // An explicit choice: Miko's voice no longer takes over when it is ready.
+    autoSwitchedRef.current = true;
+    setAutoSwitched(true);
+    updateTts({ engine: 'chibiTts' });
+  }, [tts, updateTts]);
+
+  const handleStart = useCallback(
+    (voice: DownloadableVoice) => {
+      setStarted(true);
+      audioMotion.unlock();
+      if (nano.status === 'available') nano.warmUp();
+      if (voice === 'chibiTts') {
+        void handleUseChibi();
+        return;
+      }
+      // Forget a light voice saved by an earlier visit.
+      if (settingsRef.current.tts.engine === 'chibiTts') {
+        updateTts({ engine: 'webSpeech' });
+      }
+      void tts.preparePiper();
+    },
+    [audioMotion, handleUseChibi, nano, tts, updateTts],
+  );
 
   // Miko greets once, with whichever voice becomes usable first: her own when
   // it is ready, or the browser voice if the visitor asked not to wait.
@@ -164,9 +198,19 @@ export default function App() {
     updateTts({ engine: 'webSpeech' });
   }, [updateTts]);
 
-  const handleUsePiper = useCallback(() => {
-    updateTts({ engine: 'piperPlus' });
-  }, [updateTts]);
+  /** A voice picked by hand; a light voice still loading no longer takes over. */
+  const handleSelectVoice = useCallback(
+    (engine: VoiceKind) => {
+      if (engine === 'chibiTts') {
+        void handleUseChibi();
+        return;
+      }
+      chibiWantedRef.current = false;
+      if (engine === 'webSpeech') setWebSpeechEarly(true);
+      updateTts({ engine });
+    },
+    [handleUseChibi, updateTts],
+  );
 
   const handleReset = useCallback(() => {
     tts.stop();
@@ -251,10 +295,12 @@ export default function App() {
             mode={voiceMode}
             piperStatus={tts.piperStatus}
             piperProgress={tts.piperProgress}
+            chibiStatus={tts.chibiStatus}
             justSwitched={justSwitched}
             onPrepare={() => void tts.preparePiper()}
             onUseWebSpeech={handleUseWebSpeech}
-            onUsePiper={handleUsePiper}
+            onUsePiper={() => handleSelectVoice('piperPlus')}
+            onUseChibi={() => void handleUseChibi()}
           />
         </section>
         <section className="chat-pane">
@@ -265,7 +311,7 @@ export default function App() {
             isProcessing={chat.isProcessing}
             error={chat.error}
             disabled={chatDisabled}
-            disabledHint="ミコの声を準備しています…"
+            disabledHint="声を準備しています…"
             onSend={(text) => void chat.send(text)}
           />
           <p className="stack-line">
@@ -276,22 +322,28 @@ export default function App() {
       </main>
 
       {!started && (
-        <StartOverlay provider={settings.llm.provider} onStart={handleStart} />
+        <StartOverlay
+          provider={settings.llm.provider}
+          initialVoice={getInitialVoice(settings.tts.engine)}
+          onStart={handleStart}
+        />
       )}
       {settingsOpen && (
         <SettingsSheet
           settings={settings}
           nano={nano}
           piperStatus={tts.piperStatus}
+          chibiStatus={tts.chibiStatus}
           voices={tts.voices}
           onUpdateLlm={updateLlm}
           onUpdateTts={updateTts}
+          onSelectVoice={handleSelectVoice}
           onSetApiKey={setApiKey}
           onSetOpenaiCompatible={setOpenaiCompatible}
           onPreparePiper={() => void tts.preparePiper()}
           onReset={handleReset}
           onClearStored={clearStored}
-          onClearVoiceCache={tts.clearPiperCache}
+          onClearVoiceCache={tts.clearVoiceCache}
           onClose={() => setSettingsOpen(false)}
         />
       )}

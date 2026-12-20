@@ -50,6 +50,11 @@ export function useAudioMotion() {
     setIsSpeaking(false);
   }, []);
 
+  /** Call from a tap: some browsers only allow audio that a gesture started. */
+  const unlock = useCallback(() => {
+    void getAudioContext().resume();
+  }, [getAudioContext]);
+
   const play = useCallback(
     async (arrayBuffer: ArrayBuffer): Promise<void> => {
       // Stop previous playback
@@ -146,6 +151,7 @@ export function useAudioMotion() {
   return {
     voiceLevel,
     isSpeaking,
+    unlock,
     play,
     stop: stopCurrent,
   };
