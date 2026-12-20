@@ -1,6 +1,6 @@
 # @aituber-onair/voice
 
-## Unreleased
+## 0.35.0
 
 ### Minor Changes
 
