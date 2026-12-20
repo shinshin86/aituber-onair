@@ -1,4 +1,5 @@
 import type { VoiceEngine } from '../../../engines/VoiceEngine.js';
+import type { ChibiTtsLoader } from '../../../engines/ChibiTtsEngine.js';
 import type { PiperPlusAssets } from '../../../engines/PiperPlusEngine.js';
 import type {
   AivisCloudVoiceServiceOptions,
@@ -235,6 +236,13 @@ export interface PiperPlusConfigurableEngine extends VoiceEngine {
   setAssets?(assets: PiperPlusAssets): void;
   setSpeed?(value?: number): void;
   setNoiseScale?(value?: number): void;
+}
+
+export interface ChibiTtsConfigurableEngine extends VoiceEngine {
+  setLoader?(value?: ChibiTtsLoader): void;
+  setModel?(value?: string): void;
+  setBaseUrl?(value?: string): void;
+  setSpeed?(value?: number): void;
 }
 
 export interface WebSpeechConfigurableEngine extends VoiceEngine {

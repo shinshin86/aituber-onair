@@ -70,6 +70,13 @@ export {
 } from './MinimaxEngine.js';
 export { PiperPlusEngine, type PiperPlusAssets } from './PiperPlusEngine.js';
 export {
+  ChibiTtsEngine,
+  CHIBI_TTS_VOICES,
+  type ChibiTtsLoader,
+  type ChibiTtsModule,
+  type ChibiTtsSpeaker,
+} from './ChibiTtsEngine.js';
+export {
   WebSpeechEngine,
   getWebSpeechVoiceList,
   waitForWebSpeechVoices,

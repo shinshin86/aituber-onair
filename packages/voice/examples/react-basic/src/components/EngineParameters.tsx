@@ -232,6 +232,9 @@ interface EngineParametersProps {
     speed: StringField;
     noiseScale: StringField;
   };
+  chibiTts: {
+    speed: StringField;
+  };
 }
 
 export function EngineParameters({
@@ -254,6 +257,7 @@ export function EngineParameters({
   aivisSpeech,
   minimax,
   piperPlus,
+  chibiTts,
 }: EngineParametersProps) {
   return (
     <>
@@ -2124,6 +2128,26 @@ export function EngineParameters({
             </p>
           </CollapsibleCard>
         </>
+      )}
+
+      {engine === 'chibiTts' && (
+        <CollapsibleCard
+          className="parameter-card"
+          title="chibi-tts パラメータ"
+          description="ブラウザ内で動く日本語の音声合成エンジンです。感情表現には対応していません。"
+        >
+          <div className="parameter-section">
+            <div className="parameter-section__title">話速</div>
+            <NumberSliderField
+              id="chibiTtsSpeed"
+              label="Speed (0.5 - 2.0)"
+              value={chibiTts.speed.value}
+              onChange={chibiTts.speed.onChange}
+              config={SLIDER_CONFIG.chibiTtsSpeed}
+              placeholder="例: 1.0（標準）"
+            />
+          </div>
+        </CollapsibleCard>
       )}
 
       {engine === 'piperPlus' && (

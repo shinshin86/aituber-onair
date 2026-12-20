@@ -16,6 +16,10 @@ const deepgramProxy = {
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
+  // Pre-bundling would break the .wasm URLs that chibi-runtime resolves.
+  optimizeDeps: {
+    exclude: ['chibi-runtime'],
+  },
   server: {
     proxy: {
       '/api/fish-audio': fishAudioProxy,

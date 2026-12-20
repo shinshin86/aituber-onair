@@ -12,6 +12,7 @@ import type {
   CartesiaLanguage,
   CartesiaOutputContainer,
 } from '../engines/CartesiaEngine.js';
+import type { ChibiTtsLoader } from '../engines/ChibiTtsEngine.js';
 import type { OpenRouterTtsModel } from '../engines/OpenRouterEngine.js';
 import type { GeminiTtsModel } from '../engines/index.js';
 import type {
@@ -449,6 +450,22 @@ export interface PiperPlusVoiceServiceOptions
   piperPlusNoiseScale?: number;
 }
 
+export interface ChibiTtsVoiceServiceOptions extends VoiceServiceCommonOptions {
+  /** Engine type */
+  engineType: 'chibiTts';
+  /**
+   * Loads the optional `chibi-runtime` package. Required:
+   * `() => import('chibi-runtime/tts')`
+   */
+  chibiTtsLoader: ChibiTtsLoader;
+  /** Catalog name or Hugging Face repository (default: `chibi-tts`) */
+  chibiTtsModel?: string;
+  /** Folder URL serving self-hosted catalog model files */
+  chibiTtsBaseUrl?: string;
+  /** Speaking speed (0.5-2.0, default: 1.0) */
+  chibiTtsSpeed?: number;
+}
+
 export interface WebSpeechVoiceServiceOptions
   extends VoiceServiceCommonOptions {
   /** Engine type */
@@ -545,6 +562,7 @@ export type VoiceServiceOptions =
   | AivisCloudVoiceServiceOptions
   | MinimaxVoiceServiceOptions
   | PiperPlusVoiceServiceOptions
+  | ChibiTtsVoiceServiceOptions
   | WebSpeechVoiceServiceOptions
   | NoneVoiceServiceOptions;
 
@@ -608,6 +626,9 @@ export type MinimaxVoiceServiceOptionsUpdate = Partial<
 export type PiperPlusVoiceServiceOptionsUpdate = Partial<
   Omit<PiperPlusVoiceServiceOptions, 'engineType'>
 >;
+export type ChibiTtsVoiceServiceOptionsUpdate = Partial<
+  Omit<ChibiTtsVoiceServiceOptions, 'engineType'>
+>;
 export type WebSpeechVoiceServiceOptionsUpdate = Partial<
   Omit<WebSpeechVoiceServiceOptions, 'engineType'>
 >;
@@ -635,6 +656,7 @@ export type VoiceServiceOptionsUpdate =
   | AivisCloudVoiceServiceOptionsUpdate
   | MinimaxVoiceServiceOptionsUpdate
   | PiperPlusVoiceServiceOptionsUpdate
+  | ChibiTtsVoiceServiceOptionsUpdate
   | WebSpeechVoiceServiceOptionsUpdate
   | NoneVoiceServiceOptionsUpdate;
 

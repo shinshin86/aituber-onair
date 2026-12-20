@@ -59,7 +59,7 @@ pnpm install @aituber-onair/voice
 ## 主な機能
 
 - **複数のTTSエンジン対応**  
-  VOICEVOX、VoicePeak、OpenAI TTS、OpenRouter TTS（明示選択）、xAI TTS、Unreal Speech、ElevenLabs、Fish Audio、Cartesia、Deepgram Flux、Inworld、Gradium、Aniwaffle、Gemini TTS、MiniMax、AivisSpeech、Aivis Cloud、Web Speech APIなどに対応
+  VOICEVOX、VoicePeak、OpenAI TTS、OpenRouter TTS（明示選択）、xAI TTS、Unreal Speech、ElevenLabs、Fish Audio、Cartesia、Deepgram Flux、Inworld、Gradium、Aniwaffle、Gemini TTS、MiniMax、AivisSpeech、Aivis Cloud、chibi-tts、Web Speech APIなどに対応
 - **統一インターフェース**  
   すべての対応TTSエンジンに単一のAPI
 - **感情表現対応の合成**  
@@ -781,6 +781,53 @@ API に `x-goog-api-key` として送信されます。`speaker` には Zephyr �
 このエンジンは音声全体を返し、分割配信には対応していません。
 音声の作成や複製は Google AI Studio または Gemini Voices API で行います。
 
+### chibi-tts
+[chibi-tts](https://github.com/simulacra-inc/chibi-tts) は、WebAssembly を使って
+ブラウザの中で動く小さな日本語の音声合成モデルです。サーバーも API キーも不要で、
+入力したテキストを外部に送信しません。
+
+使う場合は `chibi-runtime` を追加でインストールし、それを読み込む関数を渡します。
+`@aituber-onair/voice` は `chibi-runtime` に依存しないため、ほかのエンジンだけを
+使う場合はインストール不要です。
+
+```bash
+npm install @aituber-onair/voice chibi-runtime
+```
+
+```typescript
+const voiceService = new VoiceEngineAdapter({
+  engineType: 'chibiTts',
+  speaker: 'mio', // または 'yamato'
+  chibiTtsLoader: () => import('chibi-runtime/tts'),
+  chibiTtsSpeed: 1.1, // オプション：0.5〜2.0
+});
+
+await voiceService.speak({ text: 'こんにちは' });
+```
+
+- 最初の発話時に、約10 MBのモデルを Hugging Face からダウンロードします。
+  ブラウザでは Cache Storage に保存され、次回以降はダウンロードしません。
+  Node.js（22以降）では保存されず、プロセスごとにダウンロードします。
+- ページは https または localhost で配信してください。`chibi-runtime` が
+  ファイルの検証に `crypto.subtle` を使うためです。
+- Vite では `optimizeDeps: { exclude: ['chibi-runtime'] }` を設定してください。
+  設定しないと、開発サーバーが `.wasm` ファイルを見つけられません。
+- モデルを自分のサーバーから配信する場合は、`chibiTtsBaseUrl` にフォルダーの URL を
+  指定します。フォルダーの構成は
+  [chibi-runtime の README](https://github.com/simulacra-inc/chibi-runtime#quick-start)
+  を参照してください。
+- `chibiTtsModel` には `chibi-tts:int8` のほか、自分で変換した声を置いた
+  Hugging Face リポジトリ（例: `you/your-chibi-tts`）を指定できます。
+  リポジトリを指定する場合、`chibiTtsBaseUrl` は併用できません。
+- 出力は 24 kHz モノラルの WAV です。対応言語は日本語のみで、英単語はカタカナ読みに
+  なり、`1/4` のような分数は正しく読めません。感情タグを付けても声は変わりません。
+- 音声合成は呼び出し元のスレッドで動くため、長い文章では画面が一時的に止まることが
+  あります。1文ずつ渡してください。
+- 絵文字だけの返答のように文字や数字を含まないテキストは、音声なしで完了します。
+
+コードとモデルの重みのライセンスは Apache-2.0 です。`chibi-runtime` 0.1.0 で動作を
+確認しています。
+
 ### Web Speech API
 `window.speechSynthesis` を使うブラウザ標準の音声合成です。この engine は
 音声バイト列を返さず、ブラウザが直接再生します。
@@ -1061,6 +1108,11 @@ const voiceService = new VoiceService({
   - 音声: `minimaxVoiceSettings` または `minimaxSpeed`, `minimaxVolume`, `minimaxPitch`
   - オーディオ: `minimaxAudioSettings` または `minimaxSampleRate`, `minimaxBitrate`, `minimaxAudioFormat`, `minimaxAudioChannel`
 
+- **chibi-tts**
+  - ランタイム: `chibiTtsLoader`（必須）
+  - 識別子・モデル: `speaker`, `chibiTtsModel`, `chibiTtsBaseUrl`
+  - 音声調整: `chibiTtsSpeed`
+
 ### エラーハンドリング
 
 ```typescript
@@ -1159,6 +1211,11 @@ try {
 - Gemini API ベース URL の切り替えに対応
 - 日本語を含む24以上の言語サポート
 
+### chibi-tts の機能
+- サーバーも API キーも使わず、ブラウザの中で日本語音声を生成
+- 声は `yamato` と `mio` の2種類（`CHIBI_TTS_VOICES` として export）
+- 話速の変更、モデルの自前配信、独自モデルの指定に対応
+
 ### Web Speech API の機能
 - API キー不要のブラウザ標準 `speechSynthesis` 再生
 - ブラウザ専用。Node.js / server runtime では音声バイト列を出力しません
@@ -1208,6 +1265,7 @@ type VoiceServiceOptions =
   | AivisCloudVoiceServiceOptions
   | MinimaxVoiceServiceOptions
   | PiperPlusVoiceServiceOptions
+  | ChibiTtsVoiceServiceOptions
   | WebSpeechVoiceServiceOptions
   | NoneVoiceServiceOptions;
 ```

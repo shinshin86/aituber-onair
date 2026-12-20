@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { aivisCloudEngineHandler } from '../src/services/internal/engineHandlers/aivisCloud';
 import { aivisSpeechEngineHandler } from '../src/services/internal/engineHandlers/aivisSpeech';
 import { aniwaffleEngineHandler } from '../src/services/internal/engineHandlers/aniwaffle';
+import { chibiTtsEngineHandler } from '../src/services/internal/engineHandlers/chibiTts';
 import { geminiTtsEngineHandler } from '../src/services/internal/engineHandlers/geminiTts';
 import { gradiumEngineHandler } from '../src/services/internal/engineHandlers/gradium';
 import { inworldEngineHandler } from '../src/services/internal/engineHandlers/inworld';
@@ -12,6 +13,8 @@ import { openAiCompatibleEngineHandler } from '../src/services/internal/engineHa
 import { voicePeakEngineHandler } from '../src/services/internal/engineHandlers/voicepeak';
 import { voiceVoxEngineHandler } from '../src/services/internal/engineHandlers/voicevox';
 import { xaiEngineHandler } from '../src/services/internal/engineHandlers/xai';
+
+const chibiTtsLoader = vi.fn();
 
 type HandlerCase = {
   name: string;
@@ -245,6 +248,30 @@ const cases: HandlerCase[] = [
     expectedCalls: {
       setApiEndpoint: ['https://example.com/v1/tts'],
       setModel: ['waffle:0.1-stereo-preview'],
+    },
+  },
+  {
+    name: 'chibiTts',
+    handler: chibiTtsEngineHandler,
+    options: {
+      engineType: 'chibiTts',
+      speaker: 'mio',
+      chibiTtsLoader,
+      chibiTtsModel: 'chibi-tts:int8',
+      chibiTtsBaseUrl: '/models',
+      chibiTtsSpeed: 1.2,
+    },
+    allowedUpdateKeys: [
+      'chibiTtsLoader',
+      'chibiTtsModel',
+      'chibiTtsBaseUrl',
+      'chibiTtsSpeed',
+    ],
+    expectedCalls: {
+      setLoader: [chibiTtsLoader],
+      setModel: ['chibi-tts:int8'],
+      setBaseUrl: ['/models'],
+      setSpeed: [1.2],
     },
   },
   {

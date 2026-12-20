@@ -13,6 +13,7 @@ export type {
   MinimaxAudioSettingsOptions,
   MinimaxAudioFormat,
   PiperPlusVoiceServiceOptions,
+  ChibiTtsVoiceServiceOptions,
   WebSpeechVoiceServiceOptions,
   UnrealSpeechVoiceServiceOptions,
   ElevenLabsVoiceServiceOptions,

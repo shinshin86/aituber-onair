@@ -61,7 +61,7 @@ pnpm install @aituber-onair/voice
 - **Multiple TTS Engine Support**  
   Compatible with VOICEVOX, VoicePeak, OpenAI TTS, OpenRouter TTS (explicit opt-in), xAI TTS, Unreal Speech,
   ElevenLabs, Fish Audio, Cartesia, Deepgram Flux, Inworld, Gradium, Aniwaffle, Gemini TTS, MiniMax,
-  AivisSpeech, Aivis Cloud, Web Speech API, and more
+  AivisSpeech, Aivis Cloud, chibi-tts, Web Speech API, and more
 - **Unified Interface**  
   Single API for all supported TTS engines
 - **Emotion-Aware Synthesis**  
@@ -797,6 +797,55 @@ part of the transcript. This engine returns complete audio rather than
 streaming chunks. Voice creation and replication are handled in Google AI
 Studio or the Gemini Voices API.
 
+### chibi-tts
+[chibi-tts](https://github.com/simulacra-inc/chibi-tts) is a small Japanese
+speech model that runs inside the browser through WebAssembly. It needs no
+server or API key, and the text is not sent anywhere.
+
+Install the optional `chibi-runtime` package and pass a function that imports
+it. `@aituber-onair/voice` does not depend on `chibi-runtime`, so other engines
+are unaffected.
+
+```bash
+npm install @aituber-onair/voice chibi-runtime
+```
+
+```typescript
+const voiceService = new VoiceEngineAdapter({
+  engineType: 'chibiTts',
+  speaker: 'mio', // or 'yamato'
+  chibiTtsLoader: () => import('chibi-runtime/tts'),
+  chibiTtsSpeed: 1.1, // Optional: 0.5-2.0
+});
+
+await voiceService.speak({ text: 'こんにちは' });
+```
+
+- The first request downloads about 10 MB of model files from Hugging Face.
+  Browsers keep them in Cache Storage, so later visits do not download them
+  again. Node.js (22 or later) has no such cache and downloads them in each
+  process.
+- Pages must be served over https or from localhost, because `chibi-runtime`
+  verifies each file with `crypto.subtle`.
+- With Vite, add `optimizeDeps: { exclude: ['chibi-runtime'] }` so that the dev
+  server can find the `.wasm` files.
+- To host the model files yourself, set `chibiTtsBaseUrl` to a folder laid out
+  as described in the
+  [chibi-runtime README](https://github.com/simulacra-inc/chibi-runtime#quick-start).
+- `chibiTtsModel` accepts `chibi-tts:int8` or a Hugging Face repository with
+  your own converted voice, such as `you/your-chibi-tts`. `chibiTtsBaseUrl`
+  cannot be combined with a Hugging Face repository.
+- Output is 24 kHz mono WAV. The engine reads Japanese only: English words are
+  pronounced as katakana, and fractions such as `1/4` are misread. Emotion tags
+  do not change the voice.
+- Synthesis runs on the calling thread, so a long text can briefly block the
+  page. Send it sentence by sentence.
+- Text without letters or numbers, such as an emoji-only reply, completes
+  without audio.
+
+The code and model weights are licensed under Apache-2.0. This integration was
+verified with `chibi-runtime` 0.1.0.
+
 ### Web Speech API
 Browser-native speech synthesis through `window.speechSynthesis`. This engine
 does not return audio bytes; the browser plays speech directly.
@@ -1072,6 +1121,11 @@ const voiceService = new VoiceService({
   - Voice overrides: `minimaxVoiceSettings` or individual `minimaxSpeed`, `minimaxVolume`, `minimaxPitch`
   - Audio overrides: `minimaxAudioSettings` or individual `minimaxSampleRate`, `minimaxBitrate`, `minimaxAudioFormat`, `minimaxAudioChannel`
 
+- **chibi-tts**
+  - Runtime: `chibiTtsLoader` (required)
+  - Identity/model: `speaker`, `chibiTtsModel`, `chibiTtsBaseUrl`
+  - Voice controls: `chibiTtsSpeed`
+
 ### Error Handling
 
 ```typescript
@@ -1170,6 +1224,11 @@ try {
 - Configurable Gemini API base URL
 - 24+ language support including Japanese
 
+### chibi-tts Features
+- Japanese speech generated in the browser with no server or API key
+- Two voices, `yamato` and `mio` (exported as `CHIBI_TTS_VOICES`)
+- Adjustable speed, self-hosted model files, and custom models
+
 ### Web Speech API Features
 - Browser-native `speechSynthesis` playback with no API key
 - Browser-only runtime; no Node.js or server audio byte output
@@ -1219,6 +1278,7 @@ type VoiceServiceOptions =
   | AivisCloudVoiceServiceOptions
   | MinimaxVoiceServiceOptions
   | PiperPlusVoiceServiceOptions
+  | ChibiTtsVoiceServiceOptions
   | WebSpeechVoiceServiceOptions
   | NoneVoiceServiceOptions;
 ```
