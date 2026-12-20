@@ -1,5 +1,19 @@
 # PuruPuru PNGTuber Chat
 
+### Voice 0.35.0 and chibi-tts
+
+Core 0.26.43 uses Chat 0.80.0 and Voice 0.35.0. Select
+**chibi-tts (Browser WASM)** in the speech settings to generate Japanese speech
+inside the browser, with no API key or speech server. Choose `yamato` or `mio`
+and, if needed, a speed from 0.5 to 2.0. The first speech downloads about 10 MB
+of model files from Hugging Face, and the browser keeps them for later visits.
+
+chibi-tts reads Japanese only and has no emotional expression. Serve the page
+over https or from localhost. `chibi-runtime` is installed with this example and
+loaded only when the engine is used. `vite.config.ts` excludes it from
+pre-bundling so that the dev server can find its `.wasm` files. See the
+[chibi-tts setup guide](https://github.com/shinshin86/aituber-onair/blob/main/packages/voice/README.md#chibi-tts).
+
 ### Chat 0.78.0
 
 Core 0.26.40 uses Chat 0.78.0 and Voice 0.34.0. OpenRouter chat supports

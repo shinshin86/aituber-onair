@@ -1,4 +1,5 @@
 import { ANIWAFFLE_DEFAULT_SPEAKER } from '../lib/aniwaffle';
+import { loadChibiTts } from '../lib/chibiTts';
 import {
   getOpenRouterRuntimeBlockReason,
   installOpenRouterRuntimeGuard,
@@ -211,6 +212,17 @@ function buildVoiceOptions(
   apiKey: string,
   onPlay: (audioBuffer: ArrayBuffer) => Promise<void>,
 ): VoiceServiceOptions {
+  if (tts.engine === 'chibiTts') {
+    const speed = Number.parseFloat(tts.chibiTtsSpeed || '');
+    return {
+      engineType: 'chibiTts',
+      speaker: tts.speaker,
+      chibiTtsLoader: loadChibiTts,
+      ...(Number.isFinite(speed) && { chibiTtsSpeed: speed }),
+      onPlay,
+    };
+  }
+
   if (tts.engine === 'aniwaffle') {
     return {
       engineType: 'aniwaffle',
@@ -989,6 +1001,7 @@ export function useAituberCore({
     settings.tts.webSpeechLanguage,
     settings.tts.openRouterModel,
     settings.tts.openRouterApiUrl,
+    settings.tts.chibiTtsSpeed,
     settings.tts.aniwaffleModel,
     settings.tts.aniwaffleApiUrl,
     ttsApiKey,

@@ -1,5 +1,24 @@
 # AITuber OnAir Core
 
+### Voice 0.35.0 の chibi-tts 対応
+
+Core 0.26.43 から `ChibiTtsEngine`、`CHIBI_TTS_VOICES` と、型の `ChibiTtsLoader`、`ChibiTtsModule`、`ChibiTtsSpeaker`、`ChibiTtsVoiceServiceOptions` をインポートできます。chibi-tts は、API キーも音声合成サーバーも使わずに、ブラウザ内で日本語の音声を生成するエンジンです。Core はランタイムに依存しないため、アプリ側で `chibi-runtime` をインストールし、それを読み込む関数を渡します。
+
+```bash
+npm install @aituber-onair/core chibi-runtime
+```
+
+```typescript
+const voiceOptions = {
+  engineType: 'chibiTts',
+  speaker: 'yamato', // または 'mio'
+  chibiTtsLoader: () => import('chibi-runtime/tts'),
+  chibiTtsSpeed: 1.1, // オプション：0.5〜2.0
+} satisfies ChibiTtsVoiceServiceOptions;
+```
+
+初回の発話時に約10MBのモデルをダウンロードし、ブラウザに保存します。音声設定のある React サンプルでは、すべてこのエンジンを選べます。Vite の設定や制限事項は [Voice の設定手順](../voice/README_ja.md#chibi-tts)をご覧ください。
+
 ### Chat 0.80.0 の Gemini Helium 対応
 
 Core 0.26.42 から `MODEL_GEMINI_HELIUM`（`gemini-helium`、Gemini API）と `MODEL_GOOGLE_GEMINI_HELIUM`（`google/gemini-helium`、OpenRouter）をインポートできます。どちらも明示的に選ぶモデルで、テキスト・画像入力、ストリーミング、ツール呼び出しに対応します。各プロバイダーの既定モデルは変わりません。Gemini API の推論は `minimal`（チャット用のパッケージ既定値）、`low`、`medium`、`high`、`xhigh` から、OpenRouter は `low`（既定値）、`medium`、`high` から選べます。Helium は Neon と同じく署名付きのモデル履歴を返します。Core は1回のツール呼び出しループの中ではこれをそのまま送り返しますが、会話ログには表示される返答テキストだけを残します。ターンをまたいで署名付きの履歴を保つ場合は、Chat を直接使い、返された `assistant_message` を履歴に追加してください。

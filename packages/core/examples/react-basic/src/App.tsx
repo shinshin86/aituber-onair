@@ -97,10 +97,13 @@ import {
   type VoicepeakEmotionWeights,
   type VoiceVoxQueryParameterOverrides,
   type AivisSpeechQueryParameterOverrides,
+  CHIBI_TTS_VOICES,
 } from '@aituber-onair/core';
 import { installOpenRouterRuntimeGuard } from './lib/openRouterRuntime';
 import { AniwaffleSettings } from './components/AniwaffleSettings';
+import { ChibiTtsSettings } from './components/ChibiTtsSettings';
 import { loadAniwaffleSettings, saveAniwaffleSettings } from './lib/aniwaffle';
+import { loadChibiTts } from './lib/chibiTts';
 import { LocalLlmSetup } from './components/LocalLlmSetup';
 import { LocalTtsSetup } from './components/LocalTtsSetup';
 
@@ -741,7 +744,9 @@ const App: React.FC = () => {
   const [selectedVoiceEngine, setSelectedVoiceEngine] =
     useState<VoiceEngineType>(DEFAULT_VOICE_ENGINE);
   const showVoiceEngineDetails =
-    selectedVoiceEngine !== 'none' && selectedVoiceEngine !== 'aniwaffle';
+    selectedVoiceEngine !== 'none' &&
+    selectedVoiceEngine !== 'aniwaffle' &&
+    selectedVoiceEngine !== 'chibiTts';
   const [voiceApiKeys, setVoiceApiKeys] = useState<Record<string, string>>({});
   const [minimaxGroupId, setMinimaxGroupId] = useState<string>('');
   const [minimaxModel, setMinimaxModel] =
@@ -965,6 +970,7 @@ const App: React.FC = () => {
   const [aivisOutputStereo, setAivisOutputStereo] = useState<
     'default' | 'mono' | 'stereo'
   >('default');
+  const [chibiTtsSpeed, setChibiTtsSpeed] = useState<string>('');
   const [piperPlusSpeed, setPiperPlusSpeed] = useState<string>('');
   const [piperPlusNoiseScale, setPiperPlusNoiseScale] = useState<string>('');
   const [webSpeechRate, setWebSpeechRate] = useState<string>('1');
@@ -992,6 +998,7 @@ const App: React.FC = () => {
     gradium: 'YTpq7expH9539ERJ',
     // Preview voices are model-specific and must be chosen explicitly.
     openRouter: '',
+    chibiTts: CHIBI_TTS_VOICES[0],
     piperPlus: 'default',
     webSpeech: '',
   });
@@ -2888,6 +2895,12 @@ const App: React.FC = () => {
           if (openRouterTtsModel) {
             options.openRouterModel = openRouterTtsModel;
           }
+          break;
+        }
+        case 'chibiTts': {
+          options.chibiTtsLoader = loadChibiTts;
+          const speed = Number.parseFloat(chibiTtsSpeed);
+          if (Number.isFinite(speed)) options.chibiTtsSpeed = speed;
           break;
         }
         case 'piperPlus': {
@@ -6302,6 +6315,22 @@ const App: React.FC = () => {
                     </div>
                   )}
 
+                  {selectedVoiceEngine === 'chibiTts' && (
+                    <div className="chibi-tts-settings">
+                      <ChibiTtsSettings
+                        speaker={String(selectedSpeakers.chibiTts)}
+                        speed={chibiTtsSpeed}
+                        onSpeakerChange={(speaker) =>
+                          setSelectedSpeakers((prev) => ({
+                            ...prev,
+                            chibiTts: speaker,
+                          }))
+                        }
+                        onSpeedChange={setChibiTtsSpeed}
+                      />
+                    </div>
+                  )}
+
                   {selectedVoiceEngine === 'piperPlus' && (
                     <div
                       style={{
@@ -7694,7 +7723,8 @@ const App: React.FC = () => {
                     selectedVoiceEngine !== 'cartesia' &&
                     selectedVoiceEngine !== 'inworld' &&
                     selectedVoiceEngine !== 'openRouter' &&
-                    selectedVoiceEngine !== 'aniwaffle' && (
+                    selectedVoiceEngine !== 'aniwaffle' &&
+                    selectedVoiceEngine !== 'chibiTts' && (
                       <>
                         <label
                           htmlFor="voiceSpeaker"

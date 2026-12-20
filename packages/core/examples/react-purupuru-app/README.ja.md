@@ -1,5 +1,11 @@
 # ぷるぷるPNGTuber Chat
 
+### Voice 0.35.0 の chibi-tts 対応
+
+Core 0.26.43 は Chat 0.80.0 と Voice 0.35.0 を使います。音声設定で **chibi-tts (Browser WASM)** を選ぶと、API キーも音声合成サーバーも使わずに、ブラウザ内で日本語の音声を生成できます。声は `yamato` と `mio` から選び、話速は 0.5〜2.0 の範囲で変更できます。初回の発話時に約10MBのモデルを Hugging Face からダウンロードし、次回以降はブラウザに保存したものを使います。
+
+読み上げは日本語専用で、感情表現には対応していません。ページは https または localhost で配信してください。`chibi-runtime` はこのサンプルと一緒にインストールされ、chibi-tts を使うときだけ読み込まれます。開発サーバーが `.wasm` ファイルを見つけられるように、`vite.config.ts` で事前バンドルの対象から外しています。詳しくは[chibi-tts の設定手順](https://github.com/shinshin86/aituber-onair/blob/main/packages/voice/README_ja.md#chibi-tts)をご覧ください。
+
 ### Chat 0.78.0
 
 Core 0.26.40 は Chat 0.78.0 と Voice 0.34.0 を使います。OpenRouter では `deepseek/deepseek-v4.1-flash-1214` と有料の `inclusionai/ling-3.2-flash` を使えます。どちらもテキスト・画像入力、ストリーミング、ツール呼び出しに対応します。Flash 1214 の推論の既定値は `none` で、Ling に推論レベルの設定はありません。DeepSeek の API を直接使う場合の `deepseek-flash` は、DeepSeek V4.1 Flash 1214 を指すようになりました。

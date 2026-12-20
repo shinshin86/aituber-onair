@@ -1,5 +1,16 @@
 # @aituber-onair/core
 
+## 0.26.43
+
+### Patch Changes
+
+- Update to Voice 0.35.0. Re-export `ChibiTtsEngine`, `CHIBI_TTS_VOICES`, and
+  the chibi-tts option and loader types. chibi-tts generates Japanese speech in
+  the browser with no API key or server; apps that use it install the optional
+  `chibi-runtime` package.
+- Add chibi-tts to every React example with speech settings, with voice and
+  speed controls.
+
 ## 0.26.42
 
 ### Patch Changes

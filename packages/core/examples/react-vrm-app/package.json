@@ -17,6 +17,7 @@
     "@aituber-onair/manneri": "../../../manneri",
     "@aituber-onair/transcription": "../../../transcription",
     "@pixiv/three-vrm-animation": "^3.4.5",
+    "chibi-runtime": "^0.1.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

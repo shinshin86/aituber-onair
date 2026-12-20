@@ -65,6 +65,24 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 describe('released model settings', () => {
+  it('offers chibi-tts voices and speed without an API key', async () => {
+    await act(async () => root.render(<App />));
+    await button('設定');
+    await button('音声設定');
+    await choose('voiceEngine', 'chibiTts');
+    const voice = () =>
+      container.querySelector<HTMLSelectElement>('#tts-chibi-speaker')!;
+    expect([...voice().options].map(({ value }) => value)).toEqual([
+      'yamato',
+      'mio',
+    ]);
+    await choose('tts-chibi-speaker', 'mio');
+    expect(voice().value).toBe('mio');
+    expect(container.querySelector('#tts-chibi-speed')).toBeTruthy();
+    expect(container.querySelector('#voiceApiKey')).toBeNull();
+    expect(container.querySelector('#voiceSpeaker')).toBeNull();
+  });
+
   it('loads Aniwaffle workspace voices and preserves a previously saved model', async () => {
     localStorage.setItem(
       'AITuberOnAirCore_example_react-basic-aniwaffle',
