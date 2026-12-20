@@ -17,6 +17,12 @@ import {
   XAI_TTS_API_URL,
   AivisCloudEngine,
   AniwaffleEngine,
+  CHIBI_TTS_VOICES,
+  ChibiTtsEngine,
+  type ChibiTtsLoader,
+  type ChibiTtsModule,
+  type ChibiTtsSpeaker,
+  type ChibiTtsVoiceServiceOptions,
   type AniwaffleModel,
   type AniwaffleVoiceServiceOptions,
   CartesiaEngine,
@@ -77,6 +83,23 @@ describe('Core index voice re-exports', () => {
     expect(new AniwaffleEngine().fetchAudio).toBeTypeOf('function');
     expect(options.aniwaffleApiUrl).toBe('https://aniwaffle.com/v1/tts');
     expect(ANIWAFFLE_VOICES_API_URL).toBe('https://aniwaffle.com/v1/voices');
+  });
+
+  it('re-exports the chibi-tts engine, voices, and option types', () => {
+    const speaker: ChibiTtsSpeaker = {
+      voices: CHIBI_TTS_VOICES,
+      speak: () => ({ audio: new Float32Array(), sampleRate: 24000 }),
+    };
+    const module: ChibiTtsModule = { load: async () => speaker };
+    const loader: ChibiTtsLoader = async () => module;
+    const options: ChibiTtsVoiceServiceOptions = {
+      engineType: 'chibiTts',
+      speaker: CHIBI_TTS_VOICES[0],
+      chibiTtsLoader: loader,
+    };
+    expect(new ChibiTtsEngine().fetchAudio).toBeTypeOf('function');
+    expect(options.speaker).toBe('yamato');
+    expect(CHIBI_TTS_VOICES).toEqual(['yamato', 'mio']);
   });
 
   it('re-exports voice engine classes', () => {

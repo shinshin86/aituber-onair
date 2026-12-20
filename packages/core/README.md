@@ -1,5 +1,30 @@
 # AITuber OnAir Core
 
+### chibi-tts in Voice 0.35.0
+
+Core 0.26.43 re-exports `ChibiTtsEngine`, `CHIBI_TTS_VOICES`, and the types
+`ChibiTtsLoader`, `ChibiTtsModule`, `ChibiTtsSpeaker`, and
+`ChibiTtsVoiceServiceOptions`. chibi-tts generates Japanese speech inside the
+browser, with no API key or speech server. Core does not depend on its runtime,
+so install `chibi-runtime` in your app and pass a function that imports it:
+
+```bash
+npm install @aituber-onair/core chibi-runtime
+```
+
+```typescript
+const voiceOptions = {
+  engineType: 'chibiTts',
+  speaker: 'yamato', // or 'mio'
+  chibiTtsLoader: () => import('chibi-runtime/tts'),
+  chibiTtsSpeed: 1.1, // Optional: 0.5-2.0
+} satisfies ChibiTtsVoiceServiceOptions;
+```
+
+The first speech downloads about 10 MB of model files, which the browser keeps.
+All React examples with speech settings offer the engine. See the
+[Voice setup guide](../voice/README.md#chibi-tts) for Vite settings and limits.
+
 ### Gemini Helium in Chat 0.80.0
 
 Core 0.26.42 exports `MODEL_GEMINI_HELIUM` (`gemini-helium`, Gemini API) and

@@ -51,6 +51,7 @@ export type TTSEngineOption =
   | 'gradium'
   | 'aniwaffle'
   | 'openRouter'
+  | 'chibiTts'
   | 'piperPlus'
   | 'webSpeech'
   | 'none';
@@ -175,6 +176,7 @@ export interface TTSSettings {
   /** Empty until a public-preview model is chosen explicitly. */
   openRouterModel?: '' | OpenRouterTtsModel;
   openRouterApiUrl?: string;
+  chibiTtsSpeed?: string;
   piperPlusBasePath?: string;
   piperPlusModelConfigFile?: string;
   piperPlusModelFile?: string;

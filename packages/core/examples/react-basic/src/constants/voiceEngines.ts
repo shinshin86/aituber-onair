@@ -21,6 +21,7 @@ export type VoiceEngineType =
   | 'gradium'
   | 'aniwaffle'
   | 'openRouter'
+  | 'chibiTts'
   | 'piperPlus'
   | 'webSpeech'
   | 'none';
@@ -196,6 +197,11 @@ export const VOICE_ENGINE_CONFIGS: Record<VoiceEngineType, VoiceEngineConfig> =
       apiUrl: 'https://openrouter.ai/api/v1/audio/speech',
       needsApiKey: true,
       placeholder: 'OpenRouter API key',
+    },
+    chibiTts: {
+      name: 'chibi-tts (Browser WASM)',
+      needsApiKey: false,
+      placeholder: '',
     },
     piperPlus: {
       name: 'Piper Plus',

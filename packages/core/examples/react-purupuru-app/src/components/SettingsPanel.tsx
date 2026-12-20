@@ -1,4 +1,5 @@
 import { AniwaffleSettings } from './AniwaffleSettings';
+import { ChibiTtsSettings } from './ChibiTtsSettings';
 import { getLlmModelLabel } from '../lib/llmModels';
 import {
   OPENAI_TTS_MODELS,
@@ -100,6 +101,7 @@ const TTS_ENGINES: { value: TTSEngineOption; label: string }[] = [
   { value: 'gradium', label: 'Gradium' },
   { value: 'aniwaffle', label: 'Aniwaffle' },
   { value: 'openRouter', label: 'OpenRouter' },
+  { value: 'chibiTts', label: 'chibi-tts (Browser WASM)' },
   { value: 'piperPlus', label: 'Piper Plus' },
   { value: 'webSpeech', label: 'Web Speech API' },
   { value: 'none', label: 'None' },
@@ -2791,6 +2793,18 @@ export function SettingsPanel({
                   />
                 </div>
               </>
+            )}
+
+            {settings.tts.engine === 'chibiTts' && (
+              <ChibiTtsSettings
+                speaker={settings.tts.speaker}
+                speed={settings.tts.chibiTtsSpeed}
+                disabled={disabled}
+                onSpeakerChange={updateTTSSpeaker}
+                onSpeedChange={(value) =>
+                  updateTtsField('chibiTtsSpeed', value)
+                }
+              />
             )}
 
             {settings.tts.engine === 'piperPlus' && (

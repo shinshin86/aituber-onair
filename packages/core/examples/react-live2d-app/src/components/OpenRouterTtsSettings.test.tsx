@@ -50,6 +50,36 @@ async function choose(id: string, value: string) {
 }
 
 describe('OpenRouter TTS settings', () => {
+  it('replaces an unknown saved chibi-tts voice and saves the voice and speed', async () => {
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify({ tts: { engine: 'chibiTts', speaker: 'alloy' } }),
+    );
+    await act(async () => root.render(<Harness />));
+    await act(async () =>
+      Array.from(container.querySelectorAll('button'))
+        .find((button) => button.textContent?.trim() === 'TTS')
+        ?.click(),
+    );
+    expect(select('tts-chibi-speaker').value).toBe('yamato');
+    expect(optionValues('tts-chibi-speaker')).toEqual(['yamato', 'mio']);
+
+    await choose('tts-chibi-speaker', 'mio');
+    const speed = container.querySelector<HTMLInputElement>('#tts-chibi-speed')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        'value',
+      )?.set?.call(speed, '1.2');
+      speed.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(saved()).toMatchObject({
+      engine: 'chibiTts',
+      speaker: 'mio',
+      chibiTtsSpeed: '1.2',
+    });
+  });
+
   it('loads Aniwaffle defaults and saves a fetched workspace voice', async () => {
     localStorage.setItem(
       storageKey,

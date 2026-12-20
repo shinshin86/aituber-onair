@@ -90,6 +90,7 @@ const engines: Record<TTSEngineOption, true> = {
   gradium: true,
   aniwaffle: true,
   openRouter: true,
+  chibiTts: true,
   piperPlus: true,
   webSpeech: true,
   none: true,
@@ -127,6 +128,25 @@ function mount(engine: TTSEngineOption = 'openaiCompatible') {
 }
 
 describe('Core speech playback', () => {
+  it('passes the chibi-tts loader, voice and speed to the running Core', () => {
+    mount('chibiTts');
+    const core = instances[0];
+    expect(core.options.voiceOptions).toMatchObject({
+      engineType: 'chibiTts',
+      speaker: 'yamato',
+      chibiTtsLoader: expect.any(Function),
+    });
+    expect(core.options.voiceOptions).not.toHaveProperty('chibiTtsSpeed');
+    act(() => settingsHook.updateTTSSpeaker('mio'));
+    act(() => settingsHook.updateTtsField('chibiTtsSpeed', '1.2'));
+    expect(core.updateVoiceService.mock.lastCall?.[0]).toMatchObject({
+      engineType: 'chibiTts',
+      speaker: 'mio',
+      chibiTtsSpeed: 1.2,
+      chibiTtsLoader: expect.any(Function),
+    });
+  });
+
   it('passes the Aniwaffle key, voice, model and endpoint to the running Core', () => {
     mount('aniwaffle');
     const core = instances[0];
