@@ -1,17 +1,36 @@
 import { useState } from 'react';
 import { type Provider, getProvider } from '../lib/providers';
+import {
+  CHIBI_DOWNLOAD,
+  type DownloadableVoice,
+  PIPER_DOWNLOAD,
+} from '../lib/voiceFiles';
 
 interface StartOverlayProps {
   /** Provider saved in this browser; decides where messages go */
   provider: Provider;
-  onStart: () => void;
+  /** Voice selected when the screen opens */
+  initialVoice: DownloadableVoice;
+  onStart: (voice: DownloadableVoice) => void;
 }
+
+const VOICES: { id: DownloadableVoice; label: string; detail: string }[] = [
+  {
+    id: 'piperPlus',
+    label: 'ミコの声',
+    detail: 'piper-plus・約150MB',
+  },
+  {
+    id: 'chibiTts',
+    label: 'mioの声',
+    detail: `chibi-tts・軽量・${CHIBI_DOWNLOAD}`,
+  },
+];
 
 const STEPS = [
   {
-    title: 'ミコの声を準備します',
-    detail:
-      '「はじめる」で、ミコの声のモデル（38MB）、日本語の読み上げ辞書（102MB）、piper-plus の実行環境（12MB）をブラウザに読み込みます。合計で約150MB です。',
+    title: '選んだ声を準備します',
+    detail: `ミコの声は、${PIPER_DOWNLOAD}をブラウザに読み込みます。mioの声は${CHIBI_DOWNLOAD}です。2回目からは、保存したものを使います。`,
   },
   {
     title: '準備できたら、ミコが挨拶します',
@@ -20,7 +39,7 @@ const STEPS = [
   {
     title: '待てないときは、ブラウザ標準の声で',
     detail:
-      'Web Speech API ですぐ話せますが、口の動きは合いません。準備ができたらミコの声に切り替わります。',
+      'Web Speech API ですぐ話せますが、口の動きは合いません。準備ができたら、選んだ声に切り替わります。',
   },
 ];
 
@@ -48,7 +67,7 @@ await core.processChat('自己紹介して');`,
   {
     id: 'voice',
     name: '@aituber-onair/voice',
-    summary: 'Web Speech も piper-plus も同じ形で呼ぶ',
+    summary: 'Web Speech、piper-plus、chibi-tts を同じ形で呼ぶ',
     code: `const piper = new PiperPlusEngine();
 piper.setAssets({
   basePath: '/piper/',
@@ -56,7 +75,11 @@ piper.setAssets({
   modelConfigFile: 'sample-voice-v2.onnx.json',
   voiceFile: 'mei_normal.htsvoice',
 });
-const wav = await piper.fetchAudio({ style: 'talk', message: 'こんにちは' }, '');`,
+const wav = await piper.fetchAudio({ style: 'talk', message: 'こんにちは' }, '');
+
+const chibi = new ChibiTtsEngine();
+chibi.setLoader(() => import('chibi-runtime/tts'));
+const light = await chibi.fetchAudio({ style: 'talk', message: 'こんにちは' }, 'mio');`,
   },
   {
     id: 'mesh',
@@ -79,7 +102,12 @@ const reply = await session.prompt('自己紹介して');`,
 ];
 
 /** First screen. The tap that starts the demo also unlocks audio playback. */
-export function StartOverlay({ provider, onStart }: StartOverlayProps) {
+export function StartOverlay({
+  provider,
+  initialVoice,
+  onStart,
+}: StartOverlayProps) {
+  const [voice, setVoice] = useState(initialVoice);
   const info = getProvider(provider);
   const external = info.auth !== 'none';
   const [active, setActive] = useState<Tech | null>(null);
@@ -99,7 +127,25 @@ export function StartOverlay({ provider, onStart }: StartOverlayProps) {
           ブラウザだけで動く AI キャラクターのデモです。
         </p>
 
-        <button type="button" className="start" onClick={onStart}>
+        <fieldset className="voice-choice">
+          <legend>声を選ぶ（初回だけダウンロードします）</legend>
+          {VOICES.map((item) => (
+            <label key={item.id} className="voice-option">
+              <input
+                type="radio"
+                name="start-voice"
+                checked={voice === item.id}
+                onChange={() => setVoice(item.id)}
+              />
+              <span>
+                <strong>{item.label}</strong>
+                <small>{item.detail}</small>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+
+        <button type="button" className="start" onClick={() => onStart(voice)}>
           はじめる
         </button>
 
@@ -119,9 +165,10 @@ export function StartOverlay({ provider, onStart }: StartOverlayProps) {
         {open && (
           <div id="how-it-works" className="how-body">
             <p className="how-lead">
-              Chrome 内蔵の Gemini Nano と piper-plus
-              を組み合わせると、サーバーなしでブラウザだけで完結する AITuber・AI
-              キャラクターのチャット体験を提供できます。
+              Chrome 内蔵の Gemini Nano と、ブラウザで動く音声合成（piper-plus
+              か
+              chibi-tts）を組み合わせると、サーバーなしでブラウザだけで完結する
+              AITuber・AI キャラクターのチャット体験を提供できます。
               <br />
               このページはその実例で、会話も声も口の動きも、ぜんぶブラウザの中で動いています。
               <br />

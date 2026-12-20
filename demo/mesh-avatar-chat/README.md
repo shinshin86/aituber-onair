@@ -24,9 +24,13 @@ published to GitHub Pages.
   voice model. The download is about 150 MB in total: the model itself is
   38 MB, the OpenJTalk dictionary 102 MB, and the ONNX Runtime and OpenJTalk
   WebAssembly files 12 MB. Speech is synthesised in the browser, and the voice
-  takes over once it is ready. Phones and metered
-  connections are not downloaded to automatically; a link starts the download
-  instead.
+  takes over once it is ready.
+- Light voice: the first screen also offers, and selects by default on phones
+  and metered connections, the `mio` voice of
+  [chibi-tts](https://github.com/simulacra-inc/chibi-tts), a download of about
+  10 MB from Hugging Face that also runs in the browser with lip sync. It is a
+  general-purpose voice, not Miko's own. The voice can be changed later under
+  the avatar or in the settings.
 - Avatar: `@aituber-onair/core` handles the conversation and emotion tags, and
   the `mesh-avatar` runtime animates the `.mavatar` file.
 
@@ -49,7 +53,7 @@ npm run dev
 GitHub Release tarball and takes the Miko voice model (`sample-voice-v2.onnx`
 and its `.onnx.json`) from `PIPER_MODEL_DIR`, or from `PIPER_MODEL_BASE_URL`
 when the model is hosted online. Without it the demo still works with the Web
-Speech voice and hides the Miko voice option.
+Speech voice and the light voice, and the Miko voice cannot be selected.
 
 ## Deploy
 
@@ -70,3 +74,5 @@ which must be set to a URL that serves the two model files.
   model notice next to it. The runtime tarball brings the licenses of
   piper-plus, OpenJTalk, MeCab and ONNX Runtime Web; all of them are served
   under `public/piper/licenses/`.
+- The light voice is the `mio` voice of chibi-tts, run by `chibi-runtime`
+  (both Apache-2.0).

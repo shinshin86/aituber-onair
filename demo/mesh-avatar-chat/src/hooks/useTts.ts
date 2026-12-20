@@ -1,9 +1,15 @@
-import { PiperPlusEngine, WebSpeechEngine } from '@aituber-onair/core';
+import {
+  ChibiTtsEngine,
+  PiperPlusEngine,
+  type VoiceEngine,
+  WebSpeechEngine,
+} from '@aituber-onair/core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { pickJapaneseVoice } from '../lib/webSpeechVoice';
 import type { VoiceKind } from './useSettings';
 
 export type PiperStatus = 'idle' | 'loading' | 'ready' | 'error' | 'missing';
+export type ChibiStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 /** Files inside public/piper/, as packaged by scripts/fetch-piper-assets.sh */
 const PIPER_ASSETS = {
@@ -34,6 +40,8 @@ export interface SpeakOptions {
   webSpeechVoice?: string;
   /** Speed multiplier for the piper-plus voice (1 = as trained) */
   piperSpeed?: number;
+  /** Speed multiplier for the chibi-tts voice */
+  chibiSpeed?: number;
 }
 
 export interface UseTtsOptions {
@@ -55,6 +63,9 @@ function toSpokenText(text: string): string {
 }
 
 const PIPER_CACHE_NAME = 'mesh-avatar-chat-piper-v2';
+/** chibi-runtime keeps its model files in this cache on its own. */
+const CHIBI_CACHE_NAME = 'chibi-runtime';
+const CHIBI_VOICE = 'mio';
 
 /** Resolves once the page is controlled by the service worker, or gives up quickly. */
 async function waitForServiceWorker(): Promise<boolean> {
@@ -127,20 +138,24 @@ async function prefetchWithProgress(
   onProgress(1);
 }
 
+/** Parts such as 「？」 from 「えっ！？」 have nothing to read and make piper-plus fail. */
 function splitSentences(text: string): string[] {
   return text
     .split(/(?<=[。！？!?\n])/)
     .map((part) => part.trim())
-    .filter(Boolean);
+    .filter((part) => /[\p{L}\p{N}]/u.test(part));
 }
 
 /**
- * Two voices behind one `speak()`: the Web Speech API (instant, no download)
- * and piper-plus with the Miko voice model (prepared in the background).
+ * Three voices behind one `speak()`: the Web Speech API (instant, no download),
+ * piper-plus with the Miko voice model (about 150 MB) and chibi-tts (about 10 MB).
  */
 export function useTts({ play, stopPlayback, envelope }: UseTtsOptions) {
   const webRef = useRef<WebSpeechEngine | null>(null);
   const piperRef = useRef<PiperPlusEngine | null>(null);
+  const chibiRef = useRef<ChibiTtsEngine | null>(null);
+  const chibiLoadingRef = useRef<Promise<boolean> | null>(null);
+  const [chibiStatus, setChibiStatus] = useState<ChibiStatus>('idle');
   const [piperStatus, setPiperStatus] = useState<PiperStatus>('idle');
   /** 0..1 while the voice files download, null otherwise */
   const [piperProgress, setPiperProgress] = useState<number | null>(null);
@@ -211,6 +226,28 @@ export function useTts({ play, stopPlayback, envelope }: UseTtsOptions) {
     }
   }, []);
 
+  /** Downloads and warms up chibi-tts; resolves to whether it can speak. */
+  const prepareChibi = useCallback((): Promise<boolean> => {
+    chibiLoadingRef.current ??= (async () => {
+      setChibiStatus('loading');
+      try {
+        const engine = new ChibiTtsEngine();
+        engine.setLoader(() => import('chibi-runtime/tts'));
+        // The first request loads the model, so make one before it is needed.
+        await engine.fetchAudio({ style: 'talk', message: 'あ' }, CHIBI_VOICE);
+        chibiRef.current = engine;
+        setChibiStatus('ready');
+        return true;
+      } catch (error) {
+        console.error('Failed to prepare chibi-tts:', error);
+        chibiLoadingRef.current = null;
+        setChibiStatus('error');
+        return false;
+      }
+    })();
+    return chibiLoadingRef.current;
+  }, []);
+
   const stop = useCallback(() => {
     speakSeqRef.current += 1;
     try {
@@ -228,19 +265,32 @@ export function useTts({ play, stopPlayback, envelope }: UseTtsOptions) {
       if (!message) return;
       stop();
       const seq = speakSeqRef.current;
-      const piper = piperRef.current;
+      let engine: VoiceEngine | null = null;
+      let speaker = '';
 
-      if (options.voice === 'piperPlus' && piper) {
-        piper.setSpeed(options.piperSpeed);
+      if (options.voice === 'piperPlus' && piperRef.current) {
+        piperRef.current.setSpeed(options.piperSpeed);
+        engine = piperRef.current;
+      } else if (options.voice === 'chibiTts' && chibiRef.current) {
+        chibiRef.current.setSpeed(options.chibiSpeed);
+        engine = chibiRef.current;
+        speaker = CHIBI_VOICE;
+      }
+
+      if (engine) {
         const chunks = splitSentences(message);
-        let next = piper.fetchAudio({ style: 'talk', message: chunks[0] }, '');
+        if (chunks.length === 0) return;
+        let next = engine.fetchAudio(
+          { style: 'talk', message: chunks[0] },
+          speaker,
+        );
         for (let i = 0; i < chunks.length; i++) {
           const buffer = await next;
           if (seq !== speakSeqRef.current) return;
           if (i + 1 < chunks.length) {
-            next = piper.fetchAudio(
+            next = engine.fetchAudio(
               { style: 'talk', message: chunks[i + 1] },
-              '',
+              speaker,
             );
           }
           await playRef.current(buffer);
@@ -286,10 +336,13 @@ export function useTts({ play, stopPlayback, envelope }: UseTtsOptions) {
   );
 
   /** Deletes the downloaded voice files from Cache Storage (the loaded voice keeps working). */
-  const clearPiperCache = useCallback(async (): Promise<boolean> => {
+  const clearVoiceCache = useCallback(async (): Promise<boolean> => {
     if (!('caches' in window)) return false;
     try {
-      return await caches.delete(PIPER_CACHE_NAME);
+      const removed = await Promise.all(
+        [PIPER_CACHE_NAME, CHIBI_CACHE_NAME].map((name) => caches.delete(name)),
+      );
+      return removed.includes(true);
     } catch {
       return false;
     }
@@ -306,7 +359,9 @@ export function useTts({ play, stopPlayback, envelope }: UseTtsOptions) {
     speak,
     stop,
     preparePiper,
-    clearPiperCache,
+    prepareChibi,
+    clearVoiceCache,
+    chibiStatus,
     piperStatus,
     piperProgress,
     piperReady: piperStatus === 'ready',

@@ -2,10 +2,10 @@ import { useState } from 'react';
 import type { GeminiNanoStatus } from '../hooks/useGeminiNano';
 import {
   type DemoSettings,
-  PIPER_SPEED_RANGE,
+  VOICE_SPEED_RANGE,
   type VoiceKind,
 } from '../hooks/useSettings';
-import type { PiperStatus } from '../hooks/useTts';
+import type { ChibiStatus, PiperStatus } from '../hooks/useTts';
 import {
   type KeyedProvider,
   PROVIDERS,
@@ -13,6 +13,7 @@ import {
   getProvider,
   isKeyedProvider,
 } from '../lib/providers';
+import { CHIBI_DOWNLOAD, PIPER_DOWNLOAD } from '../lib/voiceFiles';
 
 interface SettingsSheetProps {
   settings: DemoSettings;
@@ -22,9 +23,12 @@ interface SettingsSheetProps {
     prepare: () => void;
   };
   piperStatus: PiperStatus;
+  chibiStatus: ChibiStatus;
   voices: SpeechSynthesisVoice[];
   onUpdateLlm: (patch: Partial<DemoSettings['llm']>) => void;
   onUpdateTts: (patch: Partial<DemoSettings['tts']>) => void;
+  /** Switches the voice; the light voice is downloaded first if needed */
+  onSelectVoice: (engine: VoiceKind) => void;
   onSetApiKey: (provider: KeyedProvider, key: string) => void;
   onSetOpenaiCompatible: (
     patch: Partial<DemoSettings['llm']['openaiCompatible']>,
@@ -61,9 +65,11 @@ export function SettingsSheet({
   settings,
   nano,
   piperStatus,
+  chibiStatus,
   voices,
   onUpdateLlm,
   onUpdateTts,
+  onSelectVoice,
   onSetApiKey,
   onSetOpenaiCompatible,
   onPreparePiper,
@@ -178,7 +184,7 @@ export function SettingsSheet({
               type="radio"
               name="voice"
               checked={tts.engine === 'webSpeech'}
-              onChange={() => onUpdateTts({ engine: 'webSpeech' as VoiceKind })}
+              onChange={() => onSelectVoice('webSpeech')}
             />
             ブラウザ標準（Web Speech API）
           </label>
@@ -203,7 +209,7 @@ export function SettingsSheet({
               name="voice"
               checked={tts.engine === 'piperPlus'}
               disabled={piperStatus !== 'ready'}
-              onChange={() => onUpdateTts({ engine: 'piperPlus' as VoiceKind })}
+              onChange={() => onSelectVoice('piperPlus')}
             />
             ミコの声（piper-plus、ブラウザ内で合成）
           </label>
@@ -214,9 +220,9 @@ export function SettingsSheet({
               </span>
               <input
                 type="range"
-                min={PIPER_SPEED_RANGE.min}
-                max={PIPER_SPEED_RANGE.max}
-                step={PIPER_SPEED_RANGE.step}
+                min={VOICE_SPEED_RANGE.min}
+                max={VOICE_SPEED_RANGE.max}
+                step={VOICE_SPEED_RANGE.step}
                 value={tts.piperSpeed}
                 onChange={(event) =>
                   onUpdateTts({ piperSpeed: Number(event.target.value) })
@@ -226,8 +232,7 @@ export function SettingsSheet({
           )}
           {piperStatus === 'idle' && (
             <button type="button" className="link" onClick={onPreparePiper}>
-              準備する（モデル 38MB、辞書 102MB、実行環境 12MB の合計約150MB
-              をダウンロード）
+              準備する（{PIPER_DOWNLOAD}をダウンロード）
             </button>
           )}
           {piperStatus === 'loading' && <p className="hint">準備中…</p>}
@@ -238,6 +243,44 @@ export function SettingsSheet({
           )}
           {piperStatus === 'error' && (
             <p className="hint">準備に失敗しました。</p>
+          )}
+          <label className="radio">
+            <input
+              type="radio"
+              name="voice"
+              checked={tts.engine === 'chibiTts'}
+              disabled={chibiStatus === 'loading'}
+              onChange={() => onSelectVoice('chibiTts')}
+            />
+            mioの声（chibi-tts、軽量、ブラウザ内で合成）
+          </label>
+          {tts.engine === 'chibiTts' && chibiStatus === 'ready' && (
+            <label className="slider">
+              <span>
+                mioの声の速さ <strong>{tts.chibiSpeed.toFixed(2)}×</strong>
+              </span>
+              <input
+                type="range"
+                min={VOICE_SPEED_RANGE.min}
+                max={VOICE_SPEED_RANGE.max}
+                step={VOICE_SPEED_RANGE.step}
+                value={tts.chibiSpeed}
+                onChange={(event) =>
+                  onUpdateTts({ chibiSpeed: Number(event.target.value) })
+                }
+              />
+            </label>
+          )}
+          {chibiStatus === 'idle' && (
+            <p className="hint">
+              選ぶと、モデル（{CHIBI_DOWNLOAD}）をダウンロードします。
+            </p>
+          )}
+          {chibiStatus === 'loading' && <p className="hint">準備中…</p>}
+          {chibiStatus === 'error' && (
+            <p className="hint">
+              準備に失敗しました。もう一度選ぶと、やり直します。
+            </p>
           )}
         </fieldset>
 
@@ -273,7 +316,7 @@ export function SettingsSheet({
                 );
               }}
             >
-              ダウンロードした音声データ（約150MB）を消す
+              ダウンロードした音声データを消す
             </button>
           </div>
           <p className="hint">
@@ -296,7 +339,15 @@ export function SettingsSheet({
           >
             piper-plus
           </a>
-          で学習した合成音声モデルです。
+          で学習した合成音声モデルです。mioの声は
+          <a
+            href="https://github.com/simulacra-inc/chibi-tts"
+            target="_blank"
+            rel="noreferrer"
+          >
+            chibi-tts
+          </a>
+          （Apache-2.0）の音声で、ミコ専用の声ではありません。
         </p>
       </div>
     </div>

@@ -6,7 +6,7 @@ import {
   getProvider,
 } from '../lib/providers';
 
-export type VoiceKind = 'webSpeech' | 'piperPlus';
+export type VoiceKind = 'webSpeech' | 'piperPlus' | 'chibiTts';
 
 /**
  * Settings persisted in this browser only. API keys are included so a visitor
@@ -35,13 +35,15 @@ export interface DemoSettings {
     webSpeechVoice: string;
     /** Speaking speed of the Miko voice (piper-plus length scale inverse) */
     piperSpeed: number;
+    /** Speaking speed of the light voice (chibi-tts) */
+    chibiSpeed: number;
   };
 }
 
 const STORAGE_KEY = 'aituber-onair-mesh-avatar-chat';
 
-export const DEFAULT_PIPER_SPEED = 1.0;
-export const PIPER_SPEED_RANGE = { min: 0.7, max: 1.2, step: 0.05 };
+export const DEFAULT_VOICE_SPEED = 1.0;
+export const VOICE_SPEED_RANGE = { min: 0.7, max: 1.2, step: 0.05 };
 
 export const DEFAULT_SETTINGS: DemoSettings = {
   version: 1,
@@ -53,7 +55,8 @@ export const DEFAULT_SETTINGS: DemoSettings = {
   tts: {
     engine: 'webSpeech',
     webSpeechVoice: '',
-    piperSpeed: DEFAULT_PIPER_SPEED,
+    piperSpeed: DEFAULT_VOICE_SPEED,
+    chibiSpeed: DEFAULT_VOICE_SPEED,
   },
 };
 

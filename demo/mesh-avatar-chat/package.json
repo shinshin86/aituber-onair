@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@aituber-onair/core": "../../packages/core",
+    "chibi-runtime": "^0.1.0",
     "mesh-avatar": "^0.2.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
