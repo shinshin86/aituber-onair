@@ -494,35 +494,41 @@ describe('New model endpoint compatibility', () => {
     ).toEqual(['low', 'medium', 'high', 'xhigh']);
   });
 
-  it.each([undefined, 'low', 'medium', 'high', 'xhigh', 'max'] as const)(
-    'sends Fable 5.2 effort %s without unsupported Messages parameters',
-    async (effort) => {
-      const post = vi
-        .spyOn(ChatServiceHttpClient, 'post')
-        .mockResolvedValue(
-          jsonResponse({ content: [{ type: 'text', text: 'Done' }] }),
-        );
-      const provider = new ClaudeChatServiceProvider();
-      const service = provider.createChatService({
-        apiKey: 'test-key',
-        model: models.MODEL_CLAUDE_5_2_FABLE,
-        reasoning_effort: effort,
-        tools,
-      });
-      const result = await service.chatOnce!(messages, false);
-      expect(post.mock.calls[0][0]).toBe(models.ENDPOINT_CLAUDE_API);
-      expect(post.mock.calls[0][1]).toMatchObject({
-        model: 'claude-fable-5-2',
-        output_config: { effort: effort ?? 'low' },
-        tool_choice: { type: 'auto' },
-        stream: false,
-      });
-      for (const key of ['thinking', 'temperature', 'top_p', 'top_k']) {
-        expect(post.mock.calls[0][1]).not.toHaveProperty(key);
-      }
-      expect(result.blocks).toContainEqual({ type: 'text', text: 'Done' });
-    },
-  );
+  describe.each([
+    [models.MODEL_CLAUDE_5_2_FABLE, 'claude-fable-5-2'],
+    [models.MODEL_CLAUDE_5_6_OPUS, 'claude-opus-5-6'],
+    [models.MODEL_CLAUDE_5_6_SONNET, 'claude-sonnet-5-6'],
+  ])('%s Messages API', (model, id) => {
+    it.each([undefined, 'low', 'medium', 'high', 'xhigh', 'max'] as const)(
+      'sends effort %s without unsupported Messages parameters',
+      async (effort) => {
+        const post = vi
+          .spyOn(ChatServiceHttpClient, 'post')
+          .mockResolvedValue(
+            jsonResponse({ content: [{ type: 'text', text: 'Done' }] }),
+          );
+        const provider = new ClaudeChatServiceProvider();
+        const service = provider.createChatService({
+          apiKey: 'test-key',
+          model,
+          reasoning_effort: effort,
+          tools,
+        });
+        const result = await service.chatOnce!(messages, false);
+        expect(post.mock.calls[0][0]).toBe(models.ENDPOINT_CLAUDE_API);
+        expect(post.mock.calls[0][1]).toMatchObject({
+          model: id,
+          output_config: { effort: effort ?? 'low' },
+          tool_choice: { type: 'auto' },
+          stream: false,
+        });
+        for (const key of ['thinking', 'temperature', 'top_p', 'top_k']) {
+          expect(post.mock.calls[0][1]).not.toHaveProperty(key);
+        }
+        expect(result.blocks).toContainEqual({ type: 'text', text: 'Done' });
+      },
+    );
+  });
 
   it.each([models.MODEL_CLAUDE_5_1_FABLE, models.MODEL_CLAUDE_5_2_FABLE])(
     'keeps %s thinking and tool blocks for continuation through Messages',

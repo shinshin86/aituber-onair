@@ -5,8 +5,8 @@
 const {
   ChatServiceFactory,
   MODEL_CLAUDE_4_5_HAIKU,
-  MODEL_CLAUDE_5_5_SONNET,
-  MODEL_CLAUDE_5_5_OPUS,
+  MODEL_CLAUDE_5_6_SONNET,
+  MODEL_CLAUDE_5_6_OPUS,
 } = require('../../dist/cjs/index.js');
 
 async function demonstrateClaudeModels() {
@@ -14,8 +14,8 @@ async function demonstrateClaudeModels() {
 
   const models = [
     { name: MODEL_CLAUDE_4_5_HAIKU, description: 'Fast chat option' },
-    { name: MODEL_CLAUDE_5_5_SONNET, description: 'General-purpose option' },
-    { name: MODEL_CLAUDE_5_5_OPUS, description: 'Complex reasoning option' },
+    { name: MODEL_CLAUDE_5_6_SONNET, description: 'General-purpose option' },
+    { name: MODEL_CLAUDE_5_6_OPUS, description: 'Complex reasoning option' },
   ];
 
   const testPrompt = 'Write a one-sentence summary of quantum computing.';

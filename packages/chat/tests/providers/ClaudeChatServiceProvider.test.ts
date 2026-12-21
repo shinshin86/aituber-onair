@@ -18,6 +18,8 @@ import {
   MODEL_CLAUDE_5_FABLE,
   MODEL_CLAUDE_5_SONNET,
   MODEL_CLAUDE_5_OPUS,
+  MODEL_CLAUDE_5_6_OPUS,
+  MODEL_CLAUDE_5_6_SONNET,
   MODEL_CLAUDE_5_5_OPUS,
   MODEL_CLAUDE_5_5_SONNET,
   MODEL_CLAUDE_5_5_HAIKU,
@@ -56,6 +58,8 @@ describe('ClaudeChatServiceProvider', () => {
         MODEL_CLAUDE_5_FABLE,
         MODEL_CLAUDE_5_SONNET,
         MODEL_CLAUDE_5_OPUS,
+        MODEL_CLAUDE_5_6_OPUS,
+        MODEL_CLAUDE_5_6_SONNET,
         MODEL_CLAUDE_5_5_OPUS,
         MODEL_CLAUDE_5_5_SONNET,
         MODEL_CLAUDE_5_5_HAIKU,
@@ -100,6 +104,10 @@ describe('ClaudeChatServiceProvider', () => {
       expect(provider.supportsVisionForModel(MODEL_CLAUDE_5_FABLE)).toBe(true);
       expect(provider.supportsVisionForModel(MODEL_CLAUDE_5_SONNET)).toBe(true);
       expect(provider.supportsVisionForModel(MODEL_CLAUDE_5_OPUS)).toBe(true);
+      expect(provider.supportsVisionForModel(MODEL_CLAUDE_5_6_OPUS)).toBe(true);
+      expect(provider.supportsVisionForModel(MODEL_CLAUDE_5_6_SONNET)).toBe(
+        true,
+      );
       expect(provider.supportsVisionForModel(MODEL_CLAUDE_5_5_OPUS)).toBe(true);
       expect(provider.supportsVisionForModel(MODEL_CLAUDE_5_5_SONNET)).toBe(
         true,

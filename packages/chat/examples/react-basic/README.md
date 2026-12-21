@@ -140,11 +140,15 @@ built-in model status is `available`.
 - Best for: local LLMs (Ollama/LM Studio/vLLM-compatible endpoints)
 
 **Claude**
-- Models: Claude Haiku 5.5, Claude Opus 5.5, Claude Sonnet 5.5, Claude Fable 5, Claude Opus 5, Claude Sonnet 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, and Claude 4.5 (Opus, Haiku). Claude Sonnet 4.5 is deprecated (retires 2026-11-30) and is no longer selectable
+- Models: Claude Opus 5.6, Claude Sonnet 5.6, Claude Haiku 5.5, Claude Opus 5.5, Claude Sonnet 5.5, Claude Fable 5, Claude Opus 5, Claude Sonnet 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, and Claude 4.5 (Opus, Haiku). Claude Sonnet 4.5 is deprecated (retires 2026-11-30) and is no longer selectable
 - Vision: All listed Claude models
-- Opus 5.5 exposes Low/Medium/High/XHigh/Max and starts at `low`; the API
+- Opus 5.6, Sonnet 5.6, and Opus 5.5 expose Low/Medium/High/XHigh/Max and start at `low`; the API
   default label is `medium`. Adaptive thinking stays on, and explicit effort
   choices are preserved when reselecting the model.
+- For signed thinking, preserve the returned assistant message (including empty
+  thinking blocks), earlier messages, system prompt, and tools. Opus 5.6 and
+  Sonnet 5.6 count thinking toward `max_tokens`. Opus 5.6 requires 30-day
+  data retention unless the organization qualifies for zero data retention.
 - Haiku 5.5 is an explicit option appended to the Claude selector; Haiku 4.5
   remains the default. Selecting Haiku 5.5 starts at `low` effort for chat;
   its API default is `medium`. The effort control sends any of the five
@@ -586,6 +590,10 @@ Select **GLM-5.4** under Z.ai with a general Model API key, or search for `z-ai/
 GLM-5.3 FlashX is an explicit Z.ai vision/streaming/tool option using the public
 Model API key and endpoint, not the Coding Plan endpoint. Like other GLM-5.3
 models, it always thinks and defaults to low reasoning.
+
+On OpenRouter, models that require reasoning use a supported effort even when
+you select `none`. For `anthropic/claude-opus-5.6` and `anthropic/claude-sonnet-5.6`,
+the example starts at `low` and uses automatic tool selection.
 
 OpenRouter also offers GPT-6.1 Sol, GPT-6 Sol/Luna, Claude Sonnet/Opus 5.5,
 Grok 4.7, and GLM-5.3 FlashX, alongside Astra/Pro, Fable 5.1/5.2, DeepSeek V4.1
