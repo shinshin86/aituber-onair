@@ -130,6 +130,8 @@ import {
   MODEL_CLAUDE_5_FABLE,
   MODEL_CLAUDE_5_SONNET,
   MODEL_CLAUDE_5_OPUS,
+  MODEL_CLAUDE_5_6_OPUS,
+  MODEL_CLAUDE_5_6_SONNET,
   MODEL_CLAUDE_5_5_OPUS,
   MODEL_CLAUDE_5_5_SONNET,
   MODEL_CLAUDE_5_5_HAIKU,
@@ -161,6 +163,8 @@ import {
   MODEL_OPENAI_GPT_6_3_ASTRA,
   MODEL_OPENAI_GPT_6_SOL,
   MODEL_OPENAI_GPT_6_LUNA,
+  MODEL_ANTHROPIC_CLAUDE_SONNET_5_6,
+  MODEL_ANTHROPIC_CLAUDE_OPUS_5_6,
   MODEL_ANTHROPIC_CLAUDE_SONNET_5_5,
   MODEL_ANTHROPIC_CLAUDE_OPUS_5_5,
   MODEL_XAI_GROK_4_7,
@@ -600,6 +604,18 @@ export const allModels: ProviderModel[] = [
     default: false,
   },
   {
+    id: MODEL_ANTHROPIC_CLAUDE_SONNET_5_6,
+    name: 'Claude Sonnet 5.6',
+    provider: 'openrouter',
+    default: false,
+  },
+  {
+    id: MODEL_ANTHROPIC_CLAUDE_OPUS_5_6,
+    name: 'Claude Opus 5.6',
+    provider: 'openrouter',
+    default: false,
+  },
+  {
     id: MODEL_ANTHROPIC_CLAUDE_SONNET_5_5,
     name: 'Claude Sonnet 5.5',
     provider: 'openrouter',
@@ -784,6 +800,18 @@ export const allModels: ProviderModel[] = [
   {
     id: MODEL_CLAUDE_5_OPUS,
     name: 'Claude Opus 5',
+    provider: 'claude',
+    default: false,
+  },
+  {
+    id: MODEL_CLAUDE_5_6_OPUS,
+    name: 'Claude Opus 5.6',
+    provider: 'claude',
+    default: false,
+  },
+  {
+    id: MODEL_CLAUDE_5_6_SONNET,
+    name: 'Claude Sonnet 5.6',
     provider: 'claude',
     default: false,
   },
@@ -1750,6 +1778,14 @@ export default function ProviderSelector({
   const isXaiReasoningModel = xaiSupportedReasoningEfforts.length > 0;
   const isKimiReasoningModel =
     provider === 'kimi' && isKimiReasoningEffortModel(selectedModel);
+  const claudeApiDefaultEffort = [
+    MODEL_CLAUDE_5_6_OPUS,
+    MODEL_CLAUDE_5_6_SONNET,
+    MODEL_CLAUDE_5_5_HAIKU,
+    MODEL_CLAUDE_5_5_OPUS,
+  ].includes(selectedModel)
+    ? 'medium'
+    : 'high';
   const claudeSupportedReasoningEfforts =
     provider === 'claude'
       ? getClaudeSupportedReasoningEfforts(selectedModel)
@@ -2178,21 +2214,13 @@ export default function ProviderSelector({
                   <option key={effort} value={effort}>
                     {effort === 'low'
                       ? 'Low (fastest)'
-                      : effort === 'medium' &&
-                          [
-                            MODEL_CLAUDE_5_5_HAIKU,
-                            MODEL_CLAUDE_5_5_OPUS,
-                          ].includes(selectedModel)
-                        ? 'Medium (API default)'
-                        : effort === 'high' &&
-                            ![
-                              MODEL_CLAUDE_5_5_HAIKU,
-                              MODEL_CLAUDE_5_5_OPUS,
-                            ].includes(selectedModel)
-                          ? 'High (API default)'
-                          : effort === 'xhigh'
-                            ? 'XHigh'
-                            : `${effort[0].toUpperCase()}${effort.slice(1)}`}
+                      : effort === claudeApiDefaultEffort
+                        ? claudeApiDefaultEffort === 'medium'
+                          ? 'Medium (API default)'
+                          : 'High (API default)'
+                        : effort === 'xhigh'
+                          ? 'XHigh'
+                          : `${effort[0].toUpperCase()}${effort.slice(1)}`}
                   </option>
                 ))}
               </select>

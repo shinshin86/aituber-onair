@@ -1,5 +1,12 @@
 # @aituber-onair/chat
 
+## 0.82.0
+
+### Added
+
+- Add Claude Opus 5.6 and Sonnet 5.6 as explicit options for Claude and
+  OpenRouter with image input, streaming, tool calls, and five effort levels.
+
 ## 0.81.0
 
 ### Added

@@ -26,6 +26,8 @@ export const MODEL_OPENAI_GPT_6_2_ASTRA = 'openai/gpt-6.2-astra';
 export const MODEL_OPENAI_GPT_6_3_ASTRA = 'openai/gpt-6.3-astra';
 export const MODEL_OPENAI_GPT_6_SOL = 'openai/gpt-6-sol';
 export const MODEL_OPENAI_GPT_6_LUNA = 'openai/gpt-6-luna';
+export const MODEL_ANTHROPIC_CLAUDE_SONNET_5_6 = 'anthropic/claude-sonnet-5.6';
+export const MODEL_ANTHROPIC_CLAUDE_OPUS_5_6 = 'anthropic/claude-opus-5.6';
 export const MODEL_ANTHROPIC_CLAUDE_SONNET_5_5 = 'anthropic/claude-sonnet-5.5';
 export const MODEL_ANTHROPIC_CLAUDE_OPUS_5_5 = 'anthropic/claude-opus-5.5';
 export const MODEL_XAI_GROK_4_7 = 'x-ai/grok-4.7';
@@ -608,6 +610,14 @@ const OPENROUTER_MODEL_REASONING: Record<
     efforts: ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
     defaultEffort: 'none',
   },
+  [MODEL_ANTHROPIC_CLAUDE_SONNET_5_6]: {
+    efforts: ['low', 'medium', 'high', 'xhigh', 'max'],
+    defaultEffort: 'low',
+  },
+  [MODEL_ANTHROPIC_CLAUDE_OPUS_5_6]: {
+    efforts: ['low', 'medium', 'high', 'xhigh', 'max'],
+    defaultEffort: 'low',
+  },
   [MODEL_ANTHROPIC_CLAUDE_SONNET_5_5]: {
     efforts: ['low', 'medium', 'high', 'xhigh', 'max'],
     defaultEffort: 'low',
@@ -747,6 +757,8 @@ export const OPENROUTER_VISION_SUPPORTED_MODELS = [
   MODEL_OPENAI_GPT_6_3_ASTRA,
   MODEL_OPENAI_GPT_6_SOL,
   MODEL_OPENAI_GPT_6_LUNA,
+  MODEL_ANTHROPIC_CLAUDE_SONNET_5_6,
+  MODEL_ANTHROPIC_CLAUDE_OPUS_5_6,
   MODEL_ANTHROPIC_CLAUDE_SONNET_5_5,
   MODEL_ANTHROPIC_CLAUDE_OPUS_5_5,
   MODEL_XAI_GROK_4_7,

@@ -4,6 +4,8 @@ import {
   MODEL_OPENAI_GPT_6_1_SOL,
   MODEL_OPENAI_GPT_6_SOL,
   MODEL_OPENAI_GPT_6_LUNA,
+  MODEL_ANTHROPIC_CLAUDE_SONNET_5_6,
+  MODEL_ANTHROPIC_CLAUDE_OPUS_5_6,
   MODEL_ANTHROPIC_CLAUDE_SONNET_5_5,
   MODEL_ANTHROPIC_CLAUDE_OPUS_5_5,
   MODEL_XAI_GROK_4_7,
@@ -21,6 +23,8 @@ const cases = [
   { model: MODEL_OPENAI_GPT_6_1_SOL, effort: 'low', maximum: 'max' },
   { model: MODEL_OPENAI_GPT_6_SOL, effort: 'none', maximum: 'max' },
   { model: MODEL_OPENAI_GPT_6_LUNA, effort: 'none', maximum: 'max' },
+  { model: MODEL_ANTHROPIC_CLAUDE_SONNET_5_6, effort: 'low', maximum: 'max' },
+  { model: MODEL_ANTHROPIC_CLAUDE_OPUS_5_6, effort: 'low', maximum: 'max' },
   { model: MODEL_ANTHROPIC_CLAUDE_SONNET_5_5, effort: 'low', maximum: 'max' },
   { model: MODEL_ANTHROPIC_CLAUDE_OPUS_5_5, effort: 'low', maximum: 'max' },
   { model: MODEL_XAI_GROK_4_7, effort: 'low', maximum: 'xhigh' },
@@ -45,6 +49,7 @@ describe.each(cases)(
         'minimal',
       );
       expect(normalizeOpenRouterReasoningEffort(model, 'minimal')).toBe(effort);
+      expect(normalizeOpenRouterReasoningEffort(model, 'high')).toBe('high');
       expect(normalizeOpenRouterReasoningEffort(model, maximum)).toBe(maximum);
       expect(normalizeOpenRouterReasoningEffort(model, 'none')).toBe(effort);
     });

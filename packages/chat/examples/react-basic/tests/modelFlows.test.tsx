@@ -85,6 +85,13 @@ const modelCases = [
       'minimal',
     ],
     [
+      'Claude Sonnet 5.6',
+      'anthropic/claude-sonnet-5.6',
+      mandatoryEfforts,
+      'low',
+    ],
+    ['Claude Opus 5.6', 'anthropic/claude-opus-5.6', mandatoryEfforts, 'low'],
+    [
       'Claude Sonnet 5.5',
       'anthropic/claude-sonnet-5.5',
       mandatoryEfforts,

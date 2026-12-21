@@ -736,6 +736,18 @@ const claudeService = ChatServiceFactory.createChatService('claude', {
 });
 ```
 
+署名付きの thinking ブロックを再送するときは、本文が空でもブロックを残し、
+それ以前のメッセージ、システムプロンプト、ツール定義を変更しないでください。
+履歴が変わると、次のモデルでは既定で HTTP 400 が返ります。
+
+- [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6)（`claude-opus-5-6`、`MODEL_CLAUDE_5_6_OPUS`）
+- [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6)（`claude-sonnet-5-6`、`MODEL_CLAUDE_5_6_SONNET`）
+
+どちらも明示的に選択でき、画像入力、ストリーミング、ツールの自動選択に対応します。
+adaptive thinking は常に有効です。思考に使うトークンも `max_tokens` に含まれます。
+ツールの結果を返すときは、受け取った `assistant_message` をそのまま履歴に追加してください。
+Opus 5.6 では、データ保持なし（ZDR）の適用対象となる組織を除き、30 日間のデータ保持が必要です。
+
 `claude-opus-5` と `claude-opus-5-5` は高性能用途向けの明示的な選択肢として利用でき、パッケージの
 既定値にはしていません。Claude Opus 5 は adaptive thinking が既定で有効です。
 Opus 5.5 は画像入力と5段階の effort に対応します。effort を省略した場合、
@@ -770,10 +782,10 @@ user ターンでリクエストを終えてください。thinking は `max_tok
 対応するClaudeモデルでは `reasoning_effort` を指定でき、Anthropic APIの
 `output_config.effort` に変換されます。リアルタイムの会話向けに、調整可能なすべてのモデルで
 パッケージ既定値を `low` とし、指定がないときも `low` を送信します。Claude API 自体の既定値は
-`high`（Opus 5.5 と Haiku 5.5 では `medium`）です。別のレベルを使う場合は `reasoning_effort` を指定してください。
+`high`（Opus 5.6、Sonnet 5.6、Opus 5.5、Haiku 5.5 では `medium`）です。別のレベルを使う場合は `reasoning_effort` を指定してください。
 モデルが対応していない `xhigh` や `max` を指定した場合は `high` を使います。
 
-- Claude Haiku 5.5、Opus 5.5、Fable 5、Opus 5、Sonnet 5.5、Sonnet 5、Opus 4.8、Opus 4.7:
+- Claude Opus 5.6、Sonnet 5.6、Haiku 5.5、Opus 5.5、Fable 5、Opus 5、Sonnet 5.5、Sonnet 5、Opus 4.8、Opus 4.7:
   `low`、`medium`、`high`、`xhigh`、`max`
 - Claude Opus 4.6、Sonnet 4.6:
   `low`、`medium`、`high`、`max`
@@ -997,6 +1009,8 @@ OpenRouter版のGPT-4系IDは現行カタログに存在するため、対応を
 | `openai/gpt-6.1-terra` | none, low, medium, high, xhigh, max (none) |
 | `openai/gpt-6-sol` | max, xhigh, high, medium, low, none (none) |
 | `openai/gpt-6-luna` | max, xhigh, high, medium, low, none (none) |
+| `anthropic/claude-sonnet-5.6` | low, medium, high, xhigh, max (low) |
+| `anthropic/claude-opus-5.6` | low, medium, high, xhigh, max (low) |
 | `anthropic/claude-sonnet-5.5` | max, xhigh, high, medium, low (low) |
 | `anthropic/claude-opus-5.5` | max, xhigh, high, medium, low (low) |
 | `x-ai/grok-4.7` | xhigh, high, medium, low (low) |
@@ -1109,6 +1123,10 @@ JSON形式のメッセージ、`choices[].delta.content`のストリーミング
 [エンドポイント情報](https://openrouter.ai/api/v1/models/inclusionai/ling-3.1-flash/endpoints)、
 [Chat Completions仕様](https://openrouter.ai/docs/api/api-reference/chat/create-a-chat-completion)、
 [推論状態の再送要件](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens)を参照してください。
+
+推論が必須のモデルでは、`none` を指定しても推論を無効にできません。
+OpenRouter の Claude Opus 5.6 と Sonnet 5.6 では、未指定時と `none` 指定時に
+`low` を送ります。API の既定値は `medium` です。ツールは自動選択です。
 
 GPT-6.1 Sol、GPT-6 Sol/Luna、Claude 5.5、Grok 4.7、GLM-5.3 FlashXでは
 チャットの応答速度を優先し、利用可能な最小の推論レベルを既定にします。
@@ -1897,8 +1915,8 @@ vision、JSON mode、reasoning 設定を使うべきかを provider 固有ロジ
 - **OpenAI**: GPT-6.3 Astra (`gpt-6.3-astra`、明示選択)、GPT-6.2 Sol (`gpt-6.2-sol`)、GPT-6.2 Astra (`gpt-6.2-astra`、明示選択、推論low既定、ツールはResponses)、GPT-6.1 Terra (`gpt-6.1-terra`, 明示選択、ツールはResponses経由), GPT-6.1 Sol (`gpt-6.1-sol`, ツールはResponses経由)、GPT-6 Astra (`gpt-6-astra`)、GPT-6 Sol (`gpt-6-sol`)、GPT-6 Luna (`gpt-6-luna`, 既定でResponses API); GPT-5.6（Sol/Terra/Luna）、GPT-5.5、GPT-5.4 Pro、GPT-5.4、GPT-5.4 Miniのモデルをサポート
 - **OpenAI-Compatible**: OpenAI互換 endpoint 経由で任意のローカル/セルフホスト model ID を利用できます。vision 対応可否は endpoint ごとに差があるため、原則 `unknown` 扱いです
 - **Gemini**: Gemini 4 Neon（`gemini-4-neon`、有料・明示選択・初期値low）、 Gemini 4 Hydrogen（`gemini-4-hydrogen`、レート制限付き無料枠ありの明示選択肢）、Gemini 4 Carbon（`gemini-4-carbon`、有料）に対応。Gemini 4はいずれも思考必須・初期値`low`です。Gemini 3.8 Flash、Gemini 3.6 Flash、Gemini 3.5 Flash-Lite、Gemini 3.1 Flash-Lite、Gemini 3.1 Pro Preview、Gemini 3 Flash Preview、Gemini 2.5 Flash Lite、Gemma 4 31B IT、Gemma 4 26B A4B IT などの推奨モデルをサポート。Gemini 3 はチャット用途向けに利用可能な最小の thinking を既定値にします。`minimal` 非対応の Gemini 3.8 Flash、Gemini 3.7 Flash、Gemini 3 Pro は `low`、その他の Gemini 3 Flash は `minimal` を使います。Gemini 3.7 Flash、Gemini 3.5 Flash、Gemini 3.1 Flash-Lite Preview、Gemini 3 Pro Preview、Gemini 2.5 Flash Lite Preview などの lifecycle 上 deprecated なモデルは明示指定用に export を残しています
-- **Claude**: Claude Haiku 5.5 (`claude-haiku-5-5`、明示選択)、Claude Opus 5.5 (`claude-opus-5-5`)、Claude Sonnet 5.5 (`claude-sonnet-5-5`)、Claude Fable 5.1 (`claude-fable-5-1`)、Claude Fable 5.2 (`claude-fable-5-2`、明示選択); Claude Fable 5, Claude Opus 5, Claude Sonnet 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Opus 4.5, Claude Sonnet 4.6, Claude Haiku 4.5 をサポート。調整可能な`reasoning_effort`は対応モデルに限り`output_config.effort`として送信し、refusal metadataは終端completionとして保持します
-- **OpenRouter**: GPT-6.3 Astra（`openai/gpt-6.3-astra`、有料・明示選択、画像入力・ストリーミング・ツール呼び出しに対応。詳細は[OpenRouter API](https://openrouter.ai/openai/gpt-6.3-astra#api)）を追加モデルとして選べます。Qwen4 35B A3B、MiniMax M4（暫定プロバイダー）は画像入力対応の明示選択肢です。GLM-5.4（`z-ai/glm-5.4`）・Gemini 4 Neon（`google/gemini-4-neon`、有料・明示選択）・Gemini 4 Hydrogen（`google/gemini-4-hydrogen`）・Step 5・Muse Ember・Muse Ember 1.1 Free・Inkling 2 Small・Hy4 Flash・Qwen4 Max・GPT-6.2 Sol/Astra・Inkling 2 Miniを画像入力対応の明示選択肢として利用できます。追加の明示選択肢としてGPT Luna/Terra、DeepSeek/GLM Flashの各エイリアス、MiMo V2.6 Pro、Hy4、Command A+、Seed 2.1 Turbo、Nemotron 3.5 Super VL（有料）、Sakana Namazuに対応。Gemini 4 Carbon（`google/gemini-4-carbon`）とGemini 4 Argon（`google/gemini-4-argon`）（いずれも有料の明示選択肢、思考必須・初期値`low`）、Mistral Large 4 (`mistralai/mistral-large-4-0`, 明示選択の公開プレビュー), Ling 3.1 Flash（テキスト専用・明示選択）、Solar Mini 4.5、Solar Pro 4、MiMo V2.6 Flash、MiMo V2.6 Flash MOPD、GPT-6.1 Sol, GPT-6 Sol/Luna/Astra/Pro, Claude Sonnet 5.5/Opus 5.5, Grok 4.7, Claude Fable 5.1/5.2, DeepSeek V4.1 Flash, Gemini 3.8 Flash, Qwen3.8 Max, Muse Spark 1.3; OpenAI/Claude/Gemini/Z.ai/xAI/Kimi/DeepSeek/Qwenのキュレーション済み一覧をサポート。GLM-5.3/FlashX、Qwen3.8 Flash、DeepSeek V4 Flash Vision Exp、Claude Sonnet 5/Opus 4.8、Kimi K2.6も含みます。 明示選択として`nvidia/nemotron-3.5-lightning`（テキスト専用）、`qwen/qwen3.8-27b`と`qwen/qwen3.8-omni-flash`（画像入力対応）も利用できます。デフォルトは`google/gemma-4-31b-it:free`で、`nvidia/nemotron-3.5-super-vl:free`と`meta/muse-ember-1.1:free`も無料モデルとして掲載しています。 追加モデル: `anthropic/claude-haiku-5.5`, `deepseek/deepseek-v4.1-flash-1017`, `deepseek/deepseek-v4.1-flash-1214`, `moonshotai/kimi-k3.1-pro`, `minimax/minimax-m3.1-flash`, `inclusionai/ling-3.2-flash`. `openai/gpt-6.1-terra`も明示選択で利用できます。
+- **Claude**: Claude Opus 5.6 (`claude-opus-5-6`)、Claude Sonnet 5.6 (`claude-sonnet-5-6`)、Claude Haiku 5.5 (`claude-haiku-5-5`、明示選択)、Claude Opus 5.5 (`claude-opus-5-5`)、Claude Sonnet 5.5 (`claude-sonnet-5-5`)、Claude Fable 5.1 (`claude-fable-5-1`)、Claude Fable 5.2 (`claude-fable-5-2`、明示選択); Claude Fable 5, Claude Opus 5, Claude Sonnet 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Opus 4.5, Claude Sonnet 4.6, Claude Haiku 4.5 をサポート。調整可能な`reasoning_effort`は対応モデルに限り`output_config.effort`として送信し、refusal metadataは終端completionとして保持します
+- **OpenRouter**: Claude Opus 5.6 (`anthropic/claude-opus-5.6`)、Claude Sonnet 5.6 (`anthropic/claude-sonnet-5.6`)、GPT-6.3 Astra（`openai/gpt-6.3-astra`、有料・明示選択、画像入力・ストリーミング・ツール呼び出しに対応。詳細は[OpenRouter API](https://openrouter.ai/openai/gpt-6.3-astra#api)）を追加モデルとして選べます。Qwen4 35B A3B、MiniMax M4（暫定プロバイダー）は画像入力対応の明示選択肢です。GLM-5.4（`z-ai/glm-5.4`）・Gemini 4 Neon（`google/gemini-4-neon`、有料・明示選択）・Gemini 4 Hydrogen（`google/gemini-4-hydrogen`）・Step 5・Muse Ember・Muse Ember 1.1 Free・Inkling 2 Small・Hy4 Flash・Qwen4 Max・GPT-6.2 Sol/Astra・Inkling 2 Miniを画像入力対応の明示選択肢として利用できます。追加の明示選択肢としてGPT Luna/Terra、DeepSeek/GLM Flashの各エイリアス、MiMo V2.6 Pro、Hy4、Command A+、Seed 2.1 Turbo、Nemotron 3.5 Super VL（有料）、Sakana Namazuに対応。Gemini 4 Carbon（`google/gemini-4-carbon`）とGemini 4 Argon（`google/gemini-4-argon`）（いずれも有料の明示選択肢、思考必須・初期値`low`）、Mistral Large 4 (`mistralai/mistral-large-4-0`, 明示選択の公開プレビュー), Ling 3.1 Flash（テキスト専用・明示選択）、Solar Mini 4.5、Solar Pro 4、MiMo V2.6 Flash、MiMo V2.6 Flash MOPD、GPT-6.1 Sol, GPT-6 Sol/Luna/Astra/Pro, Claude Sonnet 5.5/Opus 5.5, Grok 4.7, Claude Fable 5.1/5.2, DeepSeek V4.1 Flash, Gemini 3.8 Flash, Qwen3.8 Max, Muse Spark 1.3; OpenAI/Claude/Gemini/Z.ai/xAI/Kimi/DeepSeek/Qwenのキュレーション済み一覧をサポート。GLM-5.3/FlashX、Qwen3.8 Flash、DeepSeek V4 Flash Vision Exp、Claude Sonnet 5/Opus 4.8、Kimi K2.6も含みます。 明示選択として`nvidia/nemotron-3.5-lightning`（テキスト専用）、`qwen/qwen3.8-27b`と`qwen/qwen3.8-omni-flash`（画像入力対応）も利用できます。デフォルトは`google/gemma-4-31b-it:free`で、`nvidia/nemotron-3.5-super-vl:free`と`meta/muse-ember-1.1:free`も無料モデルとして掲載しています。 追加モデル: `anthropic/claude-haiku-5.5`, `deepseek/deepseek-v4.1-flash-1017`, `deepseek/deepseek-v4.1-flash-1214`, `moonshotai/kimi-k3.1-pro`, `minimax/minimax-m3.1-flash`, `inclusionai/ling-3.2-flash`. `openai/gpt-6.1-terra`も明示選択で利用できます。
 - **Z.ai**: GLM-5.3/GLM-5.2/GLM-5.1/GLM-5/GLM-5-TurboとGLM-4.7/4.6のテキストモデル、GLM-5.4/GLM-5.3-FlashX/GLM-5.3-Flash/GLM-5V-Turbo/GLM-4.6V系のビジョンモデルをサポート。GLM-5.3はthinking必須で`low`、GLM-5.2は`none`を既定値にします
 - **xAI**: Grok 4.7、Grok 4.6、Grok 4.5、Grok 4.3、Grok 4.20 Reasoning/Non-Reasoningをvision対応でサポート。Grok 4.7/4.6/4.5のpackage既定は低遅延向けの`reasoning_effort: 'low'`、Grok 4.3は`none`です
 - **Kimi**: Kimi K3.1 Pro（`kimi-k3.1-pro`、デフォルト）とHighspeed（`kimi-k3.1-pro-highspeed`）は画像・ツール・ストリーミングに対応し、推論設定はK3と共通です。Kimi K3（`kimi-k3`、`low` / `high` / `max` reasoning、パッケージのデフォルトは `low`）もサポートし、いずれもビジョン対応です。K2系列（`kimi-k2.6`、`kimi-k2.7-code`、`kimi-k2.7-code-highspeed`）は2026年12月の提供終了に先立ち非推奨にしています

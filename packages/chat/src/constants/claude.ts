@@ -21,6 +21,8 @@ export const MODEL_CLAUDE_4_8_OPUS = 'claude-opus-4-8';
 export const MODEL_CLAUDE_5_FABLE = 'claude-fable-5';
 export const MODEL_CLAUDE_5_SONNET = 'claude-sonnet-5';
 export const MODEL_CLAUDE_5_OPUS = 'claude-opus-5';
+export const MODEL_CLAUDE_5_6_OPUS = 'claude-opus-5-6';
+export const MODEL_CLAUDE_5_6_SONNET = 'claude-sonnet-5-6';
 export const MODEL_CLAUDE_5_5_OPUS = 'claude-opus-5-5';
 export const MODEL_CLAUDE_5_5_SONNET = 'claude-sonnet-5-5';
 export const MODEL_CLAUDE_5_5_HAIKU = 'claude-haiku-5-5';
@@ -70,6 +72,8 @@ const CLAUDE_REASONING_EFFORTS_BY_MODEL: Record<
   [MODEL_CLAUDE_5_FABLE]: CLAUDE_XHIGH_REASONING_EFFORTS,
   [MODEL_CLAUDE_5_SONNET]: CLAUDE_XHIGH_REASONING_EFFORTS,
   [MODEL_CLAUDE_5_OPUS]: CLAUDE_XHIGH_REASONING_EFFORTS,
+  [MODEL_CLAUDE_5_6_OPUS]: CLAUDE_XHIGH_REASONING_EFFORTS,
+  [MODEL_CLAUDE_5_6_SONNET]: CLAUDE_XHIGH_REASONING_EFFORTS,
   [MODEL_CLAUDE_5_5_OPUS]: CLAUDE_XHIGH_REASONING_EFFORTS,
   [MODEL_CLAUDE_5_5_SONNET]: CLAUDE_XHIGH_REASONING_EFFORTS,
   [MODEL_CLAUDE_5_5_HAIKU]: CLAUDE_XHIGH_REASONING_EFFORTS,
@@ -88,6 +92,8 @@ export const CLAUDE_VISION_SUPPORTED_MODELS = [
   MODEL_CLAUDE_5_FABLE,
   MODEL_CLAUDE_5_SONNET,
   MODEL_CLAUDE_5_OPUS,
+  MODEL_CLAUDE_5_6_OPUS,
+  MODEL_CLAUDE_5_6_SONNET,
   MODEL_CLAUDE_5_5_OPUS,
   MODEL_CLAUDE_5_5_SONNET,
   MODEL_CLAUDE_5_5_HAIKU,
@@ -108,7 +114,8 @@ export function isClaudeReasoningEffortModel(model: string): boolean {
 
 /**
  * Package/UI effort default. Configurable models start at low for real-time
- * chat; the Claude API itself defaults to high (medium on Opus 5.5 and Haiku 5.5).
+ * chat; the Claude API itself defaults to high (medium on Opus 5.6,
+ * Sonnet 5.6, Opus 5.5 and Haiku 5.5).
  */
 export function getDefaultClaudeReasoningEffort(
   model: string,

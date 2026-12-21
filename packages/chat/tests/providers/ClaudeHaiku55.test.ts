@@ -4,6 +4,7 @@ import {
   ENDPOINT_CLAUDE_API,
   MODEL_CLAUDE_4_5_HAIKU,
   MODEL_CLAUDE_5_5_HAIKU,
+  MODEL_CLAUDE_5_6_OPUS,
   getClaudeSupportedReasoningEfforts,
   getDefaultClaudeReasoningEffort,
   normalizeClaudeReasoningEffort,
@@ -58,10 +59,13 @@ const jsonResponse = (content = [text], stop_reason = 'end_turn') =>
   });
 const bodyAt = (index = 0) =>
   JSON.parse(fetchMock.mock.calls[index][1].body as string);
-const service = (reasoning_effort?: ClaudeReasoningEffort) =>
+const service = (
+  reasoning_effort?: ClaudeReasoningEffort,
+  model = MODEL_CLAUDE_5_5_HAIKU,
+) =>
   ChatServiceFactory.createChatService('claude', {
     apiKey: FAKE_KEY,
-    model: MODEL_CLAUDE_5_5_HAIKU,
+    model,
     tools: [tool],
     reasoning_effort,
   });
@@ -72,7 +76,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-describe('Claude Haiku 5.5 Messages API (mock transport only)', () => {
+describe('Claude Messages API (mock transport only)', () => {
   it('exports and appends the explicit model without changing defaults', () => {
     expect(MODEL_CLAUDE_5_5_HAIKU).toBe('claude-haiku-5-5');
     expect(ChatServiceFactory.getSupportedModels('claude').at(-1)).toBe(
@@ -212,9 +216,13 @@ describe('Claude Haiku 5.5 Messages API (mock transport only)', () => {
     },
   );
 
-  it.each([false, true])(
-    'preserves signed thinking and tool results in %s streaming continuation',
-    async (stream) => {
+  it.each([
+    [MODEL_CLAUDE_5_5_HAIKU, false],
+    [MODEL_CLAUDE_5_5_HAIKU, true],
+    [MODEL_CLAUDE_5_6_OPUS, true],
+  ] as const)(
+    'preserves signed thinking and tool results for %s (stream=%s)',
+    async (model, stream) => {
       const providerContent = [thinking, toolUse];
       fetchMock.mockResolvedValueOnce(
         stream
@@ -265,7 +273,7 @@ describe('Claude Haiku 5.5 Messages API (mock transport only)', () => {
               }),
             ),
       );
-      const chat = service();
+      const chat = service(undefined, model);
       const partial = vi.fn();
       const result = await chat.chatOnce(messages, stream, partial);
       expect(result.stop_reason).toBe('tool_use');

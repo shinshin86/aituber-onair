@@ -9,6 +9,8 @@ import {
   MODEL_CLAUDE_5_FABLE,
   MODEL_CLAUDE_5_OPUS,
   MODEL_CLAUDE_5_SONNET,
+  MODEL_CLAUDE_5_6_OPUS,
+  MODEL_CLAUDE_5_6_SONNET,
   MODEL_CLAUDE_5_5_OPUS,
   MODEL_CLAUDE_5_5_SONNET,
   getClaudeSupportedReasoningEfforts,
@@ -28,6 +30,8 @@ describe('Claude reasoning effort helpers', () => {
     MODEL_CLAUDE_5_FABLE,
     MODEL_CLAUDE_5_SONNET,
     MODEL_CLAUDE_5_OPUS,
+    MODEL_CLAUDE_5_6_OPUS,
+    MODEL_CLAUDE_5_6_SONNET,
     MODEL_CLAUDE_5_5_OPUS,
     MODEL_CLAUDE_5_5_SONNET,
   ])('supports all five effort levels for %s', (model) => {
