@@ -1,5 +1,22 @@
 # React Basic Example - AITuber OnAir Core
 
+### Claude Opus 5.6 and Sonnet 5.6 in Chat 0.82.0
+
+Core 0.26.45 exports these opt-in models. In React Basic, choose the provider
+and select the corresponding model ID. Provider defaults are unchanged.
+
+| Provider | Core constant | Model ID |
+| --- | --- | --- |
+| Claude | `MODEL_CLAUDE_5_6_OPUS` | `claude-opus-5-6` |
+| Claude | `MODEL_CLAUDE_5_6_SONNET` | `claude-sonnet-5-6` |
+| OpenRouter | `MODEL_ANTHROPIC_CLAUDE_OPUS_5_6` | `anthropic/claude-opus-5.6` |
+| OpenRouter | `MODEL_ANTHROPIC_CLAUDE_SONNET_5_6` | `anthropic/claude-sonnet-5.6` |
+
+Both models support image input, streaming, and tool calls. Reasoning effort
+can be `low`, `medium`, `high`, `xhigh`, or `max`. Core sends `low` by default
+for faster replies. The API default is `medium`. Opus 5.6 requires 30-day
+data retention unless your organization qualifies for zero data retention.
+
 ### Voice 0.35.0 and chibi-tts
 
 Core 0.26.43 uses Chat 0.80.0 and Voice 0.35.0. Select

@@ -1,5 +1,18 @@
 # AITuber OnAir Core
 
+### Chat 0.82.0 の Claude Opus 5.6 / Sonnet 5.6 対応
+
+Core 0.26.45 では、次の定数を使ってモデルを指定できます。React Basic でも選択できます。各プロバイダーの既定モデルは変わりません。
+
+| プロバイダー | Core の定数 | モデル ID |
+| --- | --- | --- |
+| Claude | `MODEL_CLAUDE_5_6_OPUS` | `claude-opus-5-6` |
+| Claude | `MODEL_CLAUDE_5_6_SONNET` | `claude-sonnet-5-6` |
+| OpenRouter | `MODEL_ANTHROPIC_CLAUDE_OPUS_5_6` | `anthropic/claude-opus-5.6` |
+| OpenRouter | `MODEL_ANTHROPIC_CLAUDE_SONNET_5_6` | `anthropic/claude-sonnet-5.6` |
+
+どちらのモデルも画像入力、ストリーミング、ツール呼び出しに対応します。推論の強さは `low`、`medium`、`high`、`xhigh`、`max` の5段階です。API の既定値は `medium` ですが、Core は応答速度を優先し、指定がなければ `low` を送ります。Opus 5.6 では、データ保持なし（ZDR）の適用対象となる組織を除き、30 日間のデータ保持が必要です。
+
 ### Voice 0.35.0 の chibi-tts 対応
 
 Core 0.26.43 から `ChibiTtsEngine`、`CHIBI_TTS_VOICES` と、型の `ChibiTtsLoader`、`ChibiTtsModule`、`ChibiTtsSpeaker`、`ChibiTtsVoiceServiceOptions` をインポートできます。chibi-tts は、API キーも音声合成サーバーも使わずに、ブラウザ内で日本語の音声を生成するエンジンです。Core はランタイムに依存しないため、アプリ側で `chibi-runtime` をインストールし、それを読み込む関数を渡します。
