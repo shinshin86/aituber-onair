@@ -185,7 +185,7 @@ describe('useVoiceInput', () => {
     vi.useRealTimers();
   });
 
-  it.each(['local-haas', 'local-whisper'] as const)(
+  it.each(['haas', 'chibi-asr', 'local-whisper'] as const)(
     'runs %s without credentials and discards obsolete download events',
     async (service) => {
       const local: LocalVoiceInputSettings = {
@@ -202,10 +202,15 @@ describe('useVoiceInput', () => {
       const session = latestSession();
       expect(session.options).toEqual({
         provider: service,
-        workerUrl: '/transcription/' + service + '.worker.js',
-        ...(service === 'local-haas'
+        workerUrl:
+          '/transcription/' +
+          (service === 'haas' ? 'local-haas' : service) +
+          '.worker.js',
+        ...(service === 'haas'
           ? { mode: 'intended', device: 'wasm' }
-          : { model: 'base', language: 'ja' }),
+          : service === 'chibi-asr'
+            ? { precision: 'int8' }
+            : { model: 'base', language: 'ja' }),
       });
       act(() => {
         session.emitProgress({ phase: 'download', file: 'a', loadedBytes: 2 });
@@ -224,7 +229,28 @@ describe('useVoiceInput', () => {
     },
   );
 
-  it('recreates Local Haas sessions when haasMode changes', async () => {
+  it('recreates chibi-asr sessions when precision changes', async () => {
+    const options = {
+      mode: 'once',
+      service: 'chibi-asr',
+      onFinal: vi.fn(),
+    } as const;
+    const local = { baseUrl: '', apiKey: '', model: '' };
+    render({ ...options, local });
+    act(() => latest.toggle());
+    await flush();
+    const first = latestSession();
+    expect(first.options).toMatchObject({ precision: 'int8' });
+    act(() => latest.toggle());
+    render({ ...options, local: { ...local, chibiPrecision: 'int4' } });
+    act(() => latest.toggle());
+    await flush();
+    expect(first.dispose).toHaveBeenCalledOnce();
+    expect(latestSession()).not.toBe(first);
+    expect(latestSession().options).toMatchObject({ precision: 'int4' });
+  });
+
+  it('recreates Haas sessions when haasMode changes', async () => {
     const local: LocalVoiceInputSettings = {
       baseUrl: '',
       model: '',
@@ -232,19 +258,19 @@ describe('useVoiceInput', () => {
       haasMode: 'verbatim',
       haasDevice: 'auto',
     };
-    render({ mode: 'once', service: 'local-haas', local, onFinal: vi.fn() });
+    render({ mode: 'once', service: 'haas', local, onFinal: vi.fn() });
     act(() => latest.toggle());
     await flush();
     const first = latestSession();
     expect(first.options).toMatchObject({
-      provider: 'local-haas',
+      provider: 'haas',
       mode: 'verbatim',
       device: 'auto',
     });
     act(() => latest.toggle());
     render({
       mode: 'once',
-      service: 'local-haas',
+      service: 'haas',
       local: { ...local, haasMode: 'intended' },
       onFinal: vi.fn(),
     });
@@ -253,7 +279,7 @@ describe('useVoiceInput', () => {
     expect(first.dispose).toHaveBeenCalledOnce();
     expect(latestSession()).not.toBe(first);
     expect(latestSession().options).toMatchObject({
-      provider: 'local-haas',
+      provider: 'haas',
       mode: 'intended',
       device: 'auto',
     });
@@ -301,7 +327,7 @@ describe('useVoiceInput', () => {
     expect(latestSession().stop).toHaveBeenCalled();
   });
 
-  it.each(['browser', 'local', 'local-haas', 'local-whisper'] as const)(
+  it.each(['browser', 'local', 'haas', 'chibi-asr', 'local-whisper'] as const)(
     'listens again with %s after the reply finishes',
     async (service) => {
       vi.useFakeTimers();

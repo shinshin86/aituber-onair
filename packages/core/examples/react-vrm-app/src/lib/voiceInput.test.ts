@@ -3,6 +3,7 @@ import {
   VOICE_INPUT_RETRY_LIMIT,
   isCloudVoiceInputService,
   normalizeLocalVoiceInputSettings,
+  normalizeVoiceInputService,
   voiceInputNoticeText,
   isVoiceInputMode,
   isVoiceInputService,
@@ -11,6 +12,30 @@ import {
 } from './voiceInput';
 
 describe('voice input settings', () => {
+  it('migrates the saved Haas id only when loading settings', () => {
+    expect(isVoiceInputService('local-haas')).toBe(false);
+    expect(normalizeVoiceInputService('local-haas', 'browser')).toBe('haas');
+    expect(normalizeVoiceInputService('unknown', 'browser')).toBe('browser');
+  });
+
+  it('normalizes chibi-asr precision and explains browser failures', () => {
+    expect(isVoiceInputService('chibi-asr')).toBe(true);
+    for (const chibiPrecision of ['int8', 'int4']) {
+      expect(
+        normalizeLocalVoiceInputSettings({ chibiPrecision }).chibiPrecision,
+      ).toBe(chibiPrecision);
+    }
+    expect(
+      normalizeLocalVoiceInputSettings({ chibiPrecision: 'float' })
+        .chibiPrecision,
+    ).toBeUndefined();
+    const message = voiceInputNoticeText(
+      voiceInputNoticeForError('unsupported-provider', 'chibi-asr'),
+    );
+    expect(message).toContain('通信環境とブラウザ');
+    expect(message).not.toContain('WebGPU');
+  });
+
   it('accepts only known modes and services', () => {
     expect(isVoiceInputMode('once')).toBe(true);
     expect(isVoiceInputMode('continuous')).toBe(true);
@@ -19,7 +44,7 @@ describe('voice input settings', () => {
     expect(isVoiceInputService('openai')).toBe(true);
     expect(isVoiceInputService('gemini')).toBe(true);
     expect(isVoiceInputService('local')).toBe(true);
-    expect(isVoiceInputService('local-haas')).toBe(true);
+    expect(isVoiceInputService('haas')).toBe(true);
     expect(isVoiceInputService('local-whisper')).toBe(true);
     expect(
       normalizeLocalVoiceInputSettings({

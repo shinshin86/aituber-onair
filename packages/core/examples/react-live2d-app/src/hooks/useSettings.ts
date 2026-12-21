@@ -38,7 +38,7 @@ import {
   type VoiceInputMode,
   type VoiceInputService,
   isVoiceInputMode,
-  isVoiceInputService,
+  normalizeVoiceInputService,
 } from '../lib/voiceInput';
 import { useOpenRouterCatalog } from '../openrouterCatalog';
 import type {
@@ -419,9 +419,10 @@ function loadSettings(): AppSettings {
           mode: isVoiceInputMode(saved.voiceInput?.mode)
             ? saved.voiceInput.mode
             : defaults.voiceInput.mode,
-          service: isVoiceInputService(saved.voiceInput?.service)
-            ? saved.voiceInput.service
-            : defaults.voiceInput.service,
+          service: normalizeVoiceInputService(
+            saved.voiceInput?.service,
+            defaults.voiceInput.service,
+          ),
         },
       };
     }

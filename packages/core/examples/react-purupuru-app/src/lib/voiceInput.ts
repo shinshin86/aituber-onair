@@ -12,7 +12,8 @@ export const VOICE_INPUT_SERVICES = [
   'openai',
   'gemini',
   'local',
-  'local-haas',
+  'haas',
+  'chibi-asr',
   'local-whisper',
 ] as const;
 export type VoiceInputService = (typeof VOICE_INPUT_SERVICES)[number];
@@ -22,6 +23,7 @@ export interface LocalVoiceInputSettings {
   baseUrl: string;
   model: string;
   apiKey: string;
+  chibiPrecision?: 'int8' | 'int4';
   haasDevice?: 'auto' | 'wasm';
   haasMode?: 'verbatim' | 'intended';
   whisperModel?: LocalWhisperModelSize;
@@ -44,6 +46,10 @@ export const normalizeLocalVoiceInputSettings = (
 ): LocalVoiceInputSettings => {
   const saved = value as Partial<LocalVoiceInputSettings> | null | undefined;
   return {
+    chibiPrecision:
+      saved?.chibiPrecision === 'int4' || saved?.chibiPrecision === 'int8'
+        ? saved.chibiPrecision
+        : undefined,
     haasDevice:
       saved?.haasDevice === 'wasm' || saved?.haasDevice === 'auto'
         ? saved.haasDevice
@@ -76,7 +82,7 @@ export type VoiceInputNotice =
   | { type: 'missing-key'; service: CloudVoiceInputService }
   | { type: 'permission' }
   | { type: 'auth'; service: Exclude<VoiceInputService, 'browser'> }
-  | { type: 'on-device'; service: 'local-haas' | 'local-whisper' }
+  | { type: 'on-device'; service: OnDeviceService }
   | { type: 'unsupported' }
   | { type: 'configuration' }
   | { type: 'connection'; service?: 'local' };
@@ -106,10 +112,24 @@ export const isVoiceInputService = (
 ): value is VoiceInputService =>
   VOICE_INPUT_SERVICES.some((service) => service === value);
 
+export function normalizeVoiceInputService(
+  value: unknown,
+  fallback: VoiceInputService,
+): VoiceInputService {
+  if (value === 'local-haas') return 'haas';
+  return isVoiceInputService(value) ? value : fallback;
+}
+
+const workerFiles = {
+  haas: 'local-haas.worker.js',
+  'chibi-asr': 'chibi-asr.worker.js',
+  'local-whisper': 'local-whisper.worker.js',
+};
+type OnDeviceService = keyof typeof workerFiles;
+
 export const isOnDevice = (
   service: VoiceInputService,
-): service is 'local-haas' | 'local-whisper' =>
-  service === 'local-haas' || service === 'local-whisper';
+): service is OnDeviceService => Object.hasOwn(workerFiles, service);
 
 export const isCloudVoiceInputService = (
   service: VoiceInputService,
@@ -121,7 +141,8 @@ const labels: Record<VoiceInputService, string> = {
   openai: 'OpenAI',
   gemini: 'Gemini',
   local: 'ローカルサーバー（OpenAI 互換）',
-  'local-haas': 'Local Haas',
+  haas: 'Haas',
+  'chibi-asr': 'chibi-asr',
   'local-whisper': 'Local Whisper',
 };
 
@@ -152,9 +173,16 @@ export const createVoiceInputSession = (
 ): RealtimeTranscriptionSession => {
   if (isOnDevice(service)) {
     const workerUrl =
-      import.meta.env.BASE_URL + 'transcription/' + service + '.worker.js';
+      import.meta.env.BASE_URL + 'transcription/' + workerFiles[service];
+    if (service === 'chibi-asr') {
+      return createRealtimeTranscriptionSession({
+        provider: service,
+        precision: local.chibiPrecision ?? 'int8',
+        workerUrl,
+      });
+    }
     return createRealtimeTranscriptionSession(
-      service === 'local-haas'
+      service === 'haas'
         ? {
             provider: service,
             mode: local.haasMode ?? 'verbatim',
@@ -274,8 +302,10 @@ export const voiceInputNoticeText = (notice: VoiceInputNotice): string => {
       }
       return `${voiceInputServiceLabel(notice.service)} に接続できませんでした。API キーを確認してください。`;
     case 'on-device':
-      return notice.service === 'local-haas'
-        ? 'Local Haas で認識できません。通信環境を確認し、CPU（WASM）もお試しください。'
+      if (notice.service === 'chibi-asr')
+        return 'chibi-asr で認識できません。通信環境とブラウザの対応状況を確認してください。';
+      return notice.service === 'haas'
+        ? 'Haas で認識できません。通信環境を確認し、CPU（WASM）もお試しください。'
         : 'Local Whisper には WebGPU が必要です。ブラウザの対応状況と通信環境を確認してください。';
     case 'unsupported':
       return 'このブラウザでは選んだ音声入力を使えません。';

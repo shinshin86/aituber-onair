@@ -45,6 +45,7 @@ function transcriptionAssets(): Plugin {
   const files = new Map<string, URL>();
   for (const name of [
     'local-haas.worker.js',
+    'chibi-asr.worker.js',
     'local-whisper.worker.js',
     ...readdirSync(new URL('dist/', root)).filter((file) =>
       file.endsWith('.wasm'),

@@ -51,6 +51,38 @@ describe('voice input settings persistence', () => {
     },
   );
 
+  it('migrates saved Local Haas options', () => {
+    const local = { haasMode: 'intended', haasDevice: 'wasm' };
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key) =>
+      key.endsWith('-settings')
+        ? JSON.stringify({ voiceInput: { service: 'local-haas', local } })
+        : null,
+    );
+    mount();
+    expect(latest.settings.voiceInput).toMatchObject({
+      service: 'haas',
+      local,
+    });
+  });
+
+  it('persists chibi-asr precision', () => {
+    mount();
+    act(() => {
+      latest.updateVoiceInputService('chibi-asr');
+      latest.updateLocalVoiceInput({
+        ...latest.settings.voiceInput.local,
+        chibiPrecision: 'int4',
+      });
+    });
+    act(() => root.unmount());
+    root = createRoot(container);
+    mount();
+    expect(latest.settings.voiceInput).toMatchObject({
+      service: 'chibi-asr',
+      local: { chibiPrecision: 'int4' },
+    });
+  });
+
   it('persists and reloads local configuration independently of the cloud keys', () => {
     mount();
     const keys = { ...latest.settings.llm.apiKeys };

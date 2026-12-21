@@ -7,6 +7,7 @@ import {
   type VoiceInputPhase,
   type VoiceInputService,
   isCloudVoiceInputService,
+  isOnDevice,
   isWhisperModel,
   voiceInputServiceLabel,
 } from '../lib/voiceInput';
@@ -49,7 +50,8 @@ const SERVICE_OPTIONS: {
   description: string;
 }[] = [
   { value: 'browser', description: 'Web Speech API を使います' },
-  { value: 'local-haas', description: 'ブラウザ内で認識 · 日本語専用' },
+  { value: 'haas', description: 'ブラウザ内で認識 · 日本語専用' },
+  { value: 'chibi-asr', description: 'ブラウザ内で認識 · 日本語専用' },
   {
     value: 'local-whisper',
     description: 'ブラウザ内で認識 · 多言語 · WebGPU 必須',
@@ -294,7 +296,29 @@ export function VoiceInputControl({
                 description={option.description}
                 onSelect={() => onServiceChange(option.value)}
               />
-              {service === option.value && service === 'local-haas' && (
+              {service === option.value && service === 'chibi-asr' && (
+                <div className="voice-menu-key voice-menu-local">
+                  <label htmlFor={keyInputId}>モデルの精度</label>
+                  <select
+                    id={keyInputId}
+                    value={local.chibiPrecision ?? 'int8'}
+                    onChange={(event) =>
+                      onLocalChange({
+                        ...local,
+                        chibiPrecision:
+                          event.target.value === 'int4' ? 'int4' : 'int8',
+                      })
+                    }
+                  >
+                    <option value="int8">int8（約30 MB）</option>
+                    <option value="int4">int4（約18 MB）</option>
+                  </select>
+                  <p className="voice-menu-note">
+                    初回に選んだモデルをダウンロードします。
+                  </p>
+                </div>
+              )}
+              {service === option.value && service === 'haas' && (
                 <div className="voice-menu-key voice-menu-local">
                   <label htmlFor={keyInputId}>文字起こしモード</label>
                   <select
@@ -335,7 +359,8 @@ export function VoiceInputControl({
                     <option value="wasm">CPU（WASM）</option>
                   </select>
                   <p className="voice-menu-note">
-                    初回に Haas-ja v1.5 モデル（約168 MiB）と WASM（約23 MiB）を取得します。
+                    初回に Haas-ja v1.5 モデル（約168 MiB）と WASM（約23
+                    MiB）を取得します。
                   </p>
                 </div>
               )}
@@ -404,7 +429,7 @@ export function VoiceInputControl({
           {service === 'local' && (
             <LocalVoiceInputFields settings={local} onChange={onLocalChange} />
           )}
-          {service === 'local-haas' || service === 'local-whisper' ? (
+          {isOnDevice(service) ? (
             <p className="voice-menu-note">
               音声は端末内で処理し、確定した文字をチャットに送信します。音声認識用の
               API キーは不要です。

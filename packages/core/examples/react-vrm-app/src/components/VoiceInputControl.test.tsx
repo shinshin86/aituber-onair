@@ -82,7 +82,7 @@ describe('VoiceInputControl', () => {
         ?.click(),
     );
     const select = () => container.querySelector('select')!;
-    act(() => modeItem('Local Haas')?.click());
+    act(() => modeItem('Haas')?.click());
     const haasSelects = () => container.querySelectorAll('select');
     expect(haasSelects()[0].value).toBe('verbatim');
     expect(haasSelects()[1].value).toBe('auto');
@@ -92,6 +92,13 @@ describe('VoiceInputControl', () => {
       haasSelects()[1].value = 'wasm';
       haasSelects()[1].dispatchEvent(new Event('change', { bubbles: true }));
     });
+    act(() => modeItem('chibi-asr')?.click());
+    expect(select().value).toBe('int8');
+    act(() => {
+      select().value = 'int4';
+      select().dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(select().value).toBe('int4');
     act(() => modeItem('Local Whisper')?.click());
     expect(Array.from(select().options, (option) => option.value)).toEqual([
       'tiny',
@@ -106,7 +113,7 @@ describe('VoiceInputControl', () => {
     });
     expect(language.value).toBe('auto');
     expect(menu()?.querySelector('input')).toBeNull();
-    act(() => modeItem('Local Haas')?.click());
+    act(() => modeItem('Haas')?.click());
     expect(haasSelects()[0].value).toBe('intended');
     expect(haasSelects()[1].value).toBe('wasm');
     expect(menu()?.querySelector('input')).toBeNull();
