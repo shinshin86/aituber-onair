@@ -24,6 +24,10 @@ import {
   CHAT_RESPONSE_LENGTH,
   ChatResponseLength,
   MODEL_GEMINI_NANO,
+  MODEL_CLAUDE_5_6_OPUS,
+  MODEL_CLAUDE_5_6_SONNET,
+  MODEL_CLAUDE_5_5_OPUS,
+  MODEL_CLAUDE_5_5_HAIKU,
   type VisionSupportLevel,
   type ElevenLabsApplyTextNormalization,
   type VoiceEngineVoice,
@@ -3316,6 +3320,14 @@ const App: React.FC = () => {
     isXaiReasoningEffortModelSelected
       ? normalizeReasoningEffortForXaiModel(model, reasoning_effort)
       : 'none';
+  const claudeApiDefaultEffort = [
+    MODEL_CLAUDE_5_6_OPUS,
+    MODEL_CLAUDE_5_6_SONNET,
+    MODEL_CLAUDE_5_5_OPUS,
+    MODEL_CLAUDE_5_5_HAIKU,
+  ].includes(model)
+    ? 'medium'
+    : 'high';
   const claudeSupportedReasoningEfforts =
     chatProvider === 'claude' && model
       ? getClaudeSupportedReasoningEfforts(model)
@@ -4216,21 +4228,13 @@ const App: React.FC = () => {
                           <option key={effort} value={effort}>
                             {effort === 'low'
                               ? 'Low (fastest)'
-                              : effort === 'medium' &&
-                                  [
-                                    'claude-opus-5-5',
-                                    'claude-haiku-5-5',
-                                  ].includes(model)
-                                ? 'Medium (API default)'
-                                : effort === 'high' &&
-                                    ![
-                                      'claude-opus-5-5',
-                                      'claude-haiku-5-5',
-                                    ].includes(model)
-                                  ? 'High (API default)'
-                                  : effort === 'xhigh'
-                                    ? 'XHigh'
-                                    : `${effort[0].toUpperCase()}${effort.slice(1)}`}
+                              : effort === claudeApiDefaultEffort
+                                ? claudeApiDefaultEffort === 'medium'
+                                  ? 'Medium (API default)'
+                                  : 'High (API default)'
+                                : effort === 'xhigh'
+                                  ? 'XHigh'
+                                  : `${effort[0].toUpperCase()}${effort.slice(1)}`}
                           </option>
                         ))}
                       </select>

@@ -135,6 +135,16 @@ describe('released model settings', () => {
   });
 
   it.each([
+    [
+      'anthropic/claude-opus-5.6',
+      ['low', 'medium', 'high', 'xhigh', 'max'],
+      'low',
+    ],
+    [
+      'anthropic/claude-sonnet-5.6',
+      ['low', 'medium', 'high', 'xhigh', 'max'],
+      'low',
+    ],
     ['google/gemini-4-hydrogen', ['low', 'medium', 'high'], 'low'],
     [
       'meta/muse-ember',
@@ -476,7 +486,7 @@ describe('released model settings', () => {
     expect(container.textContent).toContain('GPT-6.3 Astra exposes low');
   });
 
-  it('shows Sarashina disabled and labels Claude Opus 5.5 effort correctly', async () => {
+  it('shows Sarashina disabled and defaults to OpenAI', async () => {
     await refreshCatalog(true);
     await act(async () => root.render(<App />));
     await button('設定');
@@ -492,28 +502,37 @@ describe('released model settings', () => {
         ?.disabled,
     ).toBe(true);
     expect(provider.value).toBe('openai');
-    await choose('chatProvider', 'claude');
-    await choose('model', 'claude-opus-5-5');
-    const effort = container.querySelector<HTMLSelectElement>(
-      '#claudeReasoningEffort',
-    )!;
-    expect(effort.value).toBe('low');
-    expect([...effort.options].map((option) => option.value)).toEqual([
-      'low',
-      'medium',
-      'high',
-      'xhigh',
-      'max',
-    ]);
-    expect(effort.querySelector('option[value="medium"]')?.textContent).toBe(
-      'Medium (API default)',
-    );
-    expect(effort.querySelector('option[value="high"]')?.textContent).toBe(
-      'High',
-    );
-    await choose('claudeReasoningEffort', 'max');
-    expect(effort.value).toBe('max');
   });
+
+  it.each(['claude-opus-5-5', 'claude-opus-5-6', 'claude-sonnet-5-6'])(
+    'selects low and labels the medium API default for %s',
+    async (model) => {
+      await act(async () => root.render(<App />));
+      await button('設定');
+      await choose('chatProvider', 'claude');
+      await choose('model', model);
+      expect(container.querySelector<HTMLSelectElement>('#model')!.value).toBe(model);
+      const effort = container.querySelector<HTMLSelectElement>(
+        '#claudeReasoningEffort',
+      )!;
+      expect(effort.value).toBe('low');
+      expect([...effort.options].map((option) => option.value)).toEqual([
+        'low',
+        'medium',
+        'high',
+        'xhigh',
+        'max',
+      ]);
+      expect(effort.querySelector('option[value="medium"]')?.textContent).toBe(
+        'Medium (API default)',
+      );
+      expect(effort.querySelector('option[value="high"]')?.textContent).toBe(
+        'High',
+      );
+      await choose('claudeReasoningEffort', 'max');
+      expect(effort.value).toBe('max');
+    },
+  );
 
   it('starts with the current Chat default because basic persists only catalog state', async () => {
     // Basic has no saved LLM settings to migrate. Old model-shaped properties

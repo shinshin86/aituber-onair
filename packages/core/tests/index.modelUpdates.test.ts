@@ -73,6 +73,8 @@ describe('Released Chat and Voice model exports', () => {
     'MODEL_OPENAI_GPT_6_1_SOL',
     'MODEL_OPENAI_GPT_6_SOL',
     'MODEL_OPENAI_GPT_6_LUNA',
+    'MODEL_ANTHROPIC_CLAUDE_SONNET_5_6',
+    'MODEL_ANTHROPIC_CLAUDE_OPUS_5_6',
     'MODEL_ANTHROPIC_CLAUDE_SONNET_5_5',
     'MODEL_ANTHROPIC_CLAUDE_OPUS_5_5',
     'MODEL_XAI_GROK_4_7',
@@ -85,6 +87,8 @@ describe('Released Chat and Voice model exports', () => {
     'MODEL_GPT_6_SOL',
     'MODEL_GPT_6_LUNA',
     'MODEL_CLAUDE_5_1_FABLE',
+    'MODEL_CLAUDE_5_6_OPUS',
+    'MODEL_CLAUDE_5_6_SONNET',
     'MODEL_CLAUDE_5_5_OPUS',
     'MODEL_CLAUDE_5_5_SONNET',
     'MODEL_GROK_4_7',
@@ -595,5 +599,87 @@ describe('Published Chat 0.73 Gemini 4 Neon through Core', () => {
     );
     await processor.processTextChat('And tomorrow?');
     expect(JSON.stringify(messages(2))).not.toContain('reasoning_details');
+  });
+});
+
+describe('Published Chat 0.82 Claude through Core', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('replays empty signed thinking before tool use in the Opus 5.6 tool loop', async () => {
+    const thinking = {
+      type: 'thinking',
+      thinking: '',
+      signature: 'mock-signature',
+    };
+    const tool = { type: 'tool_use', id: 'call-1', name: 'lookup', input: {} };
+    const events = [
+      {
+        type: 'content_block_start',
+        index: 0,
+        content_block: { type: 'thinking', thinking: '' },
+      },
+      {
+        type: 'content_block_delta',
+        index: 0,
+        delta: { type: 'signature_delta', signature: thinking.signature },
+      },
+      { type: 'content_block_stop', index: 0 },
+      { type: 'content_block_start', index: 1, content_block: tool },
+      {
+        type: 'content_block_delta',
+        index: 1,
+        delta: { type: 'input_json_delta', partial_json: '{}' },
+      },
+      { type: 'content_block_stop', index: 1 },
+      { type: 'message_delta', delta: { stop_reason: 'tool_use' } },
+      { type: 'message_stop' },
+    ];
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(''),
+          { headers: { 'Content-Type': 'text/event-stream' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        Response.json({
+          content: [{ type: 'text', text: 'Sunny' }],
+          stop_reason: 'end_turn',
+        }),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+    const service = core.ChatServiceFactory.createChatService('claude', {
+      apiKey: 'mock-key',
+      model: core.MODEL_CLAUDE_5_6_OPUS,
+      tools: [{ name: 'lookup', parameters: { type: 'object' } }],
+    });
+    const processor = new core.ChatProcessor(
+      service,
+      { systemPrompt: '', useMemory: false },
+      undefined,
+      async (blocks: core.ToolUseBlock[]) =>
+        blocks.map((block) => ({
+          type: 'tool_result' as const,
+          tool_use_id: block.id,
+          content: 'sunny',
+        })),
+    );
+    await processor.processTextChat('Weather?');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const [first, second] = fetchMock.mock.calls.map(([, init]) =>
+      JSON.parse(init.body),
+    );
+    expect(first).toMatchObject({ model: 'claude-opus-5-6', stream: true });
+    expect(second.messages).toEqual([
+      ...first.messages,
+      { role: 'assistant', content: [thinking, tool] },
+      {
+        role: 'user',
+        content: [
+          { type: 'tool_result', tool_use_id: tool.id, content: 'sunny' },
+        ],
+      },
+    ]);
   });
 });

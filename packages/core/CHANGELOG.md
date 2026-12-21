@@ -1,5 +1,13 @@
 # @aituber-onair/core
 
+## 0.26.45
+
+### Patch Changes
+
+- Re-export Claude Opus 5.6 and Sonnet 5.6 from Chat 0.82.0 for Claude and
+  OpenRouter. React Basic offers both models with `low` reasoning effort
+  and keeps the existing provider defaults.
+
 ## 0.26.44
 
 ### Patch Changes
