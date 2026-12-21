@@ -9,16 +9,20 @@ AITuber OnAir 向けの、プロバイダーに依存しないマイク文字起
 > このパッケージはα版です。安定版になるまでに公開 API が変更される可能性が
 > あります。
 
+このパッケージはブラウザ専用です。プロバイダー名にはモデル名やサービス名を使います。
+同名のクラウド API と区別が必要な場合だけ、名前に接頭辞を付けます。
+現在は OpenAI の Whisper API と区別する `local-whisper` が該当します。
+
 Web Speech、ブラウザ WebRTC を利用する OpenAI Realtime、ブラウザ WebSocket を
 利用する Gemini Live、WebGPU でローカル推論する Whisper Tiny、Base、Small、
-WebGPU または WASM で日本語を認識する Local Haas、OpenAI 互換サーバーへの
+日本語認識の Haas（WebGPU または WASM）と chibi-asr（WASM）、OpenAI 互換サーバーへの
 バッチ文字起こしに対応しています。どのプロバイダーも発話ごとに同じ形式で結果を返します。
 公開 API では、音声ファイルやサーバーからの WebSocket 入力、チャットへの自動送信、
 別のプロバイダーへの自動切り替えには対応していません。
 
 ## ブラウザサンプル
 
-AITuber OnAir Core に依存せず、6つのプロバイダーを試せるフレームワーク非依存の
+AITuber OnAir Core に依存せず、7つのプロバイダーを試せるフレームワーク非依存の
 ブラウザサンプルが含まれています。リポジトリルートで依存関係をインストールした後、
 サンプルのディレクトリから起動できます。
 
@@ -34,7 +38,7 @@ npm -w @aituber-onair/transcription run example:dev
 ```
 
 表示された localhost の URL を開き、セッション開始時にマイクの使用を許可して
-ください。Web Speech、Local Whisper、Local Haas にキーは不要です。OpenAI または Gemini を
+ください。Web Speech、Local Whisper、Haas、chibi-asr にキーは不要です。OpenAI または Gemini を
 利用する場合は、エンドユーザー自身が所有する API キーを画面に入力します。サンプルは
 選択したサービスへブラウザから直接接続するため、共有端末での利用は避けてください。
 Local Whisper には WebGPU が必要で、初回開始時にモデルとランタイムをダウンロード
@@ -70,9 +74,38 @@ await session.stop();
 await session.dispose();
 ```
 
-`local-whisper` と `local-haas` では、初期化の進捗を `onProgress` で受け取れます。
+端末内で動くモデル（`local-whisper`、`haas`、`chibi-asr`）では、
+初期化の進捗を `onProgress` で受け取れます。
 
-### Local Haas（日本語専用・試験対応）
+### chibi-asr（日本語専用・試験対応）
+
+話し終えると Web Worker が発話ごとに音声を認識し、確定結果だけを返します。
+音声は端末の外に送信しません。英単語はカタカナになりやすい傾向があります。
+初回に選択したモデルをダウンロードします。標準の int8 は 30.0 MB、int4 は 18.0 MB です。
+ランタイムがモデルを検証し、Cache Storage が使える場合は保存します。WebGPU は不要です。
+
+```ts
+const session = createRealtimeTranscriptionSession({
+  provider: 'chibi-asr',
+  precision: 'int8', // or 'int4'
+  silenceDurationMs: 500,
+});
+session.onTranscript(({ text }) => console.log(text));
+await session.start();
+```
+
+Worker を別途配信する場合は、`dist/chibi-asr.worker.js` と2つの
+`dist/chibi_asr_bg-*.wasm` を、ファイル名を変えずに同じ公開ディレクトリに置いてください。
+`workerUrl` にはアプリと同じオリジンの Worker の URL を指定し、WASM は
+`application/wasm` で配信します。Worker が実行時に SIMD の種類を選びます。
+[第三者の著作権表示](./THIRD_PARTY_NOTICES.md)とライセンスも同梱してください。
+
+### Haas（日本語専用・試験対応）
+
+新しく書くコードでは `haas` と `HaasTranscriptionOptions` を使ってください。
+従来の `local-haas` と `LocalHaasTranscriptionOptions` は非推奨ですが、引き続き使えます。
+セッションとエラーの `provider`、発話 ID の接頭辞には、指定した名前がそのまま残ります。
+どちらの名前でも `local-haas.worker.js` を使います。
 
 ブラウザ内で日本語の音声を文字に変換します。音声は端末の外に送信しません。
 API キーや文字起こし用のサーバーは不要です。
@@ -94,7 +127,7 @@ ONNX Runtime Web で計算します。npm パッケージには Worker と WASM�
 import { createRealtimeTranscriptionSession } from '@aituber-onair/transcription';
 
 const session = createRealtimeTranscriptionSession({
-  provider: 'local-haas',
+  provider: 'haas',
   mode: 'verbatim',
   device: 'auto',
   silenceDurationMs: 500,
@@ -352,7 +385,7 @@ OpenAI と Google は、標準 API キーをサーバーに保管し、有効期
 
 ## プロバイダーの違い
 
-| 機能 | Web Speech | OpenAI Realtime | Gemini Live | Local Whisper | Local Haas | OpenAI 互換サーバー |
+| 機能 | Web Speech | OpenAI Realtime | Gemini Live | Local Whisper | Haas / chibi-asr | OpenAI 互換サーバー |
 | --- | --- | --- | --- | --- | --- | --- |
 | 途中経過のスナップショット | 対応 | 対応 | 対応 | 非対応 | 非対応 | 非対応 |
 | 複数の想定言語 | 非対応 | 対応 | 対応 | 非対応 | 非対応 | 非対応 |
@@ -362,7 +395,7 @@ OpenAI と Google は、標準 API キーをサーバーに保管し、有効期
 | 発話境界の判定 | ブラウザ実装 | ブラウザの音量検出 | GeminiのサーバーVAD | ブラウザのPCM/VAD | ブラウザのPCM/VAD | ブラウザのPCM/VAD |
 
 すべてのプロバイダーに、対応ブラウザとマイクの使用許可が必要です。OpenAI WebRTC、
-Gemini Live、Local Whisper、Local Haas、OpenAI 互換サーバーでは Web Audio API と HTTPS または localhost も必要です。
+Gemini Live、Local Whisper、Haas、chibi-asr、OpenAI 互換サーバーでは Web Audio API と HTTPS または localhost も必要です。
 Gemini Live はさらに WebSocket、Local Whisper は WebGPU を必要とします。Web Speech の
 利用可否と動作はブラウザによって異なります。OpenAI 互換サーバーには AudioWorklet、
 fetch、FormData とサーバーの CORS 許可が必要ですが、ブラウザ側に WebGPU は不要です。リモートプロバイダーでは待機中も利用料金が

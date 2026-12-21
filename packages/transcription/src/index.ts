@@ -3,6 +3,8 @@ export { createRealtimeTranscriptionSession } from './createRealtimeTranscriptio
 export { TranscriptionSessionError } from './errors';
 export { isTranscriptionProviderSupported } from './support';
 export type {
+  ChibiAsrTranscriptionOptions,
+  HaasTranscriptionOptions,
   GeminiLiveAuth,
   GeminiLiveTranscriptionOptions,
   GeminiTranscriptionMode,

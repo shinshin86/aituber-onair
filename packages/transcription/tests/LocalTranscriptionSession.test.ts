@@ -19,7 +19,11 @@ import type {
   TranscriptionError,
   TranscriptionProgress,
 } from '../src/types';
-import type { LocalHaasTranscriptionOptions } from '../src/types';
+import type {
+  HaasTranscriptionOptions,
+  LocalHaasTranscriptionOptions,
+  ChibiAsrTranscriptionOptions,
+} from '../src';
 import type { LocalModel } from '../src/providers/localWorkerProtocol';
 import type { Mock } from 'vitest';
 
@@ -107,7 +111,10 @@ let createCapture: Mock<
 >;
 
 function createSession(
-  options: LocalWhisperTranscriptionOptions | LocalHaasTranscriptionOptions = {
+  options:
+    | LocalWhisperTranscriptionOptions
+    | HaasTranscriptionOptions
+    | ChibiAsrTranscriptionOptions = {
     provider: 'local-whisper',
   }
 ): LocalTranscriptionSession {
@@ -161,92 +168,179 @@ describe('LocalTranscriptionSession', () => {
     Reflect.deleteProperty(window, 'isSecureContext');
   });
 
-  it.each([undefined, 'verbatim', 'intended'] as const)(
-    'runs Japanese Haas without WebGPU in mode %s and keeps Whisper-specific phrases',
-    async (mode) => {
+  it('keeps the legacy provider literal narrow', () => {
+    const legacy: LocalHaasTranscriptionOptions = { provider: 'local-haas' };
+    const provider: 'local-haas' = legacy.provider;
+    legacy.provider = provider;
+    expectTypeOf<
+      LocalHaasTranscriptionOptions['provider']
+    >().toEqualTypeOf<'local-haas'>();
+  });
+
+  describe.each(['haas', 'local-haas'] as const)('%s', (provider) => {
+    it.each([undefined, 'verbatim', 'intended'] as const)(
+      'runs Japanese Haas without WebGPU in mode %s and keeps Whisper-specific phrases',
+      async (mode) => {
+        Reflect.deleteProperty(navigator, 'gpu');
+        vi.stubGlobal('crypto', { subtle: {} });
+        vi.stubGlobal('fetch', vi.fn());
+        expect(isTranscriptionProviderSupported(provider)).toBe(true);
+        expect(isTranscriptionProviderSupported('local-whisper')).toBe(false);
+        const session = createSession({
+          provider,
+          device: 'wasm',
+          mode,
+          silenceDurationMs: 350,
+        });
+        const onTranscript = vi.fn();
+        session.onTranscript(onTranscript);
+        workerClient.transcribe.mockResolvedValue(
+          'ご視聴ありがとうございました'
+        );
+        const load = deferred<void>();
+        workerClient.load.mockReturnValueOnce(load.promise);
+        const start = session.start();
+        expect(getUserMedia).not.toHaveBeenCalled();
+        expect(workerClient.load).toHaveBeenCalledWith('haas-ja', 'wasm');
+        expect(String(createWorkerClient.mock.calls[0][0])).toMatch(
+          /local-haas.worker.js$/
+        );
+        load.resolve();
+        await start;
+        expect(createCapture).toHaveBeenCalledWith(
+          stream,
+          expect.objectContaining({ silenceDurationMs: 350 })
+        );
+        capture?.emitTurn(capturedTurn(500, 48000));
+        await session.stop();
+        expect(workerClient.transcribe.mock.calls[0][0].mode).toBe(
+          mode ?? 'verbatim'
+        );
+        expect(workerClient.transcribe.mock.calls[0][0].audio.length).toBe(
+          8000
+        );
+        expect(onTranscript).toHaveBeenCalledWith({
+          utteranceId: `${provider}:1`,
+          isFinal: true,
+          text: 'ご視聴ありがとうございました',
+        });
+      }
+    );
+
+    it('validates Haas configuration and exposes it from the public factory', () => {
+      expect(createRealtimeTranscriptionSession({ provider }).provider).toBe(
+        provider
+      );
+      expect(() =>
+        createRealtimeTranscriptionSession({
+          provider,
+          mode: 'smart' as LocalHaasTranscriptionOptions['mode'],
+        })
+      ).toThrowError(
+        expect.objectContaining({
+          code: 'invalid-configuration',
+          provider,
+        })
+      );
+      expect(() =>
+        createSession({ provider, silenceDurationMs: 149 })
+      ).toThrowError(
+        expect.objectContaining({
+          provider,
+          code: 'invalid-configuration',
+        })
+      );
+    });
+  });
+
+  it.each([undefined, 'int8', 'int4'] as const)(
+    'uses chibi-asr precision %s without WebGPU',
+    async (precision) => {
       Reflect.deleteProperty(navigator, 'gpu');
       vi.stubGlobal('crypto', { subtle: {} });
       vi.stubGlobal('fetch', vi.fn());
-      expect(isTranscriptionProviderSupported('local-haas')).toBe(true);
-      expect(isTranscriptionProviderSupported('local-whisper')).toBe(false);
-      const session = createSession({
-        provider: 'local-haas',
-        device: 'wasm',
-        mode,
-        silenceDurationMs: 350,
-      });
+      expect(isTranscriptionProviderSupported('chibi-asr')).toBe(true);
+      const session = createSession({ provider: 'chibi-asr', precision });
       const onTranscript = vi.fn();
       session.onTranscript(onTranscript);
-      workerClient.transcribe.mockResolvedValue('ご視聴ありがとうございました');
-      const load = deferred<void>();
-      workerClient.load.mockReturnValueOnce(load.promise);
+      const model = precision === 'int4' ? 'chibi-asr:int4' : 'chibi-asr';
       const start = session.start();
       expect(getUserMedia).not.toHaveBeenCalled();
-      expect(workerClient.load).toHaveBeenCalledWith('haas-ja', 'wasm');
-      expect(String(createWorkerClient.mock.calls[0][0])).toMatch(
-        /local-haas.worker.js$/
-      );
-      load.resolve();
       await start;
-      expect(createCapture).toHaveBeenCalledWith(
-        stream,
-        expect.objectContaining({ silenceDurationMs: 350 })
+      expect(session.capabilities.interimResults).toBe(false);
+      expect(String(createWorkerClient.mock.calls[0][0])).toMatch(
+        /chibi-asr.worker.js$/
       );
-      capture?.emitTurn(capturedTurn(500, 48000));
+      expect(workerClient.load).toHaveBeenCalledWith(model);
+      capture?.emitTurn(capturedTurn());
       await session.stop();
-      expect(workerClient.transcribe.mock.calls[0][0].mode).toBe(
-        mode ?? 'verbatim'
-      );
-      expect(workerClient.transcribe.mock.calls[0][0].audio.length).toBe(8000);
-      expect(onTranscript).toHaveBeenCalledWith({
-        utteranceId: 'local-haas:1',
-        isFinal: true,
-        text: 'ご視聴ありがとうございました',
+      expect(workerClient.transcribe).toHaveBeenCalledWith({
+        audio: expect.any(Float32Array),
+        model,
       });
+      expect(onTranscript).toHaveBeenCalledWith({
+        utteranceId: 'chibi-asr:1',
+        text: 'transcribed',
+        isFinal: true,
+      });
+      vi.stubGlobal('crypto', {});
+      expect(isTranscriptionProviderSupported('chibi-asr')).toBe(false);
     }
   );
 
-  it('cancels an in-flight Haas download before requesting the microphone', async () => {
-    vi.stubGlobal('crypto', { subtle: {} });
-    vi.stubGlobal('fetch', vi.fn());
-    const session = createSession({ provider: 'local-haas' });
-    const load = deferred<void>();
-    workerClient.load.mockReturnValueOnce(load.promise);
-    workerClient.dispose.mockImplementation(() =>
-      load.reject(new Error('disposed'))
-    );
-    const start = session.start();
-    await session.stop();
-    await start;
-    expect(getUserMedia).not.toHaveBeenCalled();
-    expect(workerClient.dispose).toHaveBeenCalledOnce();
-    expect(session.state).toBe('idle');
+  it('validates chibi-asr options at creation', () => {
+    expect(
+      createRealtimeTranscriptionSession({ provider: 'chibi-asr' }).provider
+    ).toBe('chibi-asr');
+    for (const options of [
+      { precision: 'int2' as 'int4' },
+      { silenceDurationMs: 149 },
+    ]) {
+      expect(() =>
+        createSession({ provider: 'chibi-asr', ...options })
+      ).toThrowError(
+        expect.objectContaining({
+          provider: 'chibi-asr',
+          code: 'invalid-configuration',
+        })
+      );
+    }
   });
 
-  it('validates Haas configuration and exposes it from the public factory', () => {
-    expect(
-      createRealtimeTranscriptionSession({ provider: 'local-haas' }).provider
-    ).toBe('local-haas');
-    expect(() =>
-      createRealtimeTranscriptionSession({
-        provider: 'local-haas',
-        mode: 'smart' as LocalHaasTranscriptionOptions['mode'],
-      })
-    ).toThrowError(
-      expect.objectContaining({
-        code: 'invalid-configuration',
-        provider: 'local-haas',
-      })
-    );
-    expect(() =>
-      createSession({ provider: 'local-haas', silenceDurationMs: 149 })
-    ).toThrowError(
-      expect.objectContaining({
-        provider: 'local-haas',
-        code: 'invalid-configuration',
-      })
-    );
-  });
+  it.each(['chibi-asr', 'haas', 'local-haas'] as const)(
+    'reports a %s worker error before opening the mic',
+    async (provider) => {
+      vi.stubGlobal('crypto', { subtle: {} });
+      vi.stubGlobal('fetch', vi.fn());
+      workerClient.load.mockRejectedValueOnce(new Error('load failed'));
+      const session = createSession({ provider });
+      await expect(session.start()).rejects.toMatchObject({
+        provider,
+        code: 'provider-error',
+      });
+      expect(getUserMedia).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each(['haas', 'local-haas', 'chibi-asr'] as const)(
+    'cancels an in-flight %s download before requesting the microphone',
+    async (provider) => {
+      vi.stubGlobal('crypto', { subtle: {} });
+      vi.stubGlobal('fetch', vi.fn());
+      const session = createSession({ provider });
+      const load = deferred<void>();
+      workerClient.load.mockReturnValueOnce(load.promise);
+      workerClient.dispose.mockImplementation(() =>
+        load.reject(new Error('disposed'))
+      );
+      const start = session.start();
+      await session.stop();
+      await start;
+      expect(getUserMedia).not.toHaveBeenCalled();
+      expect(workerClient.dispose).toHaveBeenCalledOnce();
+      expect(session.state).toBe('idle');
+    }
+  );
 
   it('starts capture after loading the worker and exposes fixed capabilities', async () => {
     const session = createSession({

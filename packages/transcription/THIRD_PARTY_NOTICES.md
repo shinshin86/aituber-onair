@@ -5,7 +5,17 @@ The following components retain their respective licenses. When distributing
 the browser workers or WASM file, include this document, `LICENSE` and the
 accompanying `licenses/` directory in your distribution.
 
-## Local Haas
+## chibi-asr
+
+- [chibi-runtime 0.4.0](https://www.npmjs.com/package/chibi-runtime/v/0.4.0)
+  ([Apache License 2.0](./licenses/Apache-2.0.txt)). The worker bundles the
+  ASR runtime and uses rewritten URLs for the two WebAssembly builds.
+- [simulacra-inc/chibi-asr](https://huggingface.co/simulacra-inc/chibi-asr/tree/bee9f64dd4298ae1edae0ddcab22ff058512387f)
+  ([Apache License 2.0](./licenses/Apache-2.0.txt)), revision
+  `bee9f64dd4298ae1edae0ddcab22ff058512387f`. The browser downloads the
+  selected weights separately. The npm package contains no model weights.
+
+## Haas
 
 The worker downloads the checkpoint directly from Hugging Face on first use.
 Neither the npm package nor the browser example contains model weights.

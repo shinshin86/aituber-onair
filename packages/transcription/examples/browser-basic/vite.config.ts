@@ -33,6 +33,8 @@ export default defineConfig({
     },
   ],
   optimizeDeps: {
+    // Keep import.meta.url relative to chibi-runtime's own WASM files in dev.
+    exclude: ['chibi-runtime'],
     include: [
       'onnxruntime-web/webgpu',
       'onnx-proto',

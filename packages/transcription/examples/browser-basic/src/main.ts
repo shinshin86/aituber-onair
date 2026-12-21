@@ -13,6 +13,8 @@ import {
   type TranscriptionProgress,
   type TranscriptionState,
 } from '@aituber-onair/transcription';
+import { chibiModel } from '../../../src/providers/localWorkerProtocol';
+import chibiWorkerUrl from '../../../src/providers/chibi-asr.worker.ts?worker&url';
 import localHaasWorkerUrl from '../../../src/providers/local-haas.worker.ts?worker&url';
 import { LocalWorkerClient } from '../../../src/providers/LocalWorkerClient';
 import localWhisperWorkerUrl from '../../../src/providers/local-whisper.worker.ts?worker&url';
@@ -49,6 +51,9 @@ const geminiApiKey = element<HTMLInputElement>('#gemini-api-key');
 const geminiLanguages = element<HTMLInputElement>('#gemini-languages');
 const geminiKeywords = element<HTMLInputElement>('#gemini-keywords');
 const geminiMode = element<HTMLSelectElement>('#gemini-mode');
+const chibiPrecision = element<HTMLSelectElement>('#chibi-precision');
+const selectedPrecision = () =>
+  chibiPrecision.value === 'int4' ? 'int4' : 'int8';
 const haasFields = element<HTMLDivElement>('#local-haas-fields');
 const haasMode = element<HTMLSelectElement>('#haas-mode');
 const haasDevice = element<HTMLSelectElement>('#haas-device');
@@ -140,8 +145,10 @@ function commaSeparated(value: string): string[] {
     .filter(Boolean);
 }
 
-function selectedProvider(): TranscriptionProviderName {
-  return providerSelect.value as TranscriptionProviderName;
+type ExampleProvider = Exclude<TranscriptionProviderName, 'local-haas'>;
+
+function selectedProvider(): ExampleProvider {
+  return providerSelect.value as ExampleProvider;
 }
 
 function selectedHaasMode() {
@@ -313,6 +320,7 @@ function renderState(state: TranscriptionState): void {
   stopButton.disabled = !active;
   localWhisperModel.disabled = busy;
   haasFile.disabled = busy;
+  chibiPrecision.disabled = busy;
   haasMode.disabled = busy;
   haasDevice.disabled = busy;
   haasSilence.disabled = busy;
@@ -403,9 +411,16 @@ function createSession(): RealtimeTranscriptionSession {
           : {}),
       });
     }
-    case 'local-haas':
+    case 'chibi-asr':
       return createRealtimeTranscriptionSession({
-        provider: 'local-haas',
+        provider: 'chibi-asr',
+        precision: selectedPrecision(),
+        workerUrl: chibiWorkerUrl,
+        silenceDurationMs: Number(haasSilence.value),
+      });
+    case 'haas':
+      return createRealtimeTranscriptionSession({
+        provider: 'haas',
         workerUrl: localHaasWorkerUrl,
         device: selectedHaasDevice(),
         mode: selectedHaasMode(),
@@ -488,8 +503,14 @@ function syncSettings(): void {
   webSpeechFields.hidden = !webSpeechSelected;
   openAIFields.hidden = !openAISelected;
   geminiFields.hidden = !geminiSelected;
-  haasFields.hidden = provider !== 'local-haas';
-  element('#interim-block').hidden = provider === 'local-haas';
+  const chibi = provider === 'chibi-asr';
+  const japanese = provider === 'haas' || chibi;
+  element('#local-ja-fields').hidden = !japanese;
+  haasFields.hidden = chibi;
+  element('#haas-device-field').hidden = chibi;
+  element('#chibi-field').hidden = !chibi;
+  element('#chibi-notice').hidden = !chibi;
+  element('#interim-block').hidden = japanese;
   localWhisperFields.hidden = !localWhisperSelected;
   compatibleFields.hidden = provider !== 'openai-compatible';
   renderCompatibleEndpoint();
@@ -554,7 +575,8 @@ async function transcribeFile() {
   setError(null);
   let worker: LocalWorkerClient | null = null;
   try {
-    worker = new LocalWorkerClient(localHaasWorkerUrl);
+    const chibi = selectedProvider() === 'chibi-asr';
+    worker = new LocalWorkerClient(chibi ? chibiWorkerUrl : localHaasWorkerUrl);
     fileWorker = worker;
     renderState('connecting');
     const invalid = () => new Error(translate(displayLanguage, 'haasInvalid'));
@@ -574,11 +596,12 @@ async function transcribeFile() {
         audio[i] += channel[i] / decoded.numberOfChannels;
     }
     worker.onProgress(handleProgress);
-    await worker.load('haas-ja', selectedHaasDevice());
+    const model = chibi ? chibiModel(selectedPrecision()) : 'haas-ja';
+    await worker.load(model, chibi ? undefined : selectedHaasDevice());
     const text = await worker.transcribe({
       audio,
-      model: 'haas-ja',
-      mode: selectedHaasMode(),
+      model,
+      ...(chibi ? {} : { mode: selectedHaasMode() }),
     });
     if (fileWorker !== worker) return;
     if (text) appendFinal(text);
@@ -597,6 +620,8 @@ async function transcribeFile() {
 
 haasFile.addEventListener('change', syncSettings);
 haasRun.addEventListener('click', () => void transcribeFile());
-if (new URLSearchParams(location.search).get('provider') === 'local-haas')
-  providerSelect.value = 'local-haas';
+const initialProvider = new URLSearchParams(location.search).get('provider');
+if (initialProvider === 'local-haas' || initialProvider === 'haas')
+  providerSelect.value = 'haas';
+if (initialProvider === 'chibi-asr') providerSelect.value = 'chibi-asr';
 applyDisplayLanguage(detectDisplayLanguage(navigator.languages));

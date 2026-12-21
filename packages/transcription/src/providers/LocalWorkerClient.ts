@@ -3,10 +3,7 @@ import type {
   LocalWorkerRequest,
   LocalWorkerResponse,
 } from './localWorkerProtocol';
-import type {
-  LocalHaasTranscriptionOptions,
-  TranscriptionProgress,
-} from '../types';
+import type { HaasTranscriptionOptions, TranscriptionProgress } from '../types';
 
 interface PendingRequest {
   resolve: (text: string) => void;
@@ -38,7 +35,7 @@ export interface LocalTranscriptionInput {
   audio: Float32Array;
   model: LocalModel;
   language?: string;
-  mode?: LocalHaasTranscriptionOptions['mode'];
+  mode?: HaasTranscriptionOptions['mode'];
 }
 
 export class LocalWorkerClient {

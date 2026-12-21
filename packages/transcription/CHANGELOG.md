@@ -1,5 +1,20 @@
 # @aituber-onair/transcription
 
+## Unreleased
+
+### Added
+
+- Added experimental Japanese transcription with `chibi-asr` in a browser worker.
+  Choose int8 (default) or int4. The browser example accepts microphone input
+  and short recordings.
+
+### Changed
+
+- Made `haas` and `HaasTranscriptionOptions` the main names. The deprecated
+  `local-haas` and `LocalHaasTranscriptionOptions` still work. Sessions,
+  errors and utterance IDs preserve the supplied name. Both names use
+  `local-haas.worker.js`.
+
 ## 0.0.6
 
 ### Changed

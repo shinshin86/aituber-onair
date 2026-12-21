@@ -26,7 +26,7 @@
         <h1 data-i18n="heroTitle">Try microphone transcription</h1>
         <p class="hero-copy" data-i18n="heroCopy">
           Transcribe microphone audio with Web Speech, OpenAI Realtime, Gemini
-          Live, Local Whisper, Local Haas, or an OpenAI-compatible server. Results are not submitted as chat messages
+          Live, Local Whisper, Haas, chibi-asr, or an OpenAI-compatible server. Results are not submitted as chat messages
           automatically.
         </p>
       </header>
@@ -51,7 +51,8 @@
             <option value="openai-realtime">OpenAI Realtime</option>
             <option value="gemini-live">Gemini Live</option>
             <option value="local-whisper">Local Whisper</option>
-            <option value="local-haas">Local Haas · 日本語</option>
+            <option value="haas" data-i18n="haasProvider">Haas · Japanese</option>
+            <option value="chibi-asr" data-i18n="chibiProvider">chibi-asr · Japanese</option>
             <option value="openai-compatible" data-i18n="compatibleProvider">OpenAI-compatible server</option>
           </select>
         </label>
@@ -246,17 +247,27 @@ An English conversation recorded through a microphone.</textarea
           </p>
         </div>
 
-        <div id="local-haas-fields" hidden>
-          <p class="notice info" data-i18n="haasNotice"></p>
-          <label class="field">
-            <span data-i18n="haasMode"></span>
-            <select id="haas-mode">
-              <option value="verbatim" data-i18n="haasVerbatim"></option>
-              <option value="intended" data-i18n="haasIntended"></option>
-            </select>
-          </label>
-          <div class="field-grid">
+        <div id="local-ja-fields" hidden>
+          <p id="chibi-notice" class="notice info" data-i18n="chibiNotice"></p>
+          <div id="local-haas-fields">
+            <p class="notice info" data-i18n="haasNotice"></p>
             <label class="field">
+              <span data-i18n="haasMode"></span>
+              <select id="haas-mode">
+                <option value="verbatim" data-i18n="haasVerbatim"></option>
+                <option value="intended" data-i18n="haasIntended"></option>
+              </select>
+            </label>
+          </div>
+          <div class="field-grid">
+            <label class="field" id="chibi-field">
+              <span data-i18n="chibiPrecision"></span>
+              <select id="chibi-precision">
+                <option value="int8">int8 · 30.0 MB</option>
+                <option value="int4">int4 · 18.0 MB</option>
+              </select>
+            </label>
+            <label class="field" id="haas-device-field">
               <span data-i18n="haasDevice"></span>
               <select id="haas-device">
                 <option value="auto" data-i18n="haasAuto"></option>

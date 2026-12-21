@@ -1,8 +1,10 @@
 import { BaseRealtimeTranscriptionSession } from '../BaseRealtimeTranscriptionSession';
 import { TranscriptionSessionError } from '../errors';
-import type { LocalModel } from './localWorkerProtocol';
+import { isHaasProvider } from '../support';
+import { chibiModel, type LocalModel } from './localWorkerProtocol';
 import type {
-  LocalHaasTranscriptionOptions,
+  ChibiAsrTranscriptionOptions,
+  HaasTranscriptionOptions,
   LocalWhisperModelSize,
   LocalWhisperTranscriptionOptions,
   TranscriptionProgress,
@@ -37,7 +39,8 @@ const LOCAL_WHISPER_MODEL_SIZES: readonly LocalWhisperModelSize[] = [
 ];
 
 type LocalOptions =
-  | LocalHaasTranscriptionOptions
+  | ChibiAsrTranscriptionOptions
+  | HaasTranscriptionOptions
   | LocalWhisperTranscriptionOptions;
 
 interface LocalWorker {
@@ -79,9 +82,25 @@ const DEFAULT_DEPENDENCIES: LocalSessionDependencies = {
     new BrowserPcmTurnCapture(stream, options),
 };
 
+function isHaas(options: LocalOptions): options is HaasTranscriptionOptions {
+  return isHaasProvider(options.provider);
+}
+
 function validateOptions(options: LocalOptions): void {
   if (
-    options.provider === 'local-haas' &&
+    options.provider === 'chibi-asr' &&
+    options.precision !== undefined &&
+    options.precision !== 'int8' &&
+    options.precision !== 'int4'
+  ) {
+    throw new TranscriptionSessionError(
+      'invalid-configuration',
+      options.provider,
+      'Chibi ASR precision must be int8 or int4.'
+    );
+  }
+  if (
+    isHaas(options) &&
     options.mode !== undefined &&
     options.mode !== 'verbatim' &&
     options.mode !== 'intended'
@@ -93,7 +112,7 @@ function validateOptions(options: LocalOptions): void {
     );
   }
   if (
-    options.provider === 'local-haas' &&
+    isHaas(options) &&
     options.device !== undefined &&
     options.device !== 'auto' &&
     options.device !== 'wasm'
@@ -172,9 +191,10 @@ export class LocalTranscriptionSession extends BaseRealtimeTranscriptionSession 
       configurableDelay: true,
     });
     validateOptions(options);
-    this.model =
-      options.provider === 'local-haas'
-        ? 'haas-ja'
+    this.model = isHaas(options)
+      ? 'haas-ja'
+      : options.provider === 'chibi-asr'
+        ? chibiModel(options.precision)
         : (options.model ?? DEFAULT_MODEL);
     this.language =
       options.provider === 'local-whisper'
@@ -185,7 +205,8 @@ export class LocalTranscriptionSession extends BaseRealtimeTranscriptionSession 
   }
 
   private get engine() {
-    return this.provider === 'local-haas' ? 'Haas' : 'Whisper';
+    if (this.provider === 'chibi-asr') return 'Chibi ASR';
+    return isHaasProvider(this.provider) ? 'Haas' : 'Whisper';
   }
 
   start(): Promise<void> {
@@ -259,12 +280,17 @@ export class LocalTranscriptionSession extends BaseRealtimeTranscriptionSession 
       } else {
         localWorkerClient = this.dependencies.createWorkerClient(
           this.options.workerUrl ??
-            (this.provider === 'local-haas'
+            (this.provider === 'chibi-asr'
               ? new URL(
-                  /* @vite-ignore */ './local-haas.worker.js',
+                  /* @vite-ignore */ './chibi-asr.worker.js',
                   import.meta.url
                 )
-              : undefined)
+              : isHaasProvider(this.provider)
+                ? new URL(
+                    /* @vite-ignore */ './local-haas.worker.js',
+                    import.meta.url
+                  )
+                : undefined)
         );
         this.workerClient = localWorkerClient;
         this.workerProgressUnsubscribe = localWorkerClient.onProgress(
@@ -283,7 +309,7 @@ export class LocalTranscriptionSession extends BaseRealtimeTranscriptionSession 
       };
       if (localStream) localCapture = attachCapture(localStream);
       try {
-        if (this.options.provider === 'local-haas') {
+        if (isHaas(this.options)) {
           await localWorkerClient.load(
             this.model,
             this.options.device ?? 'auto'
@@ -364,7 +390,7 @@ export class LocalTranscriptionSession extends BaseRealtimeTranscriptionSession 
 
     this.operationId += 1;
     const pendingStart = this.startPromise;
-    if (this.state === 'connecting' && this.provider === 'local-haas') {
+    if (this.state === 'connecting' && this.provider !== 'local-whisper') {
       this.workerClient?.dispose();
       this.workerClient = null;
       this.workerProgressUnsubscribe?.();
@@ -429,7 +455,7 @@ export class LocalTranscriptionSession extends BaseRealtimeTranscriptionSession 
         text = await workerClient.transcribe({
           audio,
           model: this.model,
-          ...(this.options.provider === 'local-haas'
+          ...(isHaas(this.options)
             ? { mode: this.options.mode ?? 'verbatim' }
             : {}),
           ...(this.language ? { language: this.language } : {}),
@@ -529,7 +555,7 @@ export class LocalTranscriptionSession extends BaseRealtimeTranscriptionSession 
       );
     }
     if (
-      this.provider === 'local-haas' &&
+      this.provider !== 'local-whisper' &&
       (typeof WebAssembly === 'undefined' ||
         !globalThis.crypto?.subtle ||
         typeof fetch === 'undefined')
@@ -537,7 +563,7 @@ export class LocalTranscriptionSession extends BaseRealtimeTranscriptionSession 
       throw new TranscriptionSessionError(
         'unsupported-provider',
         this.provider,
-        'Local Haas requires WebAssembly, fetch and Web Crypto.'
+        `Local ${this.engine} requires WebAssembly, fetch and Web Crypto.`
       );
     }
     if (
