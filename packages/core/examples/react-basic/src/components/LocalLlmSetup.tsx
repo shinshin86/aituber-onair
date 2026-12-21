@@ -1,5 +1,8 @@
 import { Fragment, useRef } from 'react';
-import { OPENAI_COMPATIBLE_LOCAL_PRESETS } from '@aituber-onair/core';
+import {
+  OPENAI_COMPATIBLE_LOCAL_PRESETS,
+  type OpenAICompatibleLocalPreset,
+} from '@aituber-onair/core';
 import {
   MANUAL_MODEL_OPTION,
   useLocalLlmSetup,
@@ -8,7 +11,11 @@ import {
 const guideUrl =
   'https://github.com/shinshin86/aituber-onair/blob/main/docs/local-llm.md';
 
+type Effort = OpenAICompatibleLocalPreset['defaultReasoningEffort'];
+
 interface LocalLlmSetupProps {
+  effort: Effort;
+  onEffortChange: (effort: Effort) => void;
   endpoint: string;
   onEndpointChange: (endpoint: string) => void;
   model: string;
@@ -20,6 +27,8 @@ interface LocalLlmSetupProps {
 export function LocalLlmSetup({
   endpoint,
   onEndpointChange,
+  effort,
+  onEffortChange,
   model,
   onModelChange,
   apiKey,
@@ -59,6 +68,7 @@ export function LocalLlmSetup({
               disabled={disabled}
               onClick={() => {
                 setPresetId(preset.id);
+                onEffortChange(preset.defaultReasoningEffort);
                 onEndpointChange(preset.baseUrl);
               }}
             >
@@ -71,6 +81,7 @@ export function LocalLlmSetup({
             aria-pressed={!selectedPreset}
             disabled={disabled}
             onClick={() => {
+              onEffortChange(undefined);
               onEndpointChange('');
               endpointInputRef.current?.focus();
             }}
@@ -179,6 +190,24 @@ export function LocalLlmSetup({
             ? 'Pick a model from your server, or choose Other to type an ID.'
             : 'Type the exact model ID, or fetch the list from your server.'}
         </small>
+      </div>
+
+      <div className="local-llm-field">
+        <label htmlFor="llm-reasoning-effort">Reasoning effort</label>
+        <select
+          id="llm-reasoning-effort"
+          value={effort ?? ''}
+          disabled={disabled}
+          onChange={(event) =>
+            onEffortChange((event.target.value || undefined) as Effort)
+          }
+        >
+          <option value="">Not set</option>
+          <option value="low">low</option>
+          <option value="medium">medium</option>
+          <option value="high">high</option>
+          <option value="xhigh">xhigh</option>
+        </select>
       </div>
 
       <div className="local-llm-actions">

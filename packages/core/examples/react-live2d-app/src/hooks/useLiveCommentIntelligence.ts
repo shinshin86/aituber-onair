@@ -420,7 +420,14 @@ function createAnalysisProviderFromLLMSettings(
 
       const chatService = ChatServiceFactory.createChatService(
         'openai-compatible',
-        { apiKey, model, endpoint },
+        {
+          apiKey,
+          model,
+          endpoint,
+          ...(llmSettings.openAICompatibleReasoningEffort
+            ? { reasoning_effort: llmSettings.openAICompatibleReasoningEffort }
+            : {}),
+        },
       );
       return createChatServiceCommentAnalysisProvider(
         toCommentAnalysisChatService(chatService),

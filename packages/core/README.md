@@ -265,7 +265,8 @@ Existing provider defaults are unchanged.
   DeepSeek V4.1 Flash 1017; and Grok 4.7.
 - OpenAI-compatible endpoint helpers: `resolveOpenAICompatibleEndpoint`,
   `listOpenAICompatibleModels`, `testOpenAICompatibleConnection`, and
-  `OPENAI_COMPATIBLE_LOCAL_PRESETS` (Ollama, LM Studio, llama.cpp, vLLM, Strata). See
+  `OPENAI_COMPATIBLE_LOCAL_PRESETS` (Ollama, LM Studio, llama.cpp, vLLM, Strata,
+  Muse Inference). See
   the [local LLM guide](../../docs/local-llm.md).
 - OpenAI-compatible speech helpers: `resolveOpenAICompatibleSpeechEndpoint`,
   `listOpenAICompatibleSpeechModels`, `listOpenAICompatibleSpeechVoices`,

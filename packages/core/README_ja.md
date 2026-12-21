@@ -166,7 +166,7 @@ Chat 0.65.0のモデル・能力判定ヘルパーと、Voice 0.28.0の音声エ
 - Voice 0.26.0 では、公開プレビュー版の `microsoft/mai-voice-2.1` と `microsoft/mai-voice-2.1-flash` を使う `openRouter` エンジンが加わりました。[OpenRouter TTS の設定](#openrouter-tts-の設定)を参照してください。
 
 - ネイティブモデル: GPT-6 Astra / Sol / Luna、Claude Fable 5.1/5.2 / Opus 5.5 / Sonnet 5.5、DeepSeek V4.1 Flash 1017、Grok 4.7。
-- OpenAI 互換エンドポイント用ヘルパー: `resolveOpenAICompatibleEndpoint`、`listOpenAICompatibleModels`、`testOpenAICompatibleConnection`、`OPENAI_COMPATIBLE_LOCAL_PRESETS`（Ollama、LM Studio、llama.cpp、vLLM、Strata）。[ローカル LLM ガイド](../../docs/local-llm.ja.md)も参照してください。
+- OpenAI 互換エンドポイント用ヘルパー: `resolveOpenAICompatibleEndpoint`、`listOpenAICompatibleModels`、`testOpenAICompatibleConnection`、`OPENAI_COMPATIBLE_LOCAL_PRESETS`（Ollama、LM Studio、llama.cpp、vLLM、Strata、Muse Inference）。[ローカル LLM ガイド](../../docs/local-llm.ja.md)も参照してください。
 - OpenAI 互換の音声合成用ヘルパー: `resolveOpenAICompatibleSpeechEndpoint`、`listOpenAICompatibleSpeechModels`、`listOpenAICompatibleSpeechVoices`、`getOpenAICompatibleSpeechServerInfo`、`testOpenAICompatibleSpeech`（ローカル TTS サーバー向け）。[ローカル TTS ガイド](../../docs/local-tts.ja.md)も参照してください。
 - OpenRouter: GPT-6 Astra / Astra Pro、Claude Fable 5.1/5.2、DeepSeek V4.1 Flash、Gemini 3.8 Flash、Ling 3.0 Flash VL（free）、Nex N2.5 Mini / Pro（free）、Qwen3.8 Max 0902、Muse Spark 1.3。
 - 推論が必須のモデルでは対応する推論強度を使います。ネイティブのAstraはResponses APIを使用し、最小値は`low`です。`isOpenAIReasoningModel`と`getDefaultReasoningEffortForOpenAIModel`で新しいOpenAIモデルも判定できます。既存のGPT-5ヘルパーは維持しています。

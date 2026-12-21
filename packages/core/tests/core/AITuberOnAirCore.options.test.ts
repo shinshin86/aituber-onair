@@ -122,12 +122,13 @@ describe('AITuberOnAirCore buildChatServiceOptions', () => {
     );
   });
 
-  it('passes endpoint options for openai-compatible provider', () => {
+  it('passes endpoint and reasoning options for openai-compatible provider', () => {
     const options = createOptions({
       chatProvider: 'openai-compatible',
       apiKey: '',
       model: 'local-model',
       providerOptions: {
+        reasoning_effort: 'low',
         endpoint: 'http://localhost:11434/v1/chat/completions',
       },
     });
@@ -140,6 +141,7 @@ describe('AITuberOnAirCore buildChatServiceOptions', () => {
       expect.objectContaining({
         apiKey: '',
         model: 'local-model',
+        reasoning_effort: 'low',
         endpoint: 'http://localhost:11434/v1/chat/completions',
         tools: [],
       }),

@@ -111,12 +111,16 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function mount(engine: TTSEngineOption = 'openaiCompatible') {
+function mount(
+  engine: TTSEngineOption = 'openaiCompatible',
+  openAICompatibleReasoningEffort?: string,
+) {
   localStorage.setItem(
     'react-media-avatar-app-settings',
     JSON.stringify({
       llm: {
         provider: 'openai-compatible',
+        openAICompatibleReasoningEffort,
         endpoint: 'http://localhost:8080/v1',
       },
       tts: { engine },
@@ -126,6 +130,31 @@ function mount(engine: TTSEngineOption = 'openaiCompatible') {
   );
   act(() => root.render(<Harness />));
 }
+
+describe('OpenAI-compatible reasoning effort', () => {
+  it.each([undefined, 'invalid'])(
+    'omits missing or invalid saved effort (%s)',
+    (effort) => {
+      mount(undefined, effort);
+      expect(instances[0].options).not.toHaveProperty(
+        'providerOptions.reasoning_effort',
+      );
+    },
+  );
+
+  it('forwards saved effort and omits it when cleared', () => {
+    mount(undefined, 'low');
+    expect(instances[0].options).toHaveProperty(
+      'providerOptions.reasoning_effort',
+      'low',
+    );
+    act(() => settingsHook.updateOpenAICompatibleReasoningEffort(undefined));
+    expect(instances).toHaveLength(2);
+    expect(instances[1].options).not.toHaveProperty(
+      'providerOptions.reasoning_effort',
+    );
+  });
+});
 
 describe('Core speech playback', () => {
   it('passes the chibi-tts loader, voice and speed to the running Core', () => {

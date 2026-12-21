@@ -3,7 +3,10 @@ import type {
   InworldModel,
   OpenRouterTtsModel,
 } from '@aituber-onair/core';
-import type { XaiReasoningEffort } from '@aituber-onair/core';
+import type {
+  OpenAICompatibleLocalPreset,
+  XaiReasoningEffort,
+} from '@aituber-onair/core';
 import type {
   PuruPuruEmotionEffectMap,
   PuruPuruReactionControlMode,
@@ -75,6 +78,7 @@ export interface LLMSettings {
   model: string;
   systemPrompt: string;
   endpoint?: string;
+  openAICompatibleReasoningEffort?: OpenAICompatibleLocalPreset['defaultReasoningEffort'];
   xaiReasoningEffort?: XaiReasoningEffort;
   apiKeys: ProviderApiKeys;
   openRouterDynamicFreeModels?: {

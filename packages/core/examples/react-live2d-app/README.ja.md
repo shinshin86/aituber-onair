@@ -261,6 +261,11 @@ packages/core/examples/react-live2d-app/public/scripts/
 取得してモデルを選び、チャット前に **Test connection** を実行してください。
 詳しくは [ローカル LLM セットアップガイド](https://github.com/shinshin86/aituber-onair/blob/main/docs/local-llm.ja.md) を参照してください。
 
+**Reasoning effort** で推論の強度を選べます。**Not set** の場合は
+`reasoning_effort` を送信しません。Muse Inference を選ぶと `low` が入り、
+URL を編集しても値は変わりません。他のプリセットや **Custom** を選ぶと
+**Not set** に戻ります。
+
 `OpenAI-Compatible TTS` では、origin、`/v1` ベース URL、`/audio/speech` の
 完全 URL を入力できます。**Detect server** でサーバーが提供するモデルと voice の
 一覧を取得し、**Test speech** で短い音声を再生して確認できます。

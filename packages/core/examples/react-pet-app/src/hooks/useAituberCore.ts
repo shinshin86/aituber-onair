@@ -736,7 +736,12 @@ export function useAituberCore({
         }
       : undefined;
   const providerOptions = isOpenAICompatibleProvider
-    ? { endpoint: openAICompatibleEndpoint }
+    ? {
+        endpoint: openAICompatibleEndpoint,
+        ...(settings.llm.openAICompatibleReasoningEffort
+          ? { reasoning_effort: settings.llm.openAICompatibleReasoningEffort }
+          : {}),
+      }
     : isOpenAIGPT5Model
       ? GPT5_SAMPLE_PROVIDER_OPTIONS
       : xaiProviderOptions;
@@ -859,6 +864,7 @@ export function useAituberCore({
     settings.llm.model,
     settings.llm.systemPrompt,
     settings.llm.endpoint,
+    settings.llm.openAICompatibleReasoningEffort,
     settings.llm.xaiReasoningEffort,
     llmApiKey,
     isApiKeyOptionalProvider,
