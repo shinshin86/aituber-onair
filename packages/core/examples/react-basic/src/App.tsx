@@ -71,6 +71,7 @@ import {
   normalizeOpenRouterReasoningEffort,
   normalizeXaiReasoningEffort,
   normalizeZaiReasoningEffort,
+  type OpenAICompatibleLocalPreset,
   resolveOpenAICompatibleEndpoint,
   resolveOpenAICompatibleSpeechEndpoint,
   type ClaudeReasoningEffort,
@@ -626,6 +627,8 @@ const App: React.FC = () => {
   );
   useOpenRouterCatalog(chatProvider === 'openrouter');
   const lastOpenRouterModel = useRef(openrouterModels[0]);
+  const [openAICompatibleReasoningEffort, setOpenAICompatibleReasoningEffort] =
+    useState<OpenAICompatibleLocalPreset['defaultReasoningEffort']>();
   const [openAICompatibleEndpoint, setOpenAICompatibleEndpoint] =
     useState<string>(OPENAI_COMPATIBLE_DEFAULT_ENDPOINT);
 
@@ -2107,6 +2110,9 @@ const App: React.FC = () => {
       }
     }
     if (chatProvider === 'openai-compatible') {
+      if (openAICompatibleReasoningEffort) {
+        providerOptions.reasoning_effort = openAICompatibleReasoningEffort;
+      }
       const trimmedEndpoint = openAICompatibleEndpoint.trim();
       if (!trimmedEndpoint) {
         alert(OPENAI_COMPATIBLE_ENDPOINT_REQUIRED_MESSAGE);
@@ -3695,6 +3701,8 @@ const App: React.FC = () => {
 
                   {chatProvider === 'openai-compatible' ? (
                     <LocalLlmSetup
+                      effort={openAICompatibleReasoningEffort}
+                      onEffortChange={setOpenAICompatibleReasoningEffort}
                       endpoint={openAICompatibleEndpoint}
                       onEndpointChange={setOpenAICompatibleEndpoint}
                       model={model}

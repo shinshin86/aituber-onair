@@ -373,6 +373,7 @@ export function SettingsPanel({
   updateLLMSystemPrompt,
   updateLLMApiKey,
   updateLLMEndpoint,
+  updateOpenAICompatibleReasoningEffort,
   updateXaiReasoningEffort,
   updateTTSEngine,
   updateTTSSpeaker,
@@ -1014,6 +1015,8 @@ export function SettingsPanel({
 
             {settings.llm.provider === 'openai-compatible' ? (
               <LocalLlmSetup
+                effort={settings.llm.openAICompatibleReasoningEffort}
+                onEffortChange={updateOpenAICompatibleReasoningEffort}
                 endpoint={endpointDraft}
                 onEndpointChange={setEndpointDraft}
                 onEndpointCommit={commitEndpoint}

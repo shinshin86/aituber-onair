@@ -24,6 +24,7 @@ let container: HTMLDivElement;
 let current: ReturnType<typeof useAituberCore>;
 let settingsHook: ReturnType<typeof useSettings>;
 const model = 'sample/hook-text:free';
+let expectedEndpoint: string;
 let models: string[];
 let sent: Record<string, unknown>[];
 let pendingGeneration: Promise<void> | undefined;
@@ -56,6 +57,7 @@ beforeEach(async () => {
       kizuna: { enabled: false },
     }),
   );
+  expectedEndpoint = 'https://openrouter.ai/api/v1/chat/completions';
   models = [model];
   sent = [];
   pendingGeneration = undefined;
@@ -75,7 +77,7 @@ beforeEach(async () => {
           })),
         });
       }
-      if (url !== 'https://openrouter.ai/api/v1/chat/completions') {
+      if (url !== expectedEndpoint) {
         throw new Error(`Unexpected network request blocked: ${url}`);
       }
       sent.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
@@ -99,6 +101,23 @@ afterEach(async () => {
   container.remove();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+it('sends explicit effort to a local server and omits it after clearing', async () => {
+  expectedEndpoint = 'http://localhost:9000/v1/chat/completions';
+  await act(async () => {
+    settingsHook.updateLLMProvider('openai-compatible');
+    settingsHook.updateLLMEndpoint('http://localhost:9000/v1');
+    settingsHook.updateOpenAICompatibleReasoningEffort('low');
+  });
+  await act(async () => current.processChat('First'));
+  expect(sent[0]).toHaveProperty('reasoning_effort', 'low');
+
+  await act(async () =>
+    settingsHook.updateOpenAICompatibleReasoningEffort(undefined),
+  );
+  await act(async () => current.processChat('Second'));
+  expect(sent[1]).not.toHaveProperty('reasoning_effort');
 });
 
 describe('avatar OpenRouter hooks', () => {

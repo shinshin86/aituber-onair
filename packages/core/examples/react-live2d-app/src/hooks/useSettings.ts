@@ -151,6 +151,7 @@ function getDefaultSettings(): AppSettings {
       model: 'gpt-5.6-luna',
       systemPrompt: DEFAULT_SYSTEM_PROMPT,
       endpoint: DEFAULT_OPENAI_COMPATIBLE_ENDPOINT,
+      openAICompatibleReasoningEffort: undefined,
       xaiReasoningEffort: 'none',
       apiKeys: {
         openai: '',
@@ -363,6 +364,11 @@ function loadSettings(): AppSettings {
         llm: {
           ...defaults.llm,
           ...saved.llm,
+          openAICompatibleReasoningEffort: (
+            ['low', 'medium', 'high', 'xhigh'] as const
+          ).find(
+            (effort) => effort === saved.llm?.openAICompatibleReasoningEffort,
+          ),
           model: migrateSavedLlmModel(
             saved.llm?.provider ?? defaults.llm.provider,
             saved.llm?.model ?? defaults.llm.model,
@@ -523,6 +529,18 @@ export function useSettings() {
             [provider as ApiKeyProvider]: key,
           },
         },
+      }));
+    },
+    [],
+  );
+
+  const updateOpenAICompatibleReasoningEffort = useCallback(
+    (
+      openAICompatibleReasoningEffort: AppSettings['llm']['openAICompatibleReasoningEffort'],
+    ) => {
+      setSettings((prev) => ({
+        ...prev,
+        llm: { ...prev.llm, openAICompatibleReasoningEffort },
       }));
     },
     [],
@@ -1551,6 +1569,7 @@ export function useSettings() {
     updateLLMSystemPrompt,
     updateLLMApiKey,
     updateLLMEndpoint,
+    updateOpenAICompatibleReasoningEffort,
     updateXaiReasoningEffort,
     updateTTSEngine,
     updateTTSSpeaker,

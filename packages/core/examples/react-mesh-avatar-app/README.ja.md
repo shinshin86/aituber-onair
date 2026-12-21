@@ -167,6 +167,11 @@ HTTPS または localhost で開き、マイクの使用を許可してくださ
 取得してモデルを選び、チャット前に **Test connection** を実行してください。
 詳しくは [ローカル LLM セットアップガイド](https://github.com/shinshin86/aituber-onair/blob/main/docs/local-llm.ja.md) を参照してください。
 
+**Reasoning effort** で推論の強度を選べます。**Not set** の場合は
+`reasoning_effort` を送信しません。Muse Inference を選ぶと `low` が入り、
+URL を編集しても値は変わりません。他のプリセットや **Custom** を選ぶと
+**Not set** に戻ります。
+
 ```bash
 # リポジトリのルートで、ローカルパッケージを先にビルド
 npm install

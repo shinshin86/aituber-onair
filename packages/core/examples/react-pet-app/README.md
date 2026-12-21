@@ -315,6 +315,11 @@ For `openai-compatible`, choose a local-server preset or enter an origin, a
 a model, and run **Test connection** before chatting. See the
 [Local LLM setup guide](https://github.com/shinshin86/aituber-onair/blob/main/docs/local-llm.md).
 
+Use **Reasoning effort** if your server supports it. **Not set** omits
+`reasoning_effort` from chat requests. Muse Inference selects `low`.
+Editing the URL keeps your choice. Selecting another preset or **Custom**
+resets it to **Not set**.
+
 For `OpenAI-Compatible TTS`, enter an origin, a `/v1` base URL, or a full
 `/audio/speech` URL. **Detect server** fills in the model and voice lists when
 the server provides them, and **Test speech** plays a short sample. See the
