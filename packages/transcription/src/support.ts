@@ -1,5 +1,9 @@
 import type { TranscriptionProviderName } from './types';
 
+export function isHaasProvider(provider: TranscriptionProviderName): boolean {
+  return provider === 'haas' || provider === 'local-haas';
+}
+
 interface TranscriptionNavigator extends Navigator {
   gpu?: unknown;
 }
@@ -47,14 +51,18 @@ export function isTranscriptionProviderSupported(
     );
   }
 
-  if (provider === 'local-whisper' || provider === 'local-haas') {
+  if (
+    provider === 'local-whisper' ||
+    provider === 'chibi-asr' ||
+    isHaasProvider(provider)
+  ) {
     return Boolean(
       browser.isSecureContext !== false &&
         browser.navigator?.mediaDevices?.getUserMedia &&
         (browser.AudioContext ?? browser.webkitAudioContext) &&
         browser.AudioWorkletNode &&
         browser.Worker &&
-        (provider === 'local-haas'
+        (provider !== 'local-whisper'
           ? typeof WebAssembly !== 'undefined' &&
             browser.fetch &&
             globalThis.crypto?.subtle

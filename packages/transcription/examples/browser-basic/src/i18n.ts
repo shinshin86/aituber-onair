@@ -32,7 +32,7 @@ const englishMessages = {
   displayLanguage: 'Language',
   heroTitle: 'Try microphone transcription',
   heroCopy:
-    'Transcribe microphone audio with Web Speech, OpenAI Realtime, Gemini Live, Local Whisper, Local Haas, or an OpenAI-compatible server. Results are not submitted as chat messages automatically.',
+    'Transcribe microphone audio with Web Speech, OpenAI Realtime, Gemini Live, Local Whisper, Haas, chibi-asr, or an OpenAI-compatible server. Results are not submitted as chat messages automatically.',
   sessionSettings: 'Transcription settings',
   checkingSupport: 'Checking availability',
   browserSupported: 'Available',
@@ -81,8 +81,13 @@ const englishMessages = {
     'Smart mode removes fillers and formats the result for readability.',
   geminiCost:
     'Gemini usage may be billed while transcription is running. A Live Transcribe connection is limited to 10 minutes.',
+  haasProvider: 'Haas · Japanese',
+  chibiProvider: 'chibi-asr · Japanese',
   haasNotice:
     'Japanese only. The first run downloads Haas-ja v1.5 Ternary (168.05 MiB) and the WASM runtime (23 MiB). Audio stays in this browser. Pause after speaking to see the result.',
+  chibiNotice:
+    'Experimental Japanese recognition. Audio stays on this device. The model downloads on first use. Pause after speaking to see the final text.',
+  chibiPrecision: 'Model precision',
   haasMode: 'Transcription mode',
   haasVerbatim: 'Verbatim · Keep fillers',
   haasIntended: 'Intended · Smooth out corrections',
@@ -176,7 +181,7 @@ const japaneseMessages: Messages = {
   displayLanguage: '表示言語',
   heroTitle: 'マイク文字起こしを試す',
   heroCopy:
-    'Web Speech、OpenAI Realtime、Gemini Live、Local Whisper、Local Haas、OpenAI 互換サーバーでマイク音声を文字起こしできます。結果がチャットへ自動送信されることはありません。',
+    'Web Speech、OpenAI Realtime、Gemini Live、Local Whisper、Haas、chibi-asr、OpenAI 互換サーバーでマイク音声を文字起こしできます。結果がチャットへ自動送信されることはありません。',
   sessionSettings: '文字起こし設定',
   checkingSupport: '利用可否を確認中',
   browserSupported: '利用可能',
@@ -224,8 +229,13 @@ const japaneseMessages: Messages = {
     'スマートモードでは、フィラーを除去して読みやすく整形します。',
   geminiCost:
     '文字起こし中はGeminiの利用料金が発生する場合があります。Live Transcribeの1接続は最大10分です。',
+  haasProvider: 'Haas · 日本語',
+  chibiProvider: 'chibi-asr · 日本語',
   haasNotice:
     '日本語専用です。初回に Haas-ja v1.5 三値版（168.05 MiB）と WASM（約23 MiB）をダウンロードします。音声はブラウザ内で処理し、話し終えると結果が表示されます。',
+  chibiNotice:
+    '日本語専用の試験機能です。初回にモデルをダウンロードし、音声は端末内で処理します。話し終えると結果が表示されます。',
+  chibiPrecision: 'モデルの量子化精度',
   haasMode: '文字起こしモード',
   haasVerbatim: '逐語（verbatim）・言いよどみも残す',
   haasIntended: '整文（intended）・言い直しを整理する',

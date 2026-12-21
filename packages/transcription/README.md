@@ -9,17 +9,22 @@ Provider-neutral microphone transcription for AITuber OnAir.
 > This package is an alpha release. Its public API may change before a stable
 > release.
 
+This package runs only in browsers. Provider names identify the model or
+service. A qualifier distinguishes a model from a cloud API with the same
+name. Currently only `local-whisper` needs one, to distinguish it from
+OpenAI's Whisper API.
+
 The package supports Web Speech, OpenAI Realtime transcription over browser
 WebRTC, Gemini Live transcription over browser WebSocket, local Whisper
-Tiny, Base, and Small inference through WebGPU, Japanese Local Haas inference
-through WebGPU or WASM, and OpenAI-compatible batch transcription servers.
+Tiny, Base, and Small inference through WebGPU, Japanese recognition with Haas
+(WebGPU or WASM) and chibi-asr (WASM), and OpenAI-compatible batch transcription servers.
 All providers emit the same per-utterance snapshot events. The public session
 API excludes file transcription, server WebSocket input, automatic chat
 submission and provider fallback.
 
 ## Browser example
 
-The package includes a framework-free browser example that exercises all six
+The package includes a framework-free browser example that exercises all seven
 providers without depending on AITuber OnAir Core:
 
 ```sh
@@ -35,7 +40,7 @@ npm -w @aituber-onair/transcription run example:dev
 ```
 
 Open the displayed localhost URL and grant microphone permission when starting
-a session. Web Speech, Local Whisper and Local Haas need no key. For OpenAI or Gemini,
+a session. Web Speech, Local Whisper, Haas and chibi-asr need no key. For OpenAI or Gemini,
 enter an end-user-owned API key in the page. The sample connects to the selected
 service directly from the browser, so avoid using it on a shared device. Local
 Whisper requires WebGPU; its first start downloads model/runtime assets and
@@ -71,11 +76,41 @@ await session.stop();
 await session.dispose();
 ```
 
-Only `local-whisper` and `local-haas` emit `onProgress` during initialization.
+The on-device models (`local-whisper`, `haas` and `chibi-asr`) report
+initialization progress through `onProgress`.
 
-### Local Haas (Japanese, experimental)
+### chibi-asr (Japanese only, experimental)
 
-Local Haas runs [Haas-ja v1.5 Ternary](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.5-Ternary-4bit)
+A Web Worker recognizes each utterance after a pause and returns only final
+text. Audio stays on the device. English words often appear in katakana.
+The first run downloads the selected weights (int8 by default, 30.0 MB, or
+int4, 18.0 MB). The runtime verifies the weights and uses Cache Storage
+when available. WebGPU is not required.
+
+```ts
+const session = createRealtimeTranscriptionSession({
+  provider: 'chibi-asr',
+  precision: 'int8', // or 'int4'
+  silenceDurationMs: 500,
+});
+session.onTranscript(({ text }) => console.log(text));
+await session.start();
+```
+
+If you serve worker assets separately, copy `dist/chibi-asr.worker.js` and
+both `dist/chibi_asr_bg-*.wasm` files into the same public directory without
+renaming them. Set `workerUrl` to the worker URL on your origin and serve
+WASM as `application/wasm`. The worker chooses the SIMD build at runtime.
+Include the [third-party notices](./THIRD_PARTY_NOTICES.md) and licenses.
+
+### Haas (Japanese, experimental)
+
+Use `haas` and `HaasTranscriptionOptions` for new code. The deprecated
+`local-haas` and `LocalHaasTranscriptionOptions` remain available.
+Sessions, errors and utterance ID prefixes preserve the provider name you
+pass. Both names use `local-haas.worker.js`.
+
+Haas runs [Haas-ja v1.5 Ternary](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.5-Ternary-4bit)
 in a browser worker. StudioYebisu created this unofficial ternary conversion
 of Third Intelligence's [Haas-ja-v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5).
 Both models and their upstream inference scripts are distributed under the
@@ -95,7 +130,7 @@ in both modes depending on the recording.
 import { createRealtimeTranscriptionSession } from '@aituber-onair/transcription';
 
 const session = createRealtimeTranscriptionSession({
-  provider: 'local-haas',
+  provider: 'haas',
   mode: 'verbatim',
   device: 'auto',
   silenceDurationMs: 500,
@@ -363,7 +398,7 @@ never trigger an authentication fallback.
 
 ## Provider differences
 
-| Capability | Web Speech | OpenAI Realtime | Gemini Live | Local Whisper | Local Haas | OpenAI-compatible |
+| Capability | Web Speech | OpenAI Realtime | Gemini Live | Local Whisper | Haas / chibi-asr | OpenAI-compatible |
 | --- | --- | --- | --- | --- | --- | --- |
 | Interim snapshots | Yes | Yes | Yes | No | No | No |
 | Multiple expected languages | No | Yes | Yes | No | No | No |
@@ -373,7 +408,7 @@ never trigger an authentication fallback.
 | Utterance boundary | Browser implementation | Browser audio-level detection | Gemini server VAD | Browser PCM/VAD | Browser PCM/VAD | Browser PCM/VAD |
 
 All providers require a supported browser and microphone permission. OpenAI
-WebRTC, Gemini Live, Local Whisper, Local Haas, and OpenAI-compatible servers also require
+WebRTC, Gemini Live, Local Whisper, Haas, chibi-asr, and OpenAI-compatible servers also require
 the Web Audio API and HTTPS or localhost; Gemini Live additionally requires WebSocket and Local Whisper
 requires WebGPU. OpenAI-compatible servers need AudioWorklet, fetch,
 FormData, and server CORS access; their browser capture does not need WebGPU.

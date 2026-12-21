@@ -2,6 +2,9 @@ export type TranscriptionProviderName =
   | 'web-speech'
   | 'openai-realtime'
   | 'gemini-live'
+  | 'chibi-asr'
+  | 'haas'
+  /** @deprecated Use 'haas'. */
   | 'local-haas'
   | 'local-whisper'
   | 'openai-compatible';
@@ -129,8 +132,8 @@ export interface GeminiLiveTranscriptionOptions {
   mode?: GeminiTranscriptionMode;
 }
 
-export interface LocalHaasTranscriptionOptions {
-  provider: 'local-haas';
+export interface HaasTranscriptionOptions {
+  provider: 'haas' | 'local-haas';
   /** Preserve speech as spoken (default) or smooth fillers and corrections. */
   mode?: 'verbatim' | 'intended';
   /** Prefer WebGPU when available (auto), or run on CPU only. */
@@ -138,6 +141,22 @@ export interface LocalHaasTranscriptionOptions {
   /** End-of-utterance silence. Default: 500 ms; minimum: 150 ms. */
   silenceDurationMs?: number;
   /** Override the URL of the packaged local-haas.worker.js module. */
+  workerUrl?: string | URL;
+}
+
+/** @deprecated Use HaasTranscriptionOptions with provider 'haas'. */
+export interface LocalHaasTranscriptionOptions
+  extends HaasTranscriptionOptions {
+  provider: 'local-haas';
+}
+
+export interface ChibiAsrTranscriptionOptions {
+  provider: 'chibi-asr';
+  /** Default: int8 (30.0 MB). Use int4 for a smaller download (18.0 MB). */
+  precision?: 'int8' | 'int4';
+  /** End-of-utterance silence. Default: 500 ms; minimum: 150 ms. */
+  silenceDurationMs?: number;
+  /** Override the URL of the packaged chibi-asr.worker.js module. */
   workerUrl?: string | URL;
 }
 
@@ -207,7 +226,8 @@ export type RealtimeTranscriptionOptions =
   | WebSpeechTranscriptionOptions
   | OpenAIRealtimeTranscriptionOptions
   | GeminiLiveTranscriptionOptions
-  | LocalHaasTranscriptionOptions
+  | HaasTranscriptionOptions
+  | ChibiAsrTranscriptionOptions
   | LocalWhisperTranscriptionOptions
   | OpenAICompatibleTranscriptionOptions;
 

@@ -1,6 +1,6 @@
 // Adapted from StudioYebisu's haas.py (Apache-2.0) for typed-array decoding.
 // See THIRD_PARTY_NOTICES.md for sources and changes.
-import type { LocalHaasTranscriptionOptions } from '../../types';
+import type { HaasTranscriptionOptions } from '../../types';
 import type { Weights } from './weights';
 
 const BLANK = 3072;
@@ -155,7 +155,7 @@ export function createDecoder(w: Weights) {
   const project = linear(w, 'joint.pred', true);
   const encode = linear(w, 'joint.enc', true);
   const joint = linear(w, 'joint.joint_net.2', true);
-  function predict(token: number, mode: LocalHaasTranscriptionOptions['mode']) {
+  function predict(token: number, mode: HaasTranscriptionOptions['mode']) {
     let x: Float32Array = embedding.subarray(token * 640, (token + 1) * 640);
     // Condition every prediction, including the initial blank, before KDA.
     if (mode === 'intended') x = x.map((value, i) => value + intended[i]);
@@ -166,7 +166,7 @@ export function createDecoder(w: Weights) {
   // Greedy TDT decoding. Blank tokens always advance the audio cursor.
   return (
     audio: Float32Array,
-    mode: LocalHaasTranscriptionOptions['mode'] = 'verbatim'
+    mode: HaasTranscriptionOptions['mode'] = 'verbatim'
   ) => {
     const ids: number[] = [];
     let pred = predict(BLANK, mode);

@@ -2,7 +2,7 @@
  * Includes a TypeScript adaptation of StudioYebisu's Haas-ja-v1.5-Ternary-4bit
  * inference scripts (Apache-2.0). See THIRD_PARTY_NOTICES.md and licenses/.
  */
-import type { LocalHaasTranscriptionOptions } from '../types';
+import type { HaasTranscriptionOptions } from '../types';
 import { env } from 'onnxruntime-web/webgpu';
 import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url';
 import type {
@@ -31,10 +31,8 @@ async function initialize(device: 'auto' | 'wasm' = 'auto') {
   const decode = createDecoder(weights);
   weights.release();
   send({ type: 'progress', progress: { phase: 'ready' } });
-  return async (
-    audio: Float32Array,
-    mode: LocalHaasTranscriptionOptions['mode']
-  ) => decode(await encode(audio), mode);
+  return async (audio: Float32Array, mode: HaasTranscriptionOptions['mode']) =>
+    decode(await encode(audio), mode);
 }
 
 let model: ReturnType<typeof initialize> | undefined;

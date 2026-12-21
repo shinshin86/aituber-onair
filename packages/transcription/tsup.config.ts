@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'tsup';
 
 const bundledWorkerPackages = [
@@ -9,6 +10,7 @@ const bundledWorkerPackages = [
   'onnx-proto',
   'protobufjs',
   'fft.js',
+  'chibi-runtime',
 ];
 
 export default defineConfig([
@@ -23,6 +25,7 @@ export default defineConfig([
   },
   {
     entry: {
+      'chibi-asr.worker': 'src/providers/chibi-asr.worker.ts',
       'local-haas.worker': 'src/providers/local-haas.worker.ts',
       'local-whisper.worker': 'src/providers/local-whisper.worker.ts',
     },
@@ -30,6 +33,38 @@ export default defineConfig([
     platform: 'browser',
     loader: { '.wasm': 'file' },
     noExternal: bundledWorkerPackages,
+    // esbuild handles file imports but leaves new URL literals untouched.
+    // Route both ASR variants (including wasm-bindgen fallbacks) through
+    // the file loader so their content hashes disambiguate the same basename.
+    esbuildPlugins: [
+      {
+        name: 'chibi-asr-wasm',
+        setup(build) {
+          build.onLoad(
+            { filter: /chibi-runtime[\\/].*[\\/](asr\.mjs|chibi_asr\.js)$/ },
+            ({ path }) => {
+              const imports: string[] = [];
+              const contents = readFileSync(path, 'utf8').replace(
+                /new URL\(["']([^"']*chibi_asr_bg\.wasm)["'], import\.meta\.url\)/g,
+                (_, file: string) => {
+                  const id = `wasmAsset${imports.length}`;
+                  const specifier = file.startsWith('.') ? file : `./${file}`;
+                  imports.push(`import ${id} from '${specifier}';`);
+                  return `new URL(${id}, import.meta.url)`;
+                }
+              );
+              if (path.endsWith('asr.mjs') && imports.length !== 2) {
+                throw new Error('Expected both chibi-asr WASM variants.');
+              }
+              return {
+                contents: [...imports, contents].join('\n'),
+                loader: 'js',
+              };
+            }
+          );
+        },
+      },
+    ],
     splitting: false,
     minify: true,
     dts: false,

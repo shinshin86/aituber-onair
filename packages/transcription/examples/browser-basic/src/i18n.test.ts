@@ -14,6 +14,16 @@ describe('browser example i18n', () => {
     expect(translate(lang, 'haasNotice')).toContain('168.05 MiB');
   });
 
+  it.each(['en', 'ja'] as const)(
+    'labels Japanese recognition in %s',
+    (lang) => {
+      expect(translate(lang, 'chibiProvider')).toContain('chibi-asr');
+      expect(translate(lang, 'haasProvider')).toMatch(/^Haas/);
+      expect(translate(lang, 'chibiPrecision')).toMatch(/precision|精度/);
+      expect(translate(lang, 'chibiNotice')).toMatch(/device|端末/);
+    }
+  );
+
   it('selects Japanese when any browser language is Japanese', () => {
     expect(detectDisplayLanguage(['en-US', 'ja-JP'])).toBe('ja');
     expect(detectDisplayLanguage(['en-US'])).toBe('en');

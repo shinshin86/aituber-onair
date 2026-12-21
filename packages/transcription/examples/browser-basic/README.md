@@ -19,7 +19,7 @@ You can also start it from the repository root:
 npm -w @aituber-onair/transcription run example:dev
 ```
 
-Web Speech, Local Whisper and Local Haas require no API key. To use OpenAI or Gemini, select
+Web Speech, Local Whisper, Haas and chibi-asr require no API key. To use OpenAI or Gemini, select
 the provider and enter an API key from your own account. The example connects
 to the selected service directly from the browser, so avoid using it on a
 shared device. Production Gemini integrations should use a backend-issued
@@ -34,9 +34,18 @@ hides the progress row when listening starts. Microphone audio stays in the
 browser. OpenAI and Gemini usage may incur charges while a session is
 listening. Gemini Live Transcribe connections are limited to 10 minutes.
 
-## Local Haas (Japanese)
+## chibi-asr (Japanese, experimental)
 
-Open `http://127.0.0.1:5174/?provider=local-haas`. Select **Auto** to prefer
+Open the example with `?provider=chibi-asr`. Select **int8** (default, 30.0 MB)
+or **int4** (18.0 MB). The browser downloads the selected model on first use.
+Audio stays on the device. English words often appear in katakana.
+Start the microphone and pause after speaking to see the final transcript,
+or use **Transcribe file** with a recording up to 30 seconds and 20 MiB.
+WebGPU is optional for Haas and unnecessary for chibi-asr.
+
+## Haas (Japanese)
+
+Open `http://127.0.0.1:5174/?provider=haas`. Select **Auto** to prefer
 WebGPU or **CPU (WASM)** to avoid GPU use. Click **Start transcription** and
 wait for microphone access and the listening indicator before speaking.
 Pause to finalize a turn. The first run downloads 168.05 MiB of Haas-ja v1.5 Ternary model
@@ -54,7 +63,7 @@ To test without a microphone, select a browser-decodable recording (up to
 same worker directly for files. The public session API accepts microphone
 input only.
 
-![Local Haas showing the Japanese transcript of a short recording](./local-haas.png)
+![Haas showing the Japanese transcript of a short recording](./local-haas.png)
 
 ## Local Whisper worker URL
 

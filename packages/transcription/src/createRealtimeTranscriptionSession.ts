@@ -20,6 +20,8 @@ export function createRealtimeTranscriptionSession(
       return new GeminiLiveTranscriptionSession(options);
     case 'openai-compatible':
       return new OpenAICompatibleTranscriptionSession(options);
+    case 'chibi-asr':
+    case 'haas':
     case 'local-haas':
     case 'local-whisper':
       return new LocalTranscriptionSession(options);
