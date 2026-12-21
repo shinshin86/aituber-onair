@@ -8,6 +8,7 @@ import {
 import { Provider } from '../App';
 import LocalLlmSetup from './LocalLlmSetup';
 import {
+  type OpenAICompatibleLocalPreset,
   OPENROUTER_DEPRECATED_MODELS,
   MODEL_OPENAI_GPT_LUNA_LATEST,
   MODEL_OPENAI_GPT_TERRA_LATEST,
@@ -286,6 +287,10 @@ interface ProviderSelectorProps {
   gpt5EndpointPreference?: 'chat' | 'responses' | 'auto';
   onGpt5EndpointPreferenceChange?: (
     preference: 'chat' | 'responses' | 'auto',
+  ) => void;
+  compatibleEffort?: OpenAICompatibleLocalPreset['defaultReasoningEffort'];
+  onCompatibleEffortChange?: (
+    effort: OpenAICompatibleLocalPreset['defaultReasoningEffort'],
   ) => void;
   openaiCompatibleEndpoint?: string;
   onOpenaiCompatibleEndpointChange?: (endpoint: string) => void;
@@ -1679,6 +1684,8 @@ export default function ProviderSelector({
   onVerbosityChange,
   gpt5EndpointPreference,
   onGpt5EndpointPreferenceChange,
+  compatibleEffort,
+  onCompatibleEffortChange,
   openaiCompatibleEndpoint,
   onOpenaiCompatibleEndpointChange,
   enableReasoningSummary,
@@ -2100,6 +2107,8 @@ export default function ProviderSelector({
 
           {provider === 'openai-compatible' && (
             <LocalLlmSetup
+              effort={compatibleEffort}
+              onEffortChange={onCompatibleEffortChange}
               endpoint={openaiCompatibleEndpoint || ''}
               onEndpointChange={(value) =>
                 onOpenaiCompatibleEndpointChange?.(value)

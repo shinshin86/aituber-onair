@@ -4,6 +4,7 @@ import {
   listOpenAICompatibleModels,
   resolveOpenAICompatibleEndpoint,
   testOpenAICompatibleConnection,
+  type OpenAICompatibleLocalPreset,
   type OpenAICompatibleLocalPresetId,
   type OpenAICompatibleEndpointError,
   type OpenAICompatibleConnectionResult,
@@ -14,7 +15,11 @@ const MANUAL_MODEL_OPTION = '__manual__';
 const guideUrl =
   'https://github.com/shinshin86/aituber-onair/blob/main/docs/local-llm.md';
 
+type Effort = OpenAICompatibleLocalPreset['defaultReasoningEffort'];
+
 interface LocalLlmSetupProps {
+  effort?: Effort;
+  onEffortChange?: (effort: Effort) => void;
   endpoint: string;
   onEndpointChange: (endpoint: string) => void;
   model: string;
@@ -36,6 +41,8 @@ type RequestState =
 export default function LocalLlmSetup({
   endpoint,
   onEndpointChange,
+  effort,
+  onEffortChange,
   model,
   onModelChange,
   apiKey,
@@ -171,6 +178,7 @@ export default function LocalLlmSetup({
               disabled={disabled}
               onClick={() => {
                 setPresetId(preset.id);
+                onEffortChange?.(preset.defaultReasoningEffort);
                 onEndpointChange(preset.baseUrl);
               }}
             >
@@ -183,6 +191,7 @@ export default function LocalLlmSetup({
             aria-pressed={!selectedPreset}
             disabled={disabled}
             onClick={() => {
+              onEffortChange?.(undefined);
               onEndpointChange('');
               endpointInputRef.current?.focus();
             }}
@@ -294,6 +303,25 @@ export default function LocalLlmSetup({
             ? 'Pick a model from your server, or choose Other to type an ID.'
             : 'Type the exact model ID, or fetch the list from your server.'}
         </span>
+      </div>
+
+      <div className="config-group">
+        <label htmlFor="openai-compatible-effort">Reasoning effort</label>
+        <select
+          id="openai-compatible-effort"
+          className="select-input"
+          value={effort ?? ''}
+          disabled={disabled}
+          onChange={(event) =>
+            onEffortChange?.((event.target.value || undefined) as Effort)
+          }
+        >
+          <option value="">Not set</option>
+          <option value="low">low</option>
+          <option value="medium">medium</option>
+          <option value="high">high</option>
+          <option value="xhigh">xhigh</option>
+        </select>
       </div>
 
       <div className="local-llm-actions">

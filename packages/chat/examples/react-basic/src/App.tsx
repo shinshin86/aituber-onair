@@ -33,6 +33,7 @@ import {
   normalizeDeepSeekReasoningEffort,
   normalizeOpenRouterReasoningEffort,
   resolveOpenAICompatibleEndpoint,
+  type OpenAICompatibleLocalPreset,
   type Message,
   type MessageWithVision,
   type ChatResponseLength,
@@ -173,6 +174,8 @@ function App() {
   const [gpt5EndpointPreference, setGpt5EndpointPreference] = useState<
     'chat' | 'responses' | 'auto' | undefined
   >();
+  const [compatibleEffort, setCompatibleEffort] =
+    useState<OpenAICompatibleLocalPreset['defaultReasoningEffort']>();
   const [openaiCompatibleEndpoint, setOpenaiCompatibleEndpoint] = useState(
     DEFAULT_OPENAI_COMPAT_ENDPOINT,
   );
@@ -334,6 +337,7 @@ function App() {
         }
 
         if (provider === 'openai-compatible') {
+          if (compatibleEffort) options.reasoning_effort = compatibleEffort;
           options.endpoint =
             resolvedOpenAICompatibleEndpoint?.chatCompletionsUrl;
         }
@@ -487,6 +491,7 @@ function App() {
     zaiReasoningEffort,
     verbosity,
     gpt5EndpointPreference,
+    compatibleEffort,
     resolvedOpenAICompatibleEndpoint,
     enableReasoningSummary,
     openrouterReasoningEffort,
@@ -823,6 +828,8 @@ function App() {
             onVerbosityChange={setVerbosity}
             gpt5EndpointPreference={gpt5EndpointPreference}
             onGpt5EndpointPreferenceChange={setGpt5EndpointPreference}
+            compatibleEffort={compatibleEffort}
+            onCompatibleEffortChange={setCompatibleEffort}
             openaiCompatibleEndpoint={openaiCompatibleEndpoint}
             onOpenaiCompatibleEndpointChange={setOpenaiCompatibleEndpoint}
             enableReasoningSummary={enableReasoningSummary}

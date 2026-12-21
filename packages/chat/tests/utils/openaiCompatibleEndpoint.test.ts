@@ -71,7 +71,21 @@ describe('resolveOpenAICompatibleEndpoint', () => {
       'llamaCpp',
       'vllm',
       'strata',
+      'museInference',
     ]);
+  });
+
+  it('sets a low effort and explains browser access for Muse Inference', () => {
+    const muse = OPENAI_COMPATIBLE_LOCAL_PRESETS.find(
+      (preset) => preset.id === 'museInference',
+    );
+    expect(muse).toMatchObject({
+      label: 'Muse Inference',
+      baseUrl: 'http://127.0.0.1:8000/v1',
+      docsUrl: 'https://dev.meta.ai/docs/muse-glimmer/muse-inference',
+      defaultReasoningEffort: 'low',
+      corsHint: expect.stringMatching(/reverse proxy.*CORS headers/),
+    });
   });
 
   it('distinguishes Strata from llama.cpp at the same default URL', () => {

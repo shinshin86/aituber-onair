@@ -1,5 +1,14 @@
 # @aituber-onair/chat
 
+## 0.81.0
+
+### Added
+
+- Add a Muse Inference preset for Muse Glimmer 1.5 and a Reasoning effort
+  selector to the Chat React example. The preset selects `low` for faster replies.
+- Forward explicit `reasoning_effort` values to OpenAI-compatible chat servers
+  and omit the field when unset.
+
 ## 0.80.0
 
 ### Added

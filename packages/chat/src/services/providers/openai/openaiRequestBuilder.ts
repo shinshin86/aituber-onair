@@ -111,6 +111,7 @@ export function buildOpenAIRequestBody({
     reasoning_effort = normalizeGPT62ReasoningEffort(reasoning_effort);
   }
   if (
+    provider !== 'openai-compatible' &&
     (model === MODEL_GPT_6_ASTRA ||
       (provider === 'openai' &&
         (model === MODEL_GPT_6_1_SOL || model === MODEL_GPT_6_3_ASTRA))) &&
@@ -249,7 +250,10 @@ export function buildOpenAIRequestBody({
     );
   }
 
-  if (provider === 'plamo' && reasoning_effort) {
+  if (
+    (provider === 'plamo' || provider === 'openai-compatible') &&
+    reasoning_effort
+  ) {
     body.reasoning_effort = reasoning_effort;
   }
 

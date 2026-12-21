@@ -397,6 +397,15 @@ async function chooseButton(selector: string, label: string) {
   expect(found!.getAttribute('aria-pressed')).toBe('true');
 }
 
+async function chooseLocalPreset(label: string) {
+  const button = [
+    ...container.querySelectorAll<HTMLButtonElement>(
+      '.local-llm-presets button',
+    ),
+  ].find((item) => item.textContent === label);
+  await act(async () => button!.click());
+}
+
 async function selectModel(model: ModelCase) {
   await chooseButton('.provider-item', model.provider);
   await chooseButton('.model-item', model.label);
@@ -685,18 +694,37 @@ describe('React sample model-to-transport flows (mock network only)', () => {
     },
   );
 
+  it('keeps preset effort across URL edits and omits it when cleared', async () => {
+    await chooseButton('.provider-item', 'OpenAI-Compatible');
+    const effort = '#openai-compatible-effort';
+    const base = 'http://localhost:9000/v1';
+    expect(element<HTMLSelectElement>(effort).value).toBe('');
+
+    await chooseLocalPreset('Muse Inference');
+    expect(element<HTMLSelectElement>(effort).value).toBe('low');
+    await change('#openai-compatible-endpoint', base);
+    expect(element<HTMLSelectElement>(effort).value).toBe('low');
+    await change('#openai-compatible-model', 'local-model');
+    await change('#api-key', FAKE_KEY);
+    await completeReply(base + '/chat/completions');
+    expect(requests[0].body.reasoning_effort).toBe('low');
+
+    await change(effort, '');
+    await completeReply(base + '/chat/completions');
+    expect(requests[1].body).not.toHaveProperty('reasoning_effort');
+
+    await change(effort, 'xhigh');
+    await chooseLocalPreset('Strata');
+    expect(element<HTMLSelectElement>(effort).value).toBe('');
+  });
+
   it('keeps same-URL local presets distinct until the endpoint changes', async () => {
     await chooseButton('.provider-item', 'OpenAI-Compatible');
     const active = () =>
       element('.local-llm-presets [aria-pressed="true"]').textContent;
     const endpoint = '#openai-compatible-endpoint';
     for (const label of ['llama.cpp', 'Strata', 'llama.cpp']) {
-      const button = [
-        ...container.querySelectorAll<HTMLButtonElement>(
-          '.local-llm-presets button',
-        ),
-      ].find((item) => item.textContent === label);
-      await act(async () => button!.click());
+      await chooseLocalPreset(label);
       expect(active()).toBe(label);
       expect(element<HTMLInputElement>(endpoint).value).toBe(
         'http://127.0.0.1:8080/v1',
