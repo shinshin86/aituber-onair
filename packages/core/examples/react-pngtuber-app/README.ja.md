@@ -178,7 +178,7 @@ Vite の development / preview proxy を使います。本番環境では API �
 
 - 聞き取り方: **一回だけ** は一度話すと送信して終わります。**継続して会話**
   は返答の生成と読み上げが終わると、また聞き取ります
-- **ブラウザ**（Web Speech API）、**Local Haas**、**Local Whisper**、**OpenAI**、
+- **ブラウザ**（Web Speech API）、**Haas**、**chibi-asr**、**Local Whisper**、**OpenAI**、
   **Gemini**、**ローカルサーバー（OpenAI 互換）** から選べます。
   `@aituber-onair/transcription` を使い、話し終えて確定した文をそのまま送信します
 - OpenAI と Gemini は LLM 設定と同じ API キーを使い、メニューからも入力できます。
@@ -191,15 +191,17 @@ Vite の development / preview proxy を使います。本番環境では API �
 
 ![マイクの設定で Local Haas を選んだ画面](./images/voice-input-guide.png)
 
-マイク横の `⌃` から次のどちらかを選びます。音声認識用の API キーや
+マイク横の `⌃` で次の3つから1つを選びます。音声認識用の API キーや
 ローカルサーバーは不要です。音声は端末内で処理し、確定した文章を
 チャットに送信します。チャットと読み上げには、それぞれの接続設定が必要です。
 
-- **Local Haas** は Haas-ja v1.5 三値版による日本語専用認識です。
+- **Haas** は Haas-ja v1.5 三値版による日本語専用認識です。
   言いよどみも残す **逐語（verbatim）**（初期設定）と、言い直しを整理する
   **整文（intended）** を選べます。自動モードでは WebGPU を優先し、
   使えない場合は WASM に切り替わります。GPU をアバターの描画に使いたいときは
   **CPU（WASM）** を選べます。初回はモデル約168 MiB と WASM 約23 MiB を取得します。
+- **chibi-asr** は日本語専用で、WebGPU がなくても使えます。初回に選んだモデルを
+  ダウンロードします。int8（初期設定、約30 MB）と int4（約18 MB）を選べます。
 - **Local Whisper** は WebGPU が必要です。初期設定は日本語です。
   ほかの言語で話すときは **自動判定（多言語）** を選んでください。
   モデルは Tiny（初期設定、約122 MB）、Base（約209 MB）、Small（約589 MB）から選べます。

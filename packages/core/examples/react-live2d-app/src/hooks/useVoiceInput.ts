@@ -190,7 +190,10 @@ export function useVoiceInput({
         sessionRef.current &&
         sessionServiceRef.current === target &&
         (target !== 'local' || sameLocalSettings) &&
-        (target !== 'local-haas' ||
+        (target !== 'chibi-asr' ||
+          sessionLocalRef.current?.chibiPrecision ===
+            localSettings.chibiPrecision) &&
+        (target !== 'haas' ||
           (sessionLocalRef.current?.haasDevice === localSettings.haasDevice &&
             sessionLocalRef.current?.haasMode === localSettings.haasMode)) &&
         (target !== 'local-whisper' ||

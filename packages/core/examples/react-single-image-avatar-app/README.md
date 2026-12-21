@@ -190,7 +190,7 @@ and service options. The choices are saved in the browser.
 - Listening mode: **一回だけ** (once) sends one utterance and stops.
   **継続して会話** (continuous) listens again after the reply has been generated
   and spoken
-- Service: **ブラウザ** (Web Speech API), **Local Haas**, **Local Whisper**, **OpenAI**, **Gemini**, or
+- Service: **ブラウザ** (Web Speech API), **Haas**, **chibi-asr**, **Local Whisper**, **OpenAI**, **Gemini**, or
   **ローカルサーバー（OpenAI 互換）** (local server). The example
   uses `@aituber-onair/transcription` and sends each confirmed utterance as a
   chat message
@@ -203,16 +203,19 @@ and service options. The choices are saved in the browser.
 
 ### Transcribe in the browser
 
-Open the `⌃` menu next to the microphone. Both options process audio on the
+Open the `⌃` menu next to the microphone. All three options process audio on the
 device without a transcription API key or server. The app sends the final
 text to the configured chat provider. Chat and speech synthesis still use
 their own settings.
 
-- **Local Haas** recognizes Japanese using Haas-ja v1.5 Ternary. Choose
+- **Haas** recognizes Japanese using Haas-ja v1.5 Ternary. Choose
   **逐語（verbatim）** (default) to keep fillers or **整文（intended）** to
   reduce fillers and false starts. Auto prefers WebGPU and falls back to WASM;
   choose **CPU（WASM）** to reserve the GPU for the avatar. The first run
   downloads about 168 MiB of model data and 23 MiB of WASM.
+- **chibi-asr** recognizes Japanese in the browser without WebGPU. The first
+  run downloads the selected model, int8 (default, about 30 MB) or int4
+  (about 18 MB).
 - **Local Whisper** requires WebGPU. It defaults to Japanese. For other
   languages, select **自動判定（多言語）** to detect the language automatically.
   Choose Tiny (default, about 122 MB), Base (209 MB), or Small (589 MB).
