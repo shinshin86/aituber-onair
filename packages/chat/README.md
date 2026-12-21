@@ -599,9 +599,13 @@ const connection = await testOpenAICompatibleConnection({
 ```
 
 `OPENAI_COMPATIBLE_LOCAL_PRESETS` contains default URLs for Ollama, LM Studio,
-llama.cpp, vLLM, and Strata. Strata and llama.cpp both default to
+llama.cpp, vLLM, Strata, and Muse Inference. Strata and llama.cpp both default to
 `http://127.0.0.1:8080/v1`. Model discovery uses `GET /models` without generating
 tokens. See the [local LLM guide](../../docs/local-llm.md) for setup and CORS.
+
+In the Chat React example, use **Reasoning effort** only if the server supports it. **Not set** omits `reasoning_effort` from chat requests. The Muse Inference preset selects `low` for faster replies from Muse Glimmer 1.5. Editing the URL preserves the setting. Choosing another preset resets it to **Not set**.
+
+The Muse Inference docs do not describe CORS settings, so for browser access, use a reverse proxy that adds CORS headers.
 
 `reasoning_effort` options differ per model:
 - `gpt-5.6` / `gpt-5.6-sol` / `gpt-5.6-terra` / `gpt-5.6-luna`:

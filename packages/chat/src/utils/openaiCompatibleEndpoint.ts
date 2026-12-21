@@ -4,7 +4,8 @@ export type OpenAICompatibleLocalPresetId =
   | 'lmStudio'
   | 'llamaCpp'
   | 'vllm'
-  | 'strata';
+  | 'strata'
+  | 'museInference';
 
 export interface OpenAICompatibleLocalPreset {
   id: OpenAICompatibleLocalPresetId;
@@ -12,6 +13,8 @@ export interface OpenAICompatibleLocalPreset {
   baseUrl: string;
   docsUrl: string;
   corsHint?: string;
+  /** Applied by UIs when the preset is selected. Servers without reasoning support leave it undefined. */
+  defaultReasoningEffort?: 'low' | 'medium' | 'high' | 'xhigh';
 }
 
 /** Default local URLs. Change the port when your server uses a custom one. */
@@ -57,6 +60,15 @@ export const OPENAI_COMPATIBLE_LOCAL_PRESETS: readonly OpenAICompatibleLocalPres
       docsUrl: 'https://github.com/Niko1221/Strata/blob/main/docs/AI_SETUP.md',
       corsHint:
         'Loopback origins are allowed by default. Add other origins to cors_origins or trusted_origins.',
+    },
+    {
+      id: 'museInference',
+      label: 'Muse Inference',
+      baseUrl: 'http://127.0.0.1:8000/v1',
+      docsUrl: 'https://dev.meta.ai/docs/muse-glimmer/muse-inference',
+      defaultReasoningEffort: 'low',
+      corsHint:
+        'The Muse Inference docs do not describe CORS settings, so for browser access, use a reverse proxy that adds CORS headers.',
     },
   ];
 

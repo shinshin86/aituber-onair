@@ -580,7 +580,11 @@ const connection = await testOpenAICompatibleConnection({
 // Pass endpoint.chatCompletionsUrl to the openai-compatible provider.
 ```
 
-`OPENAI_COMPATIBLE_LOCAL_PRESETS` には Ollama、LM Studio、llama.cpp、vLLM、Strata の標準 URL が入っています。Strata と llama.cpp の標準 URL はどちらも `http://127.0.0.1:8080/v1` です。モデル一覧は文章を生成せず `GET /models` で取得します。起動方法と CORS 設定は[ローカル LLM ガイド](../../docs/local-llm.ja.md)を参照してください。
+`OPENAI_COMPATIBLE_LOCAL_PRESETS` には Ollama、LM Studio、llama.cpp、vLLM、Strata、Muse Inference の標準 URL が入っています。Strata と llama.cpp の標準 URL はどちらも `http://127.0.0.1:8080/v1` です。モデル一覧は文章を生成せず `GET /models` で取得します。起動方法と CORS 設定は[ローカル LLM ガイド](../../docs/local-llm.ja.md)を参照してください。
+
+Chat の React サンプルでは、サーバーが対応している場合に **Reasoning effort** で推論の強度を選べます。**Not set** を選ぶと、リクエストに `reasoning_effort` を含めません。Muse Inference を選ぶと、Muse Glimmer 1.5 の応答を早めるために `low` が入ります。URL を編集しても設定は残ります。他のプリセットに切り替えると **Not set** に戻ります。
+
+Muse Inference の公式ドキュメントには CORS の設定方法が記載されていません。ブラウザからは、CORS ヘッダーを付けるリバースプロキシ経由で接続してください。
 
 `reasoning_effort` の選択肢はモデルによって異なります。
 - `gpt-5.6` / `gpt-5.6-sol` / `gpt-5.6-terra` / `gpt-5.6-luna`:

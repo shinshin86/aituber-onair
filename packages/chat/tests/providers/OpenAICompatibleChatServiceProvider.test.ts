@@ -65,6 +65,39 @@ describe('OpenAICompatibleChatServiceProvider', () => {
     expect((service as any).provider).toBe('openai-compatible');
   });
 
+  it.each([
+    ['local-model', undefined],
+    ['local-model', 'low'],
+    ['gpt-6-astra', undefined],
+  ] as const)(
+    'sends only explicit reasoning effort for %s (%s)',
+    async (model, effort) => {
+      const service = provider.createChatService({
+        endpoint: 'http://127.0.0.1:8000/v1/chat/completions',
+        model,
+        reasoning_effort: effort,
+      });
+      let body: Record<string, unknown> = {};
+      ChatServiceHttpClient.setFetch(async (_, init) => {
+        body = JSON.parse(String(init?.body));
+        throw new Error('request-captured');
+      });
+      try {
+        await expect(
+          service.chatOnce(
+            [{ role: 'user', content: 'hello' }],
+            false,
+            () => {},
+          ),
+        ).rejects.toThrow('request-captured');
+        if (effort) expect(body.reasoning_effort).toBe(effort);
+        else expect(body).not.toHaveProperty('reasoning_effort');
+      } finally {
+        ChatServiceHttpClient.setFetch((url, init) => fetch(url, init));
+      }
+    },
+  );
+
   it('should omit authorization header when apiKey is empty', async () => {
     const nativeFetch = (url: string, init?: RequestInit) => fetch(url, init);
     let headers: Record<string, unknown> = {};
