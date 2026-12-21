@@ -1,6 +1,6 @@
 # @aituber-onair/transcription
 
-## Unreleased
+## 0.0.7
 
 ### Added
 
