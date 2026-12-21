@@ -1,5 +1,14 @@
 # @aituber-onair/core
 
+## 0.26.44
+
+### Patch Changes
+
+- Update to Chat 0.81.0, which adds the Muse Inference preset for Muse Glimmer 1.5.
+- Add a Reasoning effort selector to the OpenAI-compatible settings in all
+  React examples. Muse Inference selects `low` for faster replies. Choosing
+  “Not set” omits `reasoning_effort` from chat requests.
+
 ## 0.26.43
 
 ### Patch Changes
