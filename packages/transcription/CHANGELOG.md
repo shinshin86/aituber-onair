@@ -1,5 +1,12 @@
 # @aituber-onair/transcription
 
+## 0.0.8
+
+### Fixed
+
+- Fixed clipped beginnings of browser microphone recordings when speech
+  starts quietly or with short pauses.
+
 ## 0.0.7
 
 ### Added

@@ -3,7 +3,8 @@ import { PcmTurnAssembler, type CapturedAudioTurn } from './PcmTurnAssembler';
 const TARGET_SAMPLE_RATE = 16_000;
 const RMS_THRESHOLD = 0.015;
 const MIN_SPEECH_DURATION_MS = 150;
-const PRE_ROLL_MS = 200;
+// Keep quiet or interrupted syllables while waiting for sustained speech.
+const PRE_ROLL_MS = 600;
 const MAX_UTTERANCE_MS = 30_000;
 const WORKLET_PROCESSOR_NAME = 'aituber-pcm-capture';
 

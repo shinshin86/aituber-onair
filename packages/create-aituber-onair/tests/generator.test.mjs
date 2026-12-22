@@ -74,7 +74,7 @@ test('generated templates use published dependency ranges', async () => {
     assert.equal(packageJson.dependencies['@aituber-onair/kizuna'], '^0.0.4');
     assert.equal(
       packageJson.dependencies['@aituber-onair/transcription'],
-      '^0.0.7',
+      '^0.0.8',
     );
   }
 });
