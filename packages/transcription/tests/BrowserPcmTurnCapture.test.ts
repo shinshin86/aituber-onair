@@ -6,7 +6,9 @@ class MockAudioNode {
 }
 
 class MockAudioWorkletNode extends MockAudioNode {
-  readonly port = { onmessage: null };
+  readonly port = {
+    onmessage: null as ((event: MessageEvent<Float32Array>) => void) | null,
+  };
 }
 
 class MockAudioContext {
@@ -53,6 +55,92 @@ describe('BrowserPcmTurnCapture', () => {
     vi.unstubAllGlobals();
     Reflect.deleteProperty(URL, 'createObjectURL');
     Reflect.deleteProperty(URL, 'revokeObjectURL');
+  });
+
+  const frameSamples = 1_536;
+
+  async function startCapture() {
+    const worklet = new MockAudioWorkletNode();
+    vi.stubGlobal(
+      'AudioWorkletNode',
+      vi.fn(() => worklet)
+    );
+    const turns: Float32Array[] = [];
+    const capture = new BrowserPcmTurnCapture(
+      { getTracks: () => [] } as unknown as MediaStream,
+      {
+        silenceDurationMs: 500,
+        onTurn: ({ audio }) => turns.push(audio),
+      }
+    );
+    await capture.start();
+
+    function feed(amplitude: number, frames: number) {
+      for (let i = 0; i < frames; i++) {
+        const data = new Float32Array(frameSamples).fill(amplitude);
+        worklet.port.onmessage?.(new MessageEvent('message', { data }));
+      }
+    }
+    return { capture, feed, turns };
+  }
+
+  it('keeps the entire first sound across gaps before sustained speech', async () => {
+    const { capture, feed, turns } = await startCapture();
+
+    feed(0.125, 4);
+    feed(0, 3);
+    feed(0.25, 4);
+    feed(0, 1);
+    feed(0.5, 6);
+    feed(0, 16);
+
+    expect(turns).toHaveLength(1);
+    expect(turns[0].findIndex((sample) => sample !== 0.125)).toBe(
+      4 * frameSamples
+    );
+    expect(turns[0][7 * frameSamples]).toBe(0.25);
+    expect(turns[0][12 * frameSamples]).toBe(0.5);
+    await capture.stop();
+  });
+
+  it('keeps the quiet onset before louder speech', async () => {
+    const { capture, feed, turns } = await startCapture();
+
+    feed(0.01, 13);
+    feed(0.5, 6);
+    feed(0, 16);
+
+    expect(turns).toHaveLength(1);
+    expect(turns[0].findIndex((sample) => sample !== Math.fround(0.01))).toBe(
+      13 * frameSamples
+    );
+    expect(turns[0][13 * frameSamples]).toBe(0.5);
+    await capture.stop();
+  });
+
+  it('does not repeat the previous utterance after a 576ms pause', async () => {
+    const { capture, feed, turns } = await startCapture();
+
+    feed(0.125, 6);
+    feed(0, 18);
+    feed(0.5, 6);
+    feed(0, 16);
+
+    expect(turns).toHaveLength(2);
+    expect(turns[0].includes(0.125)).toBe(true);
+    expect(turns[1].includes(0.5)).toBe(true);
+    expect(turns[1].includes(0.125)).toBe(false);
+    await capture.stop();
+  });
+
+  it('ignores an isolated 128ms noise burst', async () => {
+    const { capture, feed, turns } = await startCapture();
+
+    feed(0.25, 4);
+    feed(0, 16);
+    await capture.stop();
+
+    expect(turns).toHaveLength(0);
   });
 
   it('batches 128-frame worklet blocks into approximately 32ms messages', async () => {
