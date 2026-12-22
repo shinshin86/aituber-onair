@@ -1,5 +1,22 @@
 # create-aituber-onair
 
+## 0.3.2
+
+### Patch Changes
+
+- Updated generated starter templates to depend on
+  `@aituber-onair/core@^0.26.45`,
+  `@aituber-onair/transcription@^0.0.8`,
+  `@aituber-onair/manneri@^0.5.0`, and
+  `@aituber-onair/comment-intelligence@^0.0.10`.
+- Added three voice input options that recognize speech on the device:
+  `chibi-asr`, Haas, and Local Whisper. Voice input also no longer clips the
+  start of quiet speech.
+- Starters now include the current Core example features, including the
+  chibi-tts voice engine, Claude Opus 5.6 and Sonnet 5.6, and the Muse
+  Inference preset with a reasoning effort setting for OpenAI-compatible
+  servers.
+
 ## 0.3.1
 
 ### Patch Changes
