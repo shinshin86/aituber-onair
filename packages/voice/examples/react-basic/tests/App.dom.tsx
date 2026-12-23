@@ -345,6 +345,64 @@ describe('AssemblyAI TTS 1.1 model and voice selection', () => {
   });
 });
 
+describe('New OpenRouter MP3 model selections', () => {
+  it.each([
+    ['mistralai/voxtral-mini-tts-3-1', 'voice_3133', 'こんにちは', 'Haruto'],
+    ['inworld/inworld-tts-2', 'Aanya', 'Hello', 'No separate Inworld API key'],
+    [
+      'inworld/inworld-tts-2-flash',
+      'Aanya',
+      'Hello',
+      'No separate Inworld API key',
+    ],
+    ['resembleai/chatterbox-turbo', 'default', 'Hello', 'English only'],
+  ])(
+    'fetches %s voices and plays MP3 only after explicit selection',
+    async (model, voice, message, helper) => {
+      await change('engine', 'openRouter');
+      await change('apiKey', 'fake-key');
+      await change('openRouterModel', model);
+      expect(container.textContent).toContain(helper);
+      expect(field('speaker').value).toBe('');
+      expect(button(speakButton).disabled).toBe(true);
+      routes.set(modelsRoute, () =>
+        jsonResponse({
+          data: [
+            { id: 'elevenlabs/eleven-v4', supported_voices: ['george'] },
+            { id: model, supported_voices: [voice] },
+          ],
+        }),
+      );
+      await click(openRouterListButton);
+      const speaker = field('speaker') as HTMLSelectElement;
+      expect(Array.from(speaker.options).map((option) => option.value)).toEqual(
+        ['', voice],
+      );
+      expect(speaker.value).toBe('');
+      expect(button(speakButton).disabled).toBe(true);
+      if (model === 'mistralai/voxtral-mini-tts-3-1') {
+        expect(speaker.options[1].label).toBe('Haruto (Japanese, voice_3133)');
+      }
+      await change('speaker', voice);
+      await change('text', message);
+      routes.set('POST https://openrouter.ai/api/v1/audio/speech', (init) => {
+        expect(JSON.parse(init.body as string)).toEqual({
+          model,
+          voice,
+          input: message,
+          response_format: 'mp3',
+        });
+        return audioResponse();
+      });
+      await click(speakButton);
+      expect(audio.played).toHaveBeenCalledWith(mp3Bytes);
+      await change('openRouterModel', 'microsoft/mai-voice-2.1');
+      expect(speaker.value).toBe('');
+      expect(button(speakButton).disabled).toBe(true);
+    },
+  );
+});
+
 describe('Voxtral voice selection', () => {
   it('offers Haruto by name only when the selected catalog includes his voice ID', async () => {
     const model = 'mistralai/voxtral-mini-tts-3-0';
@@ -1188,6 +1246,10 @@ describe('OpenRouter public-preview model flow with offline fixtures', () => {
       'elevenlabs/eleven-v4-turbo',
       'qwen/qwen3-tts-1.7b',
       'mistralai/voxtral-mini-tts-3-0',
+      'mistralai/voxtral-mini-tts-3-1',
+      'inworld/inworld-tts-2',
+      'inworld/inworld-tts-2-flash',
+      'resembleai/chatterbox-turbo',
       'assemblyai/assemblyai-tts-1-1',
     ]);
 

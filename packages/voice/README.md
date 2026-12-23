@@ -210,6 +210,23 @@ Set `speaker` to a preset ID such as `voice_3133` (Haruto, Japanese), a catalog
 slug such as `en_paul_neutral`, or the ID returned by Mistral for a saved voice.
 The engine requests MP3 and omits the speed parameter. [OpenRouter model parameters](https://openrouter.ai/api/v1/audio/speech/models/mistralai/voxtral-mini-tts-3-0) · [Mistral voice list](https://docs.mistral.ai/studio/audio/text-to-speech/voices)
 
+The following models are additional explicit one-shot MP3 options. Use only a
+voice ID listed for the selected model and fetch its own catalog with
+`getVoiceEngineVoiceList('openRouter', { openRouterModel })`.
+
+| Model | `openRouterModel` | Example catalog voice |
+| --- | --- | --- |
+| [Voxtral Mini TTS 3.1](https://openrouter.ai/mistralai/voxtral-mini-tts-3-1) (public preview) | `mistralai/voxtral-mini-tts-3-1` | `voice_3133` (Haruto, Japanese) |
+| [Inworld TTS-2](https://openrouter.ai/inworld/inworld-tts-2) | `inworld/inworld-tts-2` | `Aanya` |
+| [Inworld TTS-2 Flash](https://openrouter.ai/inworld/inworld-tts-2-flash) | `inworld/inworld-tts-2-flash` | `Aanya` |
+| [Chatterbox Turbo](https://openrouter.ai/resembleai/chatterbox-turbo) (English only) | `resembleai/chatterbox-turbo` | `default` |
+
+The selected model and a voice remain mandatory, even for Chatterbox Turbo's
+single published voice. OpenRouter credentials are sufficient; the native
+Inworld engine remains separate. The integration does not expose speed,
+instructions, emotion controls, reference audio, cloning, or realtime
+playback. Choose text appropriate to the selected voice.
+
 [AssemblyAI TTS 1.1](https://openrouter.ai/assemblyai/assemblyai-tts-1-1/)
 (`assemblyai/assemblyai-tts-1-1`) is an explicit one-shot MP3 option. Use an
 `aai-...` voice slug from the model’s OpenRouter catalog, such as

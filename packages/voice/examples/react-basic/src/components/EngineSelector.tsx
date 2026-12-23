@@ -137,7 +137,8 @@ export function EngineSelector({
             </option>
             {speakerOptions.map((option) => (
               <option key={option.id} value={option.id}>
-                {openRouterModel === 'mistralai/voxtral-mini-tts-3-0' &&
+                {(openRouterModel === 'mistralai/voxtral-mini-tts-3-0' ||
+                  openRouterModel === 'mistralai/voxtral-mini-tts-3-1') &&
                 option.id === 'voice_3133'
                   ? 'Haruto (Japanese, voice_3133)'
                   : option.label}
@@ -813,6 +814,16 @@ export function EngineSelector({
             <option value="mistralai/voxtral-mini-tts-3-0">
               Voxtral TTS 3
             </option>
+            <option value="mistralai/voxtral-mini-tts-3-1">
+              Voxtral Mini TTS 3.1 (Public preview)
+            </option>
+            <option value="inworld/inworld-tts-2">Inworld TTS-2</option>
+            <option value="inworld/inworld-tts-2-flash">
+              Inworld TTS-2 Flash
+            </option>
+            <option value="resembleai/chatterbox-turbo">
+              Chatterbox Turbo (English)
+            </option>
             <option value="assemblyai/assemblyai-tts-1-1">
               AssemblyAI TTS 1.1
             </option>
@@ -821,6 +832,23 @@ export function EngineSelector({
             <p className="helper-text">
               Fetch model voices and choose Haruto for Japanese speech. Audio is
               returned as MP3.
+            </p>
+          ) : openRouterModel === 'mistralai/voxtral-mini-tts-3-1' ? (
+            <p className="helper-text">
+              Public preview: fetch this model's voices and select Haruto if
+              available for Japanese speech. One-shot MP3; no speed,
+              instructions, or voice cloning controls.
+            </p>
+          ) : openRouterModel.startsWith('inworld/') ? (
+            <p className="helper-text">
+              One-shot MP3 using this model's catalog voices. Speed,
+              instructions, voice cloning, and realtime playback are not
+              exposed. No separate Inworld API key is needed.
+            </p>
+          ) : openRouterModel === 'resembleai/chatterbox-turbo' ? (
+            <p className="helper-text">
+              English only. Fetch model voices and select the published default
+              voice explicitly for one-shot MP3. Reference audio is not exposed.
             </p>
           ) : openRouterModel === 'qwen/qwen3-tts-1.7b' ? (
             <p className="helper-text">

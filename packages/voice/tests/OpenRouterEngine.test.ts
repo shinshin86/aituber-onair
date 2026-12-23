@@ -150,6 +150,70 @@ describe('OpenRouterEngine', () => {
     },
   );
 
+  it.each([
+    ['mistralai/voxtral-mini-tts-3-1', 'voice_3133', 'こんにちは'],
+    ['inworld/inworld-tts-2', 'Aanya', 'Hello'],
+    ['inworld/inworld-tts-2-flash', 'Aanya', 'Hello'],
+    ['resembleai/chatterbox-turbo', 'default', 'Hello'],
+  ] as const)(
+    'requests only documented MP3 fields for %s and validates the response',
+    async (model, voice, message) => {
+      const mp3 = Uint8Array.of(73, 68, 51, 1, 2).buffer;
+      const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+        ok: true,
+        status: 200,
+        headers: new Headers({ 'content-type': 'audio/mpeg' }),
+        arrayBuffer: async () => mp3,
+      } as Response);
+      const engine = createEngine(model);
+      for (const invalid of ['', 'bad id', 'voice:other', cases[0][1]]) {
+        await expect(
+          engine.fetchAudio(talk, invalid, 'key'),
+        ).rejects.toMatchObject({
+          kind: 'configuration',
+        });
+      }
+      if (model === 'resembleai/chatterbox-turbo') {
+        await expect(
+          engine.fetchAudio(talk, 'Aanya', 'key'),
+        ).rejects.toMatchObject({
+          kind: 'configuration',
+        });
+      }
+      expect(fetchMock).not.toHaveBeenCalled();
+      await expect(
+        engine.fetchAudio({ message, style: 'happy' }, voice, 'key'),
+      ).resolves.toBe(mp3);
+      expect(fetchMock).toHaveBeenCalledWith(
+        OPENROUTER_TTS_API_URL,
+        expect.objectContaining({
+          method: 'POST',
+          headers: {
+            Authorization: 'Bearer key',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model,
+            input: message,
+            voice,
+            response_format: 'mp3',
+          }),
+        }),
+      );
+      fetchMock.mockResolvedValue({
+        ok: true,
+        status: 200,
+        headers: new Headers({ 'content-type': 'audio/pcm' }),
+        arrayBuffer: async () => mp3,
+      } as Response);
+      await expect(engine.fetchAudio(talk, voice, 'key')).rejects.toMatchObject(
+        {
+          kind: 'api',
+        },
+      );
+    },
+  );
+
   it('requests raw MP3 using an explicit AssemblyAI catalog voice', async () => {
     const mp3 = Uint8Array.of(73, 68, 51, 1, 2).buffer;
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({

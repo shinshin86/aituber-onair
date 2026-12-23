@@ -226,6 +226,14 @@ For Japanese speech with Voxtral TTS 3, choose **Voxtral TTS 3**
 **Fetch model voices**, and select **Haruto (Japanese, voice_3133)**. Enter
 Japanese text and click **Speak** for MP3 playback.
 
+The explicit **Voxtral Mini TTS 3.1** (public preview), **Inworld TTS-2**,
+**Inworld TTS-2 Flash**, and **Chatterbox Turbo (English)** options also use
+one-shot MP3 playback. Fetch voices for the exact model, then select a voice:
+Haruto (`voice_3133`) for Voxtral 3.1 Japanese speech if present, a suitable
+Inworld voice (for example `Aanya`), or the explicit `default` voice for
+English-only Chatterbox Turbo. No separate provider key, speed, instructions,
+cloning, reference audio, or realtime controls are required or exposed.
+
 For **AssemblyAI TTS 1.1** (`assemblyai/assemblyai-tts-1-1`), enter your
 OpenRouter API key, click **Fetch model voices**, and choose a voice from the
 selected model’s catalog. Any catalog voice can speak the model’s 25 supported
