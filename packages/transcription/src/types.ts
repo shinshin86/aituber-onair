@@ -263,7 +263,15 @@ export interface OpenAICompatibleTranscriberOptions
       };
 }
 
+export interface HaasTranscriberOptions
+  extends Omit<HaasTranscriptionOptions, 'silenceDurationMs'> {
+  provider: 'haas';
+  /** Node only. Set false to skip the on-disk model cache. */
+  cacheDir?: string | false;
+}
+
 export type TranscriberOptions =
+  | HaasTranscriberOptions
   | ChibiAsrTranscriberOptions
   | OpenAICompatibleTranscriberOptions;
 

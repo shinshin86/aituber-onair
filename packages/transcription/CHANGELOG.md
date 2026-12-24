@@ -1,5 +1,14 @@
 # @aituber-onair/transcription
 
+## 0.0.10
+
+### Added
+
+- Added `haas` to `createTranscriber()` in browsers and Node.js 18+.
+  Node.js runs on the CPU and needs the optional `onnxruntime-node` peer
+  dependency. The verified model is cached on disk, like `chibi-asr`.
+- Added Haas to the Node.js WAV transcription example.
+
 ## 0.0.9
 
 ### Added

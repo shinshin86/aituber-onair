@@ -16,13 +16,36 @@ const bundledWorkerPackages = [
 export default defineConfig([
   {
     entry: ['src/index.ts', 'src/node.ts'],
-    external: ['./chibi-node.js'],
+    external: ['./chibi-node.js', './haas-node.js', 'onnxruntime-node'],
     splitting: false,
     format: ['esm', 'cjs'],
     dts: true,
     sourcemap: true,
     clean: true,
     shims: true,
+    outDir: 'dist',
+  },
+  {
+    entry: ['src/haas-node.ts'],
+    format: ['esm'],
+    platform: 'node',
+    external: ['onnxruntime-node'],
+    noExternal: ['onnx-proto', 'protobufjs', 'fft.js'],
+    esbuildPlugins: [
+      {
+        name: 'native-onnx',
+        setup(build) {
+          build.onResolve({ filter: /^onnxruntime-web\/webgpu$/ }, () => ({
+            path: 'onnxruntime-node',
+            external: true,
+          }));
+        },
+      },
+    ],
+    banner: {
+      js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);",
+    },
+    minify: true,
     outDir: 'dist',
   },
   {

@@ -17,10 +17,47 @@ function value(name: string, shape: Shape, elemType = FLOAT) {
   return { name, type: { tensorType: { elemType, shape: { dim } } } };
 }
 
+type CompileGraph = (
+  bytes: Uint8Array,
+  output: string
+) => Promise<(feeds: Feeds) => Promise<Tensor>>;
+
+export function browserCompiler(preferGPU: boolean): CompileGraph {
+  return async (bytes, output) => {
+    const cpu = () =>
+      InferenceSession.create(bytes, { executionProviders: ['wasm'] });
+    let gpu = preferGPU;
+    let session: InferenceSession;
+    try {
+      session = gpu
+        ? await InferenceSession.create(bytes, {
+            executionProviders: ['webgpu', 'wasm'],
+          })
+        : await cpu();
+    } catch (error) {
+      if (!gpu) throw error;
+      gpu = false;
+      session = await cpu();
+    }
+    return async (feeds: Feeds) => {
+      try {
+        return (await session.run(feeds))[output] as Tensor;
+      } catch (error) {
+        // Some adapters reject a shader only when it is first dispatched.
+        if (!gpu) throw error;
+        gpu = false;
+        await session.release().catch(() => undefined);
+        session = await cpu();
+        return (await session.run(feeds))[output] as Tensor;
+      }
+    };
+  };
+}
+
 // Only the graph topology is serialized. Passing weights as feeds allows all
 // 24 FastConformer layers to share a session and the same WASM scratch space.
 class Graph {
-  constructor(private readonly preferGPU: boolean) {}
+  constructor(private readonly compileGraph: CompileGraph) {}
   private readonly inputs: onnx.IValueInfoProto[] = [];
   private readonly nodes: onnx.INodeProto[] = [];
   private readonly constants: onnx.ITensorProto[] = [];
@@ -58,7 +95,7 @@ class Graph {
     });
     return output;
   }
-  async compile(output: string) {
+  compile(output: string) {
     const bytes = onnx.ModelProto.encode({
       irVersion: 9,
       opsetImport: [
@@ -73,38 +110,12 @@ class Graph {
         node: this.nodes,
       },
     }).finish();
-    const cpu = () =>
-      InferenceSession.create(bytes, { executionProviders: ['wasm'] });
-    let gpu = this.preferGPU;
-    let session: InferenceSession;
-    try {
-      session = gpu
-        ? await InferenceSession.create(bytes, {
-            executionProviders: ['webgpu', 'wasm'],
-          })
-        : await cpu();
-    } catch (error) {
-      if (!gpu) throw error;
-      gpu = false;
-      session = await cpu();
-    }
-    return async (feeds: Feeds) => {
-      try {
-        return (await session.run(feeds))[output] as Tensor;
-      } catch (error) {
-        // Some adapters reject a shader only when it is first dispatched.
-        if (!gpu) throw error;
-        gpu = false;
-        await session.release().catch(() => undefined);
-        session = await cpu();
-        return (await session.run(feeds))[output] as Tensor;
-      }
-    };
+    return this.compileGraph(bytes, output);
   }
 }
 
-async function subsampler(w: Weights, preferGPU: boolean) {
-  const g = new Graph(preferGPU);
+async function subsampler(w: Weights, compileGraph: CompileGraph) {
+  const g = new Graph(compileGraph);
   const feeds: Feeds = {};
   function weight(name: string, shape: number[]) {
     feeds[name] = new Tensor(
@@ -148,8 +159,8 @@ async function subsampler(w: Weights, preferGPU: boolean) {
   };
 }
 
-async function encoderBlock(preferGPU: boolean) {
-  const g = new Graph(preferGPU);
+async function encoderBlock(compileGraph: CompileGraph) {
+  const g = new Graph(compileGraph);
   const binders: ((feeds: Feeds, w: Weights, prefix: string) => void)[] = [];
   function weight(name: string, shape: number[]) {
     binders.push((feeds, w, prefix) => {
@@ -275,9 +286,9 @@ async function encoderBlock(preferGPU: boolean) {
   };
 }
 
-export async function createEncoder(w: Weights, preferGPU: boolean) {
-  const frontend = await subsampler(w, preferGPU);
-  const block = await encoderBlock(preferGPU);
+export async function createEncoder(w: Weights, compileGraph: CompileGraph) {
+  const frontend = await subsampler(w, compileGraph);
+  const block = await encoderBlock(compileGraph);
   // Offline v1.5 uses full attention and skips FiLM without a speaker vector.
   // The transcription mode only affects the prediction network.
   const layers = Array.from({ length: 24 }, (_, i) => block.bind(w, i));

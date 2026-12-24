@@ -9,18 +9,29 @@ import type {
   TranscriptionProgress,
 } from './types';
 
-type NodeLoader = typeof import('./chibi-node').loadNodeRecognizer;
+type NodeLoader = (
+  options: Exclude<TranscriberOptions, { provider: 'openai-compatible' }>,
+  progress: (event: TranscriptionProgress) => void
+) => Promise<
+  ((audio: Float32Array) => string | Promise<string>) & {
+    free(): void | Promise<void>;
+  }
+>;
 
 export function makeTranscriber(
   options: TranscriberOptions,
   loadNode?: NodeLoader
 ): Transcriber {
   const provider = options?.provider;
-  if (provider !== 'chibi-asr' && provider !== 'openai-compatible')
+  if (
+    provider !== 'haas' &&
+    provider !== 'chibi-asr' &&
+    provider !== 'openai-compatible'
+  )
     throw new TranscriptionSessionError(
       'invalid-configuration',
       provider,
-      'createTranscriber supports only chibi-asr and openai-compatible.'
+      'createTranscriber supports only haas, chibi-asr and openai-compatible.'
     );
   if (
     options.provider === 'chibi-asr' &&
@@ -34,8 +45,33 @@ export function makeTranscriber(
       'Chibi ASR precision must be int8 or int4.'
     );
 
-  const chibi = options.provider === 'chibi-asr' ? { ...options } : undefined;
-  const model = chibiModel(chibi?.precision);
+  if (options.provider === 'haas') {
+    if (
+      options.mode !== undefined &&
+      options.mode !== 'verbatim' &&
+      options.mode !== 'intended'
+    )
+      throw new TranscriptionSessionError(
+        'invalid-configuration',
+        provider,
+        'Haas mode must be verbatim or intended.'
+      );
+    if (
+      options.device !== undefined &&
+      options.device !== 'auto' &&
+      options.device !== 'wasm'
+    )
+      throw new TranscriptionSessionError(
+        'invalid-configuration',
+        provider,
+        'Haas device must be auto or wasm.'
+      );
+  }
+  const local =
+    options.provider === 'openai-compatible' ? undefined : { ...options };
+  const haas = local?.provider === 'haas' ? local : undefined;
+  const model =
+    local?.provider === 'chibi-asr' ? chibiModel(local.precision) : 'haas-ja';
   const request =
     options.provider === 'openai-compatible'
       ? new OpenAICompatibleRequest(
@@ -86,9 +122,9 @@ export function makeTranscriber(
   }
 
   async function load() {
-    if (!chibi || recognize) return;
+    if (!local || recognize) return;
     if (loadNode) {
-      recognize = await loadNode(model, progress, chibi.cacheDir);
+      recognize = await loadNode(local, progress);
       return;
     }
     if (worker && !worker.hasFailed) return;
@@ -97,15 +133,23 @@ export function makeTranscriber(
       throw new TranscriptionSessionError(
         'unsupported-provider',
         provider,
-        'chibi-asr requires Web Workers.'
+        `${provider} requires Web Workers.`
       );
     worker = new LocalWorkerClient(
-      chibi.workerUrl ??
-        new URL(/* @vite-ignore */ './chibi-asr.worker.js', import.meta.url)
+      local.workerUrl ??
+        (haas
+          ? new URL(
+              /* @vite-ignore */ './local-haas.worker.js',
+              import.meta.url
+            )
+          : new URL(
+              /* @vite-ignore */ './chibi-asr.worker.js',
+              import.meta.url
+            ))
     );
     worker.onProgress(progress);
     try {
-      await worker.load(model);
+      await worker.load(model, haas ? (haas.device ?? 'auto') : undefined);
     } catch (cause) {
       worker.dispose();
       worker = undefined;
@@ -153,22 +197,24 @@ export function makeTranscriber(
         if (request) return { text: await request.transcribe(audio) };
         await load();
         if (disposing) throw disposed;
-        if (recognize) return { text: recognize(audio) };
+        if (recognize) return { text: await recognize(audio) };
         if (!worker) throw disposed;
         return {
           text: await worker.transcribe({
             model,
             audio,
+            ...(haas ? { mode: haas.mode ?? 'verbatim' } : {}),
           }),
         };
       });
     },
     dispose() {
       if (!disposing) {
-        disposing = queue.then(() => {
-          recognize?.free();
+        disposing = queue.then(async () => {
+          const current = recognize;
           recognize = undefined;
           worker = undefined;
+          await current?.free();
         });
         listeners.clear();
         for (const reject of pending) reject(disposed);

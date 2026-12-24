@@ -26,9 +26,10 @@ submission and provider fallback.
 
 | Provider | Browser microphone (`createRealtimeTranscriptionSession`) | Browser PCM (`createTranscriber`) | Node.js PCM (`createTranscriber`) |
 | --- | --- | --- | --- |
+| `haas` | Yes | Yes | Node.js 18+ with `onnxruntime-node` |
 | `chibi-asr` | Yes | Yes | Node.js 22+ |
 | `openai-compatible` | Yes | Yes | Yes |
-| `web-speech`, `openai-realtime`, `gemini-live`, `haas`, `local-whisper` | Yes | No | No |
+| `web-speech`, `openai-realtime`, `gemini-live`, `local-whisper` | Yes | No | No |
 
 Pass one utterance of mono PCM as a `Float32Array` or `Int16Array`.
 You can reuse the buffer as soon as `transcribe()` returns its promise.
@@ -55,10 +56,23 @@ and return final text only, with an empty string for empty or unrecognized
 audio. Call `await transcriber.load()` to preload the model or let the first
 nonempty call load it. See the [WAV CLI](./examples/node-basic/README.md).
 
+- **Haas** recognizes Japanese. Use `createTranscriber({ provider: 'haas' })`
+  for verbatim output or add `mode: 'intended'` to reduce fillers and false
+  starts. Browsers use the same worker and `device` settings as microphone
+  sessions. Node.js always uses the CPU and ignores `device` and `workerUrl`.
+  Install the optional native runtime with `npm install onnxruntime-node`.
+  Versions 1.24.3 and 1.31.1 took about 211 and 293 MiB of disk space,
+  respectively, on macOS arm64. The first run downloads a 168 MiB model.
+  On Node.js 22 on that system, a seven-second clip took about 635–650 MiB
+  peak RSS with cached weights and up to 700 MiB on first use. Feature
+  extraction and decoding run synchronously and blocked the event loop for
+  about 30 ms and 150 ms respectively. Weight conversion also runs on the
+  main thread during loading. Timings vary with hardware and audio.
 - **chibi-asr** recognizes Japanese with int8 (default) or int4. Browsers
   use the packaged worker (override with `workerUrl`). In Node.js 22 or newer,
-  inference runs synchronously and blocks the event loop. The verified model
-  is cached under `aituber-onair/transcription` inside `~/Library/Caches` on
+  inference runs synchronously and blocks the event loop.
+- **Node.js cache** for Haas and chibi-asr. Verified models are cached
+  under `aituber-onair/transcription` inside `~/Library/Caches` on
   macOS, `%LOCALAPPDATA%` on Windows, or `$XDG_CACHE_HOME` (default
   `~/.cache`) elsewhere. Set `cacheDir` to a directory or `false` to disable
   disk caching. Cache hits skip download progress.

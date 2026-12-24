@@ -10,7 +10,7 @@ import type {
   LocalWorkerResponse,
 } from './localWorkerProtocol';
 import { loadWeights } from './haas/weights';
-import { createEncoder } from './haas/encoder';
+import { browserCompiler, createEncoder } from './haas/encoder';
 import { createDecoder } from './haas/decoder';
 
 env.wasm.wasmPaths = { wasm: new URL(wasmUrl, import.meta.url).href };
@@ -26,7 +26,7 @@ async function initialize(device: 'auto' | 'wasm' = 'auto') {
   );
   const encode = await createEncoder(
     weights,
-    device === 'auto' && 'gpu' in navigator
+    browserCompiler(device === 'auto' && 'gpu' in navigator)
   );
   const decode = createDecoder(weights);
   weights.release();

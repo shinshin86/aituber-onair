@@ -1,6 +1,6 @@
 {
   "name": "@aituber-onair/transcription",
-  "version": "0.0.9",
+  "version": "0.0.10",
   "description": "Provider-neutral realtime transcription for AITuber OnAir",
   "type": "module",
   "main": "dist/index.cjs",
@@ -53,6 +53,12 @@
   "publishConfig": {
     "access": "public"
   },
+  "peerDependencies": {
+    "onnxruntime-node": "^1.24.3"
+  },
+  "peerDependenciesMeta": {
+    "onnxruntime-node": { "optional": true }
+  },
   "devDependencies": {
     "@biomejs/biome": "1.9.4",
     "@huggingface/transformers": "4.2.0",
@@ -62,6 +68,7 @@
     "fft.js": "4.0.4",
     "jsdom": "^22.1.0",
     "onnx-proto": "8.0.1",
+    "onnxruntime-node": "1.24.3",
     "onnxruntime-web": "1.26.0-dev.20260416-b7804b056c",
     "protobufjs": "7.6.5",
     "tsup": "^8.0.1",

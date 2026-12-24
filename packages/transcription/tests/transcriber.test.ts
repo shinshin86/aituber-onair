@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 it('rejects unsupported providers and precision', () => {
-  expect(() => createTranscriber({ provider: 'haas' } as never)).toThrow(
+  expect(() => createTranscriber({ provider: 'local-haas' } as never)).toThrow(
     /chibi-asr and openai-compatible/
   );
   expect(() =>
@@ -153,4 +153,60 @@ it('aborts in-flight requests and rejects queued and future work on disposal', a
   await expect(t.transcribe(new Int16Array(), input)).rejects.toMatchObject({
     code: 'session-disposed',
   });
+});
+
+it.each([{ mode: 'other' }, { device: 'cpu' }])(
+  'rejects unsupported Haas options %o',
+  (options) => {
+    expect(() =>
+      createTranscriber({ provider: 'haas', ...options } as never)
+    ).toThrow(expect.objectContaining({ code: 'invalid-configuration' }));
+  }
+);
+
+it.each([
+  {},
+  { device: 'wasm', mode: 'intended', workerUrl: 'custom.js' },
+] as const)('sends Haas worker settings %o', async (options) => {
+  const messages: LocalWorkerRequest[] = [];
+  const terminate = vi.fn();
+  class Worker {
+    onmessage!: (event: { data: unknown }) => void;
+    terminate = terminate;
+    constructor(url: string | URL) {
+      expect(String(url)).toMatch(options.workerUrl ?? '/local-haas.worker.js');
+    }
+    postMessage(msg: LocalWorkerRequest) {
+      messages.push(msg);
+      this.onmessage({
+        data:
+          msg.type === 'load'
+            ? { type: 'ready', model: msg.model }
+            : { type: 'result', requestId: msg.requestId, text: 'done' },
+      });
+    }
+  }
+  vi.stubGlobal('Worker', Worker);
+  const t = createTranscriber({ provider: 'haas', ...options });
+  await expect(t.transcribe(new Float32Array(), input)).resolves.toEqual({
+    text: '',
+  });
+  expect(messages).toHaveLength(0);
+  await expect(t.transcribe(new Float32Array(8), input)).resolves.toEqual({
+    text: 'done',
+  });
+  expect(messages).toMatchObject([
+    {
+      type: 'load',
+      model: 'haas-ja',
+      device: options.device ?? 'auto',
+    },
+    {
+      type: 'transcribe',
+      model: 'haas-ja',
+      mode: options.mode ?? 'verbatim',
+    },
+  ]);
+  await t.dispose();
+  expect(terminate).toHaveBeenCalledOnce();
 });

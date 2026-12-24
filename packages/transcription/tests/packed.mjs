@@ -33,9 +33,10 @@ function npm(cwd, ...args) {
 }
 
 try {
-  const [{ filename }] = JSON.parse(
+  const [{ filename, files }] = JSON.parse(
     npm(process.cwd(), 'pack', '--json', '--pack-destination', root)
   );
+  assert(!files.some(({ path }) => path.endsWith('.node')));
   await writeFile(join(root, 'package.json'), '{"private":true}');
   npm(root, 'install', join(root, filename));
   await new Promise((resolve, reject) =>
@@ -54,11 +55,17 @@ try {
       entry,
       `${statement};
     const t = createTranscriber({provider:'openai-compatible', baseUrl:'${baseUrl}',auth:{type:'api-key',getApiKey:async()=> 'test'}});
-    const result = t.transcribe(new Int16Array(1),{sampleRate:16000}).finally(()=>t.dispose());
+    const haas = createTranscriber({provider:'haas'});
+    const result = Promise.allSettled([t.transcribe(new Int16Array(1),{sampleRate:16000}),haas.load()])
+      .finally(()=>Promise.all([t.dispose(),haas.dispose()]));
     ${ext === 'mjs' ? 'export default result' : 'module.exports = result'};`
     );
     const mod = await import(pathToFileURL(entry).href);
-    assert.deepEqual(await mod.default, { text: 'test' });
+    const [http, haas] = await mod.default;
+    assert.deepEqual(http, { status: 'fulfilled', value: { text: 'test' } });
+    assert.equal(haas.status, 'rejected');
+    assert.equal(haas.reason.code, 'unsupported-provider');
+    assert.match(haas.reason.message, /npm install onnxruntime-node/);
   }
   const entry = join(root, 'browser.js');
   await writeFile(
@@ -75,7 +82,7 @@ try {
     if (file.type === 'chunk')
       assert.doesNotMatch(
         file.code,
-        /node:|__vite-browser-external|chibi-node/
+        /node:|__vite-browser-external|chibi-node|haas-node|onnxruntime-node/
       );
   }
   console.log('Packed ESM, CommonJS and Vite checks passed.');
