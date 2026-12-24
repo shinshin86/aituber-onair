@@ -13,6 +13,7 @@ export type {
   TranscribeInputOptions,
   TranscriptionResult,
   ChibiAsrTranscriptionOptions,
+  HaasTranscriberOptions,
   HaasTranscriptionOptions,
   GeminiLiveAuth,
   GeminiLiveTranscriptionOptions,

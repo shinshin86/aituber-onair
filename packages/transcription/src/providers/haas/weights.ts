@@ -12,17 +12,13 @@ const SIZE = 176211094;
 const SHA256 =
   '7336e3c5430803d504587f0365b16488f444116f6c6b8f087c57ceb62f0ab1c7';
 
-export async function loadWeights(
-  progress: (p: TranscriptionProgress) => void
+export const checkpoint = { size: SIZE, sha256: SHA256, url: MODEL_URL };
+
+export async function readCheckpoint(
+  response: Response,
+  progress?: (p: TranscriptionProgress) => void,
+  cache?: Cache
 ) {
-  let cache: Cache | undefined;
-  try {
-    cache = await globalThis.caches?.open('aituber-haas-v1.5');
-  } catch {
-    // Some browser privacy settings block access to the cache itself.
-  }
-  const hit = await cache?.match(MODEL_URL).catch(() => undefined);
-  const response = hit ?? (await fetch(MODEL_URL, { credentials: 'omit' }));
   if (!response.ok || !response.body)
     throw new Error(`Haas model download failed (HTTP ${response.status}).`);
   const data = new Uint8Array(SIZE);
@@ -39,8 +35,9 @@ export async function loadWeights(
     }
     data.set(value, loaded);
     loaded += value.length;
-    if (!hit && Math.floor((loaded * 100) / SIZE) !== percent) {
-      percent = Math.floor((loaded * 100) / SIZE);
+    const next = Math.floor((loaded * 100) / SIZE);
+    if (progress && next !== percent) {
+      percent = next;
       progress({
         phase: 'download',
         file: FILE,
@@ -50,9 +47,28 @@ export async function loadWeights(
       });
     }
   }
+  return data.subarray(0, loaded);
+}
+
+export async function loadWeights(
+  progress: (p: TranscriptionProgress) => void
+) {
+  let cache: Cache | undefined;
+  try {
+    cache = await globalThis.caches?.open('aituber-haas-v1.5');
+  } catch {
+    // Some browser privacy settings block access to the cache itself.
+  }
+  const hit = await cache?.match(MODEL_URL).catch(() => undefined);
+  const response = hit ?? (await fetch(MODEL_URL, { credentials: 'omit' }));
+  const data = await readCheckpoint(
+    response,
+    hit ? undefined : progress,
+    cache
+  );
   progress({ phase: 'initialize' });
   const hash =
-    loaded === SIZE
+    data.length === SIZE
       ? new Uint8Array(await crypto.subtle.digest('SHA-256', data))
       : [];
   if (

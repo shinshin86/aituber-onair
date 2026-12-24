@@ -17,7 +17,7 @@ accompanying `licenses/` directory in your distribution.
 
 ## Haas
 
-The worker downloads the checkpoint directly from Hugging Face on first use.
+The browser worker or Node.js runtime downloads the checkpoint directly from Hugging Face on first use.
 Neither the npm package nor the browser example contains model weights.
 
 - Original model and inference code by Third Intelligence, Inc. —
@@ -31,9 +31,9 @@ Neither the npm package nor the browser example contains model weights.
 AITuber OnAir adapted the inference logic from StudioYebisu's
 [`haas.py`](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.5-Ternary-4bit/blob/fcf26b08e09086a101995644c6d29cfc28cf9563/haas.py)
 and [`packing.py`](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.5-Ternary-4bit/blob/fcf26b08e09086a101995644c6d29cfc28cf9563/packing.py)
-for the browser. The TypeScript implementation in `src/providers/haas/`
+for browsers and Node.js. The TypeScript implementation in `src/providers/haas/`
 computes speech features with fft.js, repacks ternary weights in memory for
-ONNX Runtime Web, builds the FastConformer graph and decodes tokens using
+ONNX Runtime, builds the FastConformer graph and decodes tokens using
 typed arrays. The offline decoder applies the checkpoint’s FP32 prediction
 term in intended mode and removes spaces before punctuation. The cached
 checkpoint remains unchanged. Only the ternary ASR checkpoint is used.
@@ -55,6 +55,9 @@ If you host or redistribute the checkpoint yourself, include the
 [Apache License 2.0](./licenses/Apache-2.0.txt), retain the applicable
 attributions and notices, and identify any files you modified. See section 4
 of the license for the redistribution conditions.
+
+The Node.js Haas bundle includes fft.js, onnx-proto and protobufjs.
+The native `onnxruntime-node` package is installed separately.
 
 ## Libraries bundled in the browser workers
 

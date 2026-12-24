@@ -24,9 +24,10 @@ Web Speech、ブラウザ WebRTC を利用する OpenAI Realtime、ブラウザ 
 
 | プロバイダー | ブラウザのマイク入力（`createRealtimeTranscriptionSession`） | ブラウザの PCM 入力（`createTranscriber`） | Node.js の PCM 入力（`createTranscriber`） |
 | --- | --- | --- | --- |
+| `haas` | 対応 | 対応 | Node.js 18 以上と `onnxruntime-node` |
 | `chibi-asr` | 対応 | 対応 | Node.js 22 以上 |
 | `openai-compatible` | 対応 | 対応 | 対応 |
-| `web-speech`、`openai-realtime`、`gemini-live`、`haas`、`local-whisper` | 対応 | 非対応 | 非対応 |
+| `web-speech`、`openai-realtime`、`gemini-live`、`local-whisper` | 対応 | 非対応 | 非対応 |
 
 モノラルの PCM 音声を1発話ずつ、`Float32Array` または `Int16Array` で渡します。
 `transcribe()` が Promise を返した時点で元のバッファーを再利用できます。
@@ -53,10 +54,22 @@ try {
 モデルは最初に音声を渡したときに読み込みます。`await transcriber.load()` で事前に読み込むこともできます。
 [WAV ファイルを使う CLI の例](./examples/node-basic/README.md)もあります。
 
+- **Haas** は日本語専用です。`createTranscriber({ provider: 'haas' })` で話したとおりに
+  書き起こします。言いよどみや言い直しを減らすには `mode: 'intended'` を指定します。
+  ブラウザではマイク入力と同じ Worker と `device` 設定を使います。
+  Node.js では `device` と `workerUrl` の指定にかかわらず CPU で処理します。
+  `npm install onnxruntime-node` で実行環境を追加してください。
+  macOS arm64 でのインストール容量は 1.24.3 が約211 MiB、1.31.1 が約293 MiB でした。
+  初回に約168 MiB のモデルをダウンロードします。
+  同じ環境の Node.js 22 で7秒の音声を認識したとき、メモリ使用量のピーク（RSS）は
+  キャッシュ利用時で約635〜650 MiB、初回で最大約700 MiB でした。
+  特徴抽出とデコードは同期処理で、それぞれ約30ミリ秒と約150ミリ秒、イベントループが止まりました。
+  読み込み時の重みの変換もメインスレッドで実行します。処理時間は端末や音声によって変わります。
 - **chibi-asr** は日本語専用です。int8（初期設定）と int4 を選べます。
   ブラウザでは同梱の Worker を使います。配信先は `workerUrl` で変更できます。
   Node.js では 22 以上が必要で、同期処理のため推論中はイベントループが止まります。
-  検証済みのモデルは、macOS では `~/Library/Caches`、Windows では `%LOCALAPPDATA%`、
+- **Node.js のキャッシュ** は Haas と chibi-asr で共通です。検証済みのモデルは、
+  macOS では `~/Library/Caches`、Windows では `%LOCALAPPDATA%`、
   その他の環境では `$XDG_CACHE_HOME`（未設定なら `~/.cache`）の下にある
   `aituber-onair/transcription` に保存します。`cacheDir` で保存先を指定でき、
   `false` にすると保存しません。キャッシュを使うときはダウンロードの進捗通知はありません。

@@ -4,6 +4,7 @@ import { mkdtemp, readFile, writeFile, rm, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fetchModel, resolve } from 'chibi-runtime';
+import { cachedModel } from '../src/modelCache';
 import { modelBytes } from '../src/chibi-node';
 import { createTranscriber } from '../src/node';
 import { makeTranscriber } from '../src/transcriber';
@@ -186,4 +187,23 @@ it('clamps finite overshoot in the private copy before resampling', async () => 
     new Float32Array([1, 0.5, 0, -0.5, -1, -1])
   );
   await t.dispose();
+});
+
+it('reads verified Haas cache entries without keeping the checkpoint alive through slices', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'haas-'));
+  const bytes = new Uint8Array([1, 2, 3, 4]);
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  const download = vi.fn(async () => bytes);
+  const get = () =>
+    cachedModel({ sha256, size: 4 }, 'safetensors', download, dir);
+  try {
+    await writeFile(join(dir, `${sha256}.safetensors`), new Uint8Array(4));
+    await get();
+    const hit = await get();
+    expect(hit).toEqual(bytes);
+    expect(hit.slice(0, 1).buffer).not.toBe(hit.buffer);
+    expect(download).toHaveBeenCalledOnce();
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
