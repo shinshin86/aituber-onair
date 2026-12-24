@@ -131,6 +131,50 @@ describe('OpenRouter adapter transport', () => {
     expect(adapter.getOptions().speaker).toBe('');
   });
 
+  it('switches all added MP3 models and clears stale voices even across shared catalogs', async () => {
+    const mp3 = Uint8Array.of(73, 68, 51, 1, 2).buffer;
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Headers({ 'content-type': 'audio/mpeg' }),
+      arrayBuffer: async () => mp3,
+    } as Response);
+    vi.stubGlobal('fetch', fetchMock);
+    const adapter = new VoiceEngineAdapter({
+      engineType: 'openRouter',
+      openRouterModel: model,
+      speaker: voice,
+      apiKey: 'key',
+    });
+    const models = [
+      ['mistralai/voxtral-mini-tts-3-1', 'voice_3133', 'こんにちは'],
+      ['inworld/inworld-tts-2', 'Aanya', 'Hello'],
+      ['inworld/inworld-tts-2-flash', 'Aanya', 'Hello'],
+      ['resembleai/chatterbox-turbo', 'default', 'Hello'],
+    ] as const;
+    for (const [nextModel, speaker, text] of models) {
+      adapter.updateOptions({ openRouterModel: nextModel });
+      expect(adapter.getOptions().speaker).toBe('');
+      adapter.updateOptions({ speaker });
+      await adapter.speakText(text);
+      expect(fetchMock).toHaveBeenLastCalledWith(
+        OPENROUTER_TTS_API_URL,
+        expect.objectContaining({
+          body: JSON.stringify({
+            model: nextModel,
+            input: text,
+            voice: speaker,
+            response_format: 'mp3',
+          }),
+        }),
+      );
+    }
+    expect(player.play).toHaveBeenCalledTimes(models.length);
+    for (const [buffer] of player.play.mock.calls) {
+      expect(buffer).toBe(mp3);
+    }
+  });
+
   it('clears stale voices on model-only updates and requires reselection', async () => {
     const { fetchMock } = mockAudio();
     vi.spyOn(console, 'error').mockImplementation(() => {});

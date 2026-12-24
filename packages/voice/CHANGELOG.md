@@ -1,5 +1,11 @@
 # @aituber-onair/voice
 
+## Unreleased
+
+### Minor Changes
+
+- Add Voxtral Mini TTS 3.1, Inworld TTS-2 and TTS-2 Flash, and English-only Chatterbox Turbo as explicit OpenRouter models for one-shot MP3 synthesis with model-scoped catalog voices.
+
 ## 0.35.0
 
 ### Minor Changes

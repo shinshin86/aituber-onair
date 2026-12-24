@@ -207,6 +207,22 @@ Voxtral TTS 3 を使うには、`openRouterModel` に `mistralai/voxtral-mini-tt
 Mistral に保存した音声を使う場合は、Mistral API が返した ID を指定してください。
 音声は MP3 で取得します。速度パラメーターは送信しません。[OpenRouter のモデル仕様](https://openrouter.ai/api/v1/audio/speech/models/mistralai/voxtral-mini-tts-3-0)・[Mistral の話者一覧](https://docs.mistral.ai/studio/audio/text-to-speech/voices)
 
+次のモデルも明示選択で単発の MP3 合成に使えます。
+`getVoiceEngineVoiceList('openRouter', { openRouterModel })` で
+選択したモデルの音声一覧を取得し、そのモデルの音声 ID を指定してください。
+
+| モデル | `openRouterModel` | 音声 ID の例 |
+| --- | --- | --- |
+| [Voxtral Mini TTS 3.1](https://openrouter.ai/mistralai/voxtral-mini-tts-3-1)（公開プレビュー） | `mistralai/voxtral-mini-tts-3-1` | `voice_3133`（Haruto、日本語） |
+| [Inworld TTS-2](https://openrouter.ai/inworld/inworld-tts-2) | `inworld/inworld-tts-2` | `Aanya` |
+| [Inworld TTS-2 Flash](https://openrouter.ai/inworld/inworld-tts-2-flash) | `inworld/inworld-tts-2-flash` | `Aanya` |
+| [Chatterbox Turbo](https://openrouter.ai/resembleai/chatterbox-turbo)（英語専用） | `resembleai/chatterbox-turbo` | `default` |
+
+Chatterbox Turbo の公開音声は1種類ですが、モデルと音声は明示的な選択が必要です。
+OpenRouter の API キーで利用し、Inworld 直接接続エンジンとは区別します。
+速度・指示文・感情制御・参照音声・音声クローニング・リアルタイム再生は提供しません。
+選択する音声に合った言語のテキストを入力してください。
+
 [AssemblyAI TTS 1.1](https://openrouter.ai/assemblyai/assemblyai-tts-1-1/)
 （`assemblyai/assemblyai-tts-1-1`）は、明示選択で単発の MP3 合成に使えます。
 OpenRouter のモデル別カタログにある `aai-antonioluis` などの `aai-...` 音声 ID を指定します。

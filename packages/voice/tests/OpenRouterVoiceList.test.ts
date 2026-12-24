@@ -140,6 +140,31 @@ describe('OpenRouter model-scoped voice list', () => {
     );
   });
 
+  it.each([
+    ['mistralai/voxtral-mini-tts-3-1', ['voice_3133', 'voice_3150']],
+    ['inworld/inworld-tts-2', ['Aanya', 'Haruto']],
+    ['inworld/inworld-tts-2-flash', ['Aanya', 'Haruto']],
+    ['resembleai/chatterbox-turbo', ['default']],
+  ] as const)('lists only the exact %s catalog', async (model, ids) => {
+    const malformed = [
+      '',
+      'bad id',
+      'voice:other',
+      fullVoice,
+      null,
+      ...(model === 'resembleai/chatterbox-turbo' ? ['Aanya'] : []),
+    ];
+    mockModels({
+      data: [
+        { id: full, supported_voices: [fullVoice] },
+        { id: model, supported_voices: [...ids, ids[0], ...malformed] },
+      ],
+    });
+    expect(
+      await getVoiceEngineVoiceList('openRouter', { openRouterModel: model }),
+    ).toEqual(ids.map((id) => ({ id, label: id, metadata: { model } })));
+  });
+
   it('lists AssemblyAI catalog slugs only for the exact model', async () => {
     const model = 'assemblyai/assemblyai-tts-1-1';
     mockModels({
