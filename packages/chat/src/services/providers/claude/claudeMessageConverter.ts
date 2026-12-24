@@ -75,6 +75,21 @@ export function convertVisionMessagesToClaudeFormat(
   });
 }
 
+/** Claude takes one top-level system prompt, so join every system message. */
+export function extractClaudeSystemPrompt(
+  messages: readonly (Message | MessageWithVision)[],
+): string {
+  return messages
+    .filter((message) => message.role === 'system')
+    .flatMap(({ content }) =>
+      typeof content === 'string'
+        ? [content]
+        : content.map((block) => (block.type === 'text' ? block.text : '')),
+    )
+    .filter((text) => text)
+    .join('\n\n');
+}
+
 export function mapRoleToClaude(role: string): string {
   switch (role) {
     case 'system':

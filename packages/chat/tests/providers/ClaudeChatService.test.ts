@@ -188,6 +188,53 @@ describe('ClaudeChatService', () => {
     });
   });
 
+  it('sends every system message to Claude, not only the first', async () => {
+    const postSpy = vi
+      .spyOn(ChatServiceHttpClient, 'post')
+      .mockResolvedValue(createOkResponse());
+    const service = new ClaudeChatService('test-key');
+
+    await service.chatOnce(
+      [
+        { role: 'system', content: 'You are Miko.' },
+        { role: 'system', content: '[Short-term memory: 1min]\nLikes tea.' },
+        ...messages,
+      ],
+      false,
+    );
+
+    expect(postSpy.mock.calls[0][1]).toMatchObject({
+      system: 'You are Miko.\n\n[Short-term memory: 1min]\nLikes tea.',
+      messages: [{ role: 'user', content: 'hello' }],
+    });
+  });
+
+  it('keeps a system message placed after the chat log in vision chat', async () => {
+    const postSpy = vi
+      .spyOn(ChatServiceHttpClient, 'post')
+      .mockResolvedValue(createOkResponse());
+    const service = new ClaudeChatService('test-key');
+
+    await service.visionChatOnce([
+      { role: 'system', content: 'You are Miko.' },
+      ...messages,
+      { role: 'system', content: [{ type: 'text', text: 'Describe it.' }] },
+      {
+        role: 'user',
+        content: [
+          {
+            type: 'image_url',
+            image_url: { url: 'data:image/png;base64,AAAA' },
+          },
+        ],
+      },
+    ]);
+
+    const body = postSpy.mock.calls[0][1];
+    expect(body.system).toBe('You are Miko.\n\nDescribe it.');
+    expect(body.messages).toHaveLength(2);
+  });
+
   it('returns one-shot refusals as terminal completion metadata', async () => {
     const stopDetails = {
       type: 'refusal',
