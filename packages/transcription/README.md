@@ -4,12 +4,12 @@
 
 [日本語版はこちら](./README.ja.md)
 
-Provider-neutral microphone transcription for AITuber OnAir.
+Microphone and PCM transcription for AITuber OnAir.
 
 > This package is an alpha release. Its public API may change before a stable
 > release.
 
-This package runs only in browsers. Provider names identify the model or
+Provider names identify the model or
 service. A qualifier distinguishes a model from a cloud API with the same
 name. Currently only `local-whisper` needs one, to distinguish it from
 OpenAI's Whisper API.
@@ -18,9 +18,55 @@ The package supports Web Speech, OpenAI Realtime transcription over browser
 WebRTC, Gemini Live transcription over browser WebSocket, local Whisper
 Tiny, Base, and Small inference through WebGPU, Japanese recognition with Haas
 (WebGPU or WASM) and chibi-asr (WASM), and OpenAI-compatible batch transcription servers.
-All providers emit the same per-utterance snapshot events. The public session
+All microphone sessions emit the same per-utterance snapshot events. The public session
 API excludes file transcription, server WebSocket input, automatic chat
 submission and provider fallback.
+
+## createTranscriber
+
+| Provider | Browser microphone (`createRealtimeTranscriptionSession`) | Browser PCM (`createTranscriber`) | Node.js PCM (`createTranscriber`) |
+| --- | --- | --- | --- |
+| `chibi-asr` | Yes | Yes | Node.js 22+ |
+| `openai-compatible` | Yes | Yes | Yes |
+| `web-speech`, `openai-realtime`, `gemini-live`, `haas`, `local-whisper` | Yes | No | No |
+
+Pass one utterance of mono PCM as a `Float32Array` or `Int16Array`.
+You can reuse the buffer as soon as `transcribe()` returns its promise.
+The transcriber clamps finite float samples to −1 through 1 in its own copy
+before resampling. NaN and infinity reject the promise.
+Supply the actual sample rate in Hz. This example uses 48 kHz audio.
+
+```ts
+import { createTranscriber } from '@aituber-onair/transcription';
+
+const transcriber = createTranscriber({ provider: 'chibi-asr' });
+transcriber.onProgress(({ phase }) => console.log(phase));
+try {
+  const { text } = await transcriber.transcribe(pcm, { sampleRate: 48000 });
+  console.log(text);
+} finally {
+  await transcriber.dispose();
+}
+```
+
+The transcriber resamples to 16 kHz without changing the input buffer.
+It needs no microphone and performs no turn detection. Calls run in order
+and return final text only, with an empty string for empty or unrecognized
+audio. Call `await transcriber.load()` to preload the model or let the first
+nonempty call load it. See the [WAV CLI](./examples/node-basic/README.md).
+
+- **chibi-asr** recognizes Japanese with int8 (default) or int4. Browsers
+  use the packaged worker (override with `workerUrl`). In Node.js 22 or newer,
+  inference runs synchronously and blocks the event loop. The verified model
+  is cached under `aituber-onair/transcription` inside `~/Library/Caches` on
+  macOS, `%LOCALAPPDATA%` on Windows, or `$XDG_CACHE_HOME` (default
+  `~/.cache`) elsewhere. Set `cacheDir` to a directory or `false` to disable
+  disk caching. Cache hits skip download progress.
+- **openai-compatible** sends the audio to `baseUrl` using fetch and FormData.
+  Use the session options except `silenceDurationMs`. In Node.js you can use
+  `auth: { type: 'api-key', getApiKey }` with an async key getter. Browser
+  keys require `type: 'browser-api-key'` and `acknowledgeBrowserKeyRisk: true`.
+  The browser also needs permission from the server via CORS.
 
 ## Browser example
 
@@ -396,7 +442,7 @@ persistence can expose a key to XSS, extensions, local device access, or
 compromised dependencies. Credential failures are returned as typed errors and
 never trigger an authentication fallback.
 
-## Provider differences
+## Microphone session differences
 
 | Capability | Web Speech | OpenAI Realtime | Gemini Live | Local Whisper | Haas / chibi-asr | OpenAI-compatible |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -407,7 +453,7 @@ never trigger an authentication fallback.
 | Configurable delay | No | Yes | No | Yes | Yes | No |
 | Utterance boundary | Browser implementation | Browser audio-level detection | Gemini server VAD | Browser PCM/VAD | Browser PCM/VAD | Browser PCM/VAD |
 
-All providers require a supported browser and microphone permission. OpenAI
+All microphone sessions require a supported browser and microphone permission. OpenAI
 WebRTC, Gemini Live, Local Whisper, Haas, chibi-asr, and OpenAI-compatible servers also require
 the Web Audio API and HTTPS or localhost; Gemini Live additionally requires WebSocket and Local Whisper
 requires WebGPU. OpenAI-compatible servers need AudioWorklet, fetch,

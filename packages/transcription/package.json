@@ -9,6 +9,10 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "node": {
+        "import": "./dist/node.js",
+        "require": "./dist/node.cjs"
+      },
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
@@ -29,7 +33,8 @@
     "example:build": "tsc --project examples/browser-basic/tsconfig.json --noEmit && vite build --config examples/browser-basic/vite.config.ts",
     "example:dev": "vite --config examples/browser-basic/vite.config.ts",
     "typecheck": "tsc --noEmit && tsc --project examples/browser-basic/tsconfig.json --noEmit",
-    "test": "npm run typecheck && vitest run",
+    "test": "npm run typecheck && vitest run && npm run build:package && npm run test:packed",
+    "test:packed": "node tests/packed.mjs",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "fmt": "biome format . --write",

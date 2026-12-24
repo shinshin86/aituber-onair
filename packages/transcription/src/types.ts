@@ -243,3 +243,44 @@ export interface RealtimeTranscriptionSession {
   onStateChange(listener: (state: TranscriptionState) => void): () => void;
   onError(listener: (error: TranscriptionError) => void): () => void;
 }
+
+export interface ChibiAsrTranscriberOptions
+  extends Omit<ChibiAsrTranscriptionOptions, 'silenceDurationMs'> {
+  /** Node only. Set false to skip the on-disk model cache. */
+  cacheDir?: string | false;
+}
+
+export interface OpenAICompatibleTranscriberOptions
+  extends Omit<
+    OpenAICompatibleTranscriptionOptions,
+    'silenceDurationMs' | 'auth'
+  > {
+  auth?:
+    | OpenAICompatibleTranscriptionAuth
+    | {
+        type: 'api-key';
+        getApiKey: () => Promise<string>;
+      };
+}
+
+export type TranscriberOptions =
+  | ChibiAsrTranscriberOptions
+  | OpenAICompatibleTranscriberOptions;
+
+export interface TranscribeInputOptions {
+  sampleRate: number;
+}
+
+export interface TranscriptionResult {
+  text: string;
+}
+
+export interface Transcriber {
+  onProgress(listener: (progress: TranscriptionProgress) => void): () => void;
+  load(): Promise<void>;
+  transcribe(
+    pcm: Float32Array | Int16Array,
+    options: TranscribeInputOptions
+  ): Promise<TranscriptionResult>;
+  dispose(): Promise<void>;
+}

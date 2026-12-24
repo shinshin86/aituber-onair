@@ -4,12 +4,12 @@
 
 [English](./README.md)
 
-AITuber OnAir 向けの、プロバイダーに依存しないマイク文字起こしパッケージです。
+AITuber OnAir 向けの、プロバイダーに依存しないマイク入力と PCM 音声の文字起こしパッケージです。
 
 > このパッケージはα版です。安定版になるまでに公開 API が変更される可能性が
 > あります。
 
-このパッケージはブラウザ専用です。プロバイダー名にはモデル名やサービス名を使います。
+プロバイダー名にはモデル名やサービス名を使います。
 同名のクラウド API と区別が必要な場合だけ、名前に接頭辞を付けます。
 現在は OpenAI の Whisper API と区別する `local-whisper` が該当します。
 
@@ -17,8 +17,54 @@ Web Speech、ブラウザ WebRTC を利用する OpenAI Realtime、ブラウザ 
 利用する Gemini Live、WebGPU でローカル推論する Whisper Tiny、Base、Small、
 日本語認識の Haas（WebGPU または WASM）と chibi-asr（WASM）、OpenAI 互換サーバーへの
 バッチ文字起こしに対応しています。どのプロバイダーも発話ごとに同じ形式で結果を返します。
-公開 API では、音声ファイルやサーバーからの WebSocket 入力、チャットへの自動送信、
+マイク入力の API では、音声ファイルやサーバーからの WebSocket 入力、チャットへの自動送信、
 別のプロバイダーへの自動切り替えには対応していません。
+
+## createTranscriber
+
+| プロバイダー | ブラウザのマイク入力（`createRealtimeTranscriptionSession`） | ブラウザの PCM 入力（`createTranscriber`） | Node.js の PCM 入力（`createTranscriber`） |
+| --- | --- | --- | --- |
+| `chibi-asr` | 対応 | 対応 | Node.js 22 以上 |
+| `openai-compatible` | 対応 | 対応 | 対応 |
+| `web-speech`、`openai-realtime`、`gemini-live`、`haas`、`local-whisper` | 対応 | 非対応 | 非対応 |
+
+モノラルの PCM 音声を1発話ずつ、`Float32Array` または `Int16Array` で渡します。
+`transcribe()` が Promise を返した時点で元のバッファーを再利用できます。
+`Float32Array` の値が −1〜1 を超えた場合は、コピーした音声の振幅をこの範囲に収めてから
+再サンプリングします。NaN や無限大を含む場合は Promise が拒否されます。
+`sampleRate` には元の音声のサンプリング周波数を Hz で指定します。次の例では 48 kHz の音声を使います。
+
+```ts
+import { createTranscriber } from '@aituber-onair/transcription';
+
+const transcriber = createTranscriber({ provider: 'chibi-asr' });
+transcriber.onProgress(({ phase }) => console.log(phase));
+try {
+  const { text } = await transcriber.transcribe(pcm, { sampleRate: 48000 });
+  console.log(text);
+} finally {
+  await transcriber.dispose();
+}
+```
+
+元のバッファーはそのままに、内部で 16 kHz に変換します。マイクの許可は不要です。
+発話の区切りは呼び出し側で決めてください。呼び出した順に処理し、確定したテキストだけを返します。
+入力が空の場合や音声を認識できなかった場合は空文字列を返します。
+モデルは最初に音声を渡したときに読み込みます。`await transcriber.load()` で事前に読み込むこともできます。
+[WAV ファイルを使う CLI の例](./examples/node-basic/README.md)もあります。
+
+- **chibi-asr** は日本語専用です。int8（初期設定）と int4 を選べます。
+  ブラウザでは同梱の Worker を使います。配信先は `workerUrl` で変更できます。
+  Node.js では 22 以上が必要で、同期処理のため推論中はイベントループが止まります。
+  検証済みのモデルは、macOS では `~/Library/Caches`、Windows では `%LOCALAPPDATA%`、
+  その他の環境では `$XDG_CACHE_HOME`（未設定なら `~/.cache`）の下にある
+  `aituber-onair/transcription` に保存します。`cacheDir` で保存先を指定でき、
+  `false` にすると保存しません。キャッシュを使うときはダウンロードの進捗通知はありません。
+- **openai-compatible** は fetch と FormData で音声を `baseUrl` に送ります。
+  マイク入力の設定から `silenceDurationMs` を除いた項目を使えます。
+  Node.js では `auth: { type: 'api-key', getApiKey }` を指定し、非同期関数でキーを渡せます。
+  ブラウザでキーを使うには `type: 'browser-api-key'` と `acknowledgeBrowserKeyRisk: true` が必要です。
+  ブラウザから接続する場合はサーバー側で CORS を許可してください。
 
 ## ブラウザサンプル
 
@@ -394,7 +440,7 @@ OpenAI と Google は、標準 API キーをサーバーに保管し、有効期
 | 遅延の設定 | 非対応 | 対応 | 非対応 | 対応 | 対応 | 非対応 |
 | 発話境界の判定 | ブラウザ実装 | ブラウザの音量検出 | GeminiのサーバーVAD | ブラウザのPCM/VAD | ブラウザのPCM/VAD | ブラウザのPCM/VAD |
 
-すべてのプロバイダーに、対応ブラウザとマイクの使用許可が必要です。OpenAI WebRTC、
+マイク入力では、どのプロバイダーでも対応ブラウザとマイクの使用許可が必要です。OpenAI WebRTC、
 Gemini Live、Local Whisper、Haas、chibi-asr、OpenAI 互換サーバーでは Web Audio API と HTTPS または localhost も必要です。
 Gemini Live はさらに WebSocket、Local Whisper は WebGPU を必要とします。Web Speech の
 利用可否と動作はブラウザによって異なります。OpenAI 互換サーバーには AudioWorklet、

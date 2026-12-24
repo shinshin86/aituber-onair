@@ -2,17 +2,17 @@
 
 AITuber OnAir's own code is distributed under the [MIT License](./LICENSE).
 The following components retain their respective licenses. When distributing
-the browser workers or WASM file, include this document, `LICENSE` and the
+the browser workers, Node ASR bundle or WASM files, include this document, `LICENSE` and the
 accompanying `licenses/` directory in your distribution.
 
 ## chibi-asr
 
 - [chibi-runtime 0.4.0](https://www.npmjs.com/package/chibi-runtime/v/0.4.0)
-  ([Apache License 2.0](./licenses/Apache-2.0.txt)). The worker bundles the
-  ASR runtime and uses rewritten URLs for the two WebAssembly builds.
+  ([Apache License 2.0](./licenses/Apache-2.0.txt)). The worker and Node bundle include the
+  ASR runtime and use rewritten URLs for the two WebAssembly builds.
 - [simulacra-inc/chibi-asr](https://huggingface.co/simulacra-inc/chibi-asr/tree/bee9f64dd4298ae1edae0ddcab22ff058512387f)
   ([Apache License 2.0](./licenses/Apache-2.0.txt)), revision
-  `bee9f64dd4298ae1edae0ddcab22ff058512387f`. The browser downloads the
+  `bee9f64dd4298ae1edae0ddcab22ff058512387f`. The runtime downloads the
   selected weights separately. The npm package contains no model weights.
 
 ## Haas

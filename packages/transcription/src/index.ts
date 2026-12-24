@@ -1,8 +1,17 @@
+import { makeTranscriber } from './transcriber';
+import type { TranscriberOptions } from './types';
+
 export { resolveOpenAICompatibleTranscriptionEndpoint } from './providers/openaiCompatibleTranscription';
 export { createRealtimeTranscriptionSession } from './createRealtimeTranscriptionSession';
 export { TranscriptionSessionError } from './errors';
 export { isTranscriptionProviderSupported } from './support';
 export type {
+  ChibiAsrTranscriberOptions,
+  OpenAICompatibleTranscriberOptions,
+  Transcriber,
+  TranscriberOptions,
+  TranscribeInputOptions,
+  TranscriptionResult,
   ChibiAsrTranscriptionOptions,
   HaasTranscriptionOptions,
   GeminiLiveAuth,
@@ -27,3 +36,6 @@ export type {
   TranscriptionState,
   WebSpeechTranscriptionOptions,
 } from './types';
+
+export const createTranscriber = (options: TranscriberOptions) =>
+  makeTranscriber(options);
