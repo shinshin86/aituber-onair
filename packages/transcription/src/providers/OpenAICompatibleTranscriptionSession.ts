@@ -2,21 +2,13 @@ import { BaseRealtimeTranscriptionSession } from '../BaseRealtimeTranscriptionSe
 import { TranscriptionSessionError } from '../errors';
 import type { OpenAICompatibleTranscriptionOptions } from '../types';
 import { isTranscriptionProviderSupported } from '../support';
-import {
-  encodeTranscriptionWav,
-  resolveOpenAICompatibleTranscriptionEndpoint,
-  withLeadingSilence,
-} from './openaiCompatibleTranscription';
+import { OpenAICompatibleRequest } from './OpenAICompatibleRequest';
 import {
   BrowserPcmTurnCapture,
   type BrowserPcmTurnCaptureOptions,
 } from './BrowserPcmTurnCapture';
 import type { CapturedAudioTurn } from './PcmTurnAssembler';
 import { resampleTo16k } from './resampleTo16k';
-import {
-  isLikelyWhisperHallucination,
-  normalizeWhisperLanguage,
-} from './whisperText';
 
 class SessionOperationCancelled extends Error {}
 
@@ -51,30 +43,6 @@ function validateOptions(options: OpenAICompatibleTranscriptionOptions): void {
       'silenceDurationMs must be at least 150.'
     );
   }
-  if (
-    options.timeoutMs !== undefined &&
-    (!Number.isFinite(options.timeoutMs) ||
-      options.timeoutMs <= 0 ||
-      options.timeoutMs > 2147483647)
-  ) {
-    throw new TranscriptionSessionError(
-      'invalid-configuration',
-      'openai-compatible',
-      'timeoutMs must be positive and no greater than 2147483647.'
-    );
-  }
-  if (
-    options.auth &&
-    (options.auth.type !== 'browser-api-key' ||
-      options.auth.acknowledgeBrowserKeyRisk !== true ||
-      typeof options.auth.getApiKey !== 'function')
-  ) {
-    throw new TranscriptionSessionError(
-      'invalid-configuration',
-      'openai-compatible',
-      'Browser API keys require getApiKey and acknowledgeBrowserKeyRisk: true.'
-    );
-  }
 }
 
 function isPermissionDenied(cause: unknown): boolean {
@@ -85,17 +53,11 @@ function isPermissionDenied(cause: unknown): boolean {
 }
 
 export class OpenAICompatibleTranscriptionSession extends BaseRealtimeTranscriptionSession {
-  private readonly endpoint: string;
-  private readonly model: string | undefined;
-  private readonly prompt: string | undefined;
-  private readonly timeoutMs: number;
-  private readonly auth: OpenAICompatibleTranscriptionOptions['auth'];
-  private readonly language: string | undefined;
+  private readonly request: OpenAICompatibleRequest;
   private readonly silenceDurationMs: number;
   private startPromise: Promise<void> | null = null;
   private stopPromise: Promise<void> | null = null;
   private operationId = 0;
-  private activeRequest: AbortController | null = null;
   private captureCleanup = Promise.resolve();
   private capture: Capture | null = null;
   private transcriptionQueue = Promise.resolve();
@@ -113,14 +75,11 @@ export class OpenAICompatibleTranscriptionSession extends BaseRealtimeTranscript
       configurableDelay: false,
     });
     validateOptions(options);
-    this.endpoint = resolveOpenAICompatibleTranscriptionEndpoint(
-      options.baseUrl
+    this.request = new OpenAICompatibleRequest(
+      options,
+      (...args) => dependencies.fetch(...args),
+      'session'
     );
-    this.model = options.model?.trim() || undefined;
-    this.prompt = options.prompt?.trim() || undefined;
-    this.timeoutMs = options.timeoutMs ?? 30000;
-    this.auth = options.auth ? { ...options.auth } : undefined;
-    this.language = normalizeWhisperLanguage(options.language);
     this.silenceDurationMs = options.silenceDurationMs ?? 500;
   }
 
@@ -280,7 +239,7 @@ export class OpenAICompatibleTranscriptionSession extends BaseRealtimeTranscript
     this.operationId += 1;
     this.discardQueuedTurns = true;
     this.changeState('disposed');
-    this.activeRequest?.abort();
+    this.request.abort();
     const capture = this.capture;
     this.capture = null;
     await capture?.stop().catch(() => undefined);
@@ -294,16 +253,13 @@ export class OpenAICompatibleTranscriptionSession extends BaseRealtimeTranscript
     if (this.state !== 'listening' && this.state !== 'stopping') return;
     if (turn.confirmedSpeechDurationMs < 300) return;
     const utteranceId = `openai-compatible:${++this.utteranceSequence}`;
-    const audio = withLeadingSilence(
-      resampleTo16k(turn.audio, turn.sampleRate)
-    );
+    const audio = resampleTo16k(turn.audio, turn.sampleRate);
     this.transcriptionQueue = this.transcriptionQueue
       .then(async () => {
         if (this.discardQueuedTurns || this.isDisposed()) return;
         try {
-          const text = (await this.transcribe(audio)).trim();
-          if (this.isDisposed() || !text || isLikelyWhisperHallucination(text))
-            return;
+          const text = await this.request.transcribe(audio);
+          if (this.isDisposed() || !text) return;
           this.emitTranscript({ utteranceId, text, isFinal: true });
         } catch (cause) {
           if (this.isDisposed()) return;
@@ -339,136 +295,6 @@ export class OpenAICompatibleTranscriptionSession extends BaseRealtimeTranscript
     return this.state === 'disposed';
   }
 
-  private corsHint(): string {
-    const origin =
-      typeof window === 'undefined'
-        ? 'the page origin'
-        : window.location.origin;
-    return `Check the server URL, network, mixed-content restrictions, and CORS for ${origin}. For speech.cpp, allow this page with --cors-origin ${origin}.`;
-  }
-
-  private async transcribe(audio: Float32Array): Promise<string> {
-    const controller = new AbortController();
-    this.activeRequest = controller;
-    const timer = setTimeout(
-      () =>
-        controller.abort(
-          new TranscriptionSessionError(
-            'connection-failed',
-            this.provider,
-            `Audio transcription timed out after ${this.timeoutMs} ms. ${this.corsHint()}`
-          )
-        ),
-      this.timeoutMs
-    );
-    let onAbort = () => {};
-    const aborted = new Promise<never>((_, reject) => {
-      onAbort = () => reject(controller.signal.reason);
-      controller.signal.addEventListener('abort', onAbort, { once: true });
-    });
-    try {
-      return await Promise.race([
-        this.sendAudio(audio, controller.signal),
-        aborted,
-      ]);
-    } finally {
-      clearTimeout(timer);
-      controller.signal.removeEventListener('abort', onAbort);
-      if (this.activeRequest === controller) this.activeRequest = null;
-    }
-  }
-
-  private async sendAudio(
-    audio: Float32Array,
-    signal: AbortSignal
-  ): Promise<string> {
-    const headers: Record<string, string> = {};
-    if (this.auth) {
-      let key: string;
-      try {
-        key = (await this.auth.getApiKey()).trim();
-        if (!key) throw new Error('Empty API key');
-      } catch (cause) {
-        throw new TranscriptionSessionError(
-          'authentication-failed',
-          this.provider,
-          'Could not obtain an API key for the transcription server.',
-          { cause }
-        );
-      }
-      headers.Authorization = `Bearer ${key}`;
-    }
-    signal.throwIfAborted();
-    const form = new FormData();
-    form.append(
-      'file',
-      new Blob([encodeTranscriptionWav(audio)], { type: 'audio/wav' }),
-      'utterance.wav'
-    );
-    form.append('response_format', 'json');
-    if (this.model) form.append('model', this.model);
-    if (this.language) form.append('language', this.language);
-    if (this.prompt) form.append('prompt', this.prompt);
-    let response: Response;
-    try {
-      response = await this.dependencies.fetch(this.endpoint, {
-        method: 'POST',
-        headers,
-        body: form,
-        signal,
-        credentials: 'omit',
-        redirect: 'error',
-      });
-    } catch (cause) {
-      throw new TranscriptionSessionError(
-        'connection-failed',
-        this.provider,
-        `Could not reach the transcription server. ${this.corsHint()}`,
-        { cause }
-      );
-    }
-    if (!response.ok) {
-      const body: unknown = await response.json().catch(() => null);
-      const detail = errorDetail(body);
-      const authFailed = response.status === 401 || response.status === 403;
-      const hint = detail.includes('origin_not_allowed')
-        ? ` ${this.corsHint()}`
-        : '';
-      throw new TranscriptionSessionError(
-        authFailed ? 'authentication-failed' : 'provider-error',
-        this.provider,
-        `Audio transcription failed (HTTP ${response.status})${detail ? `: ${detail}` : '.'}${hint}`
-      );
-    }
-    let body: unknown;
-    try {
-      body = await response.json();
-    } catch (cause) {
-      const networkFailure = cause instanceof TypeError;
-      throw new TranscriptionSessionError(
-        networkFailure ? 'connection-failed' : 'provider-error',
-        this.provider,
-        networkFailure
-          ? `Could not read the transcription response. ${this.corsHint()}`
-          : 'The transcription server returned invalid JSON.',
-        { cause }
-      );
-    }
-    if (
-      !body ||
-      typeof body !== 'object' ||
-      !('text' in body) ||
-      typeof body.text !== 'string'
-    ) {
-      throw new TranscriptionSessionError(
-        'provider-error',
-        this.provider,
-        'The transcription response must contain a string text field.'
-      );
-    }
-    return body.text;
-  }
-
   private assertBrowserSupport(): void {
     if (typeof window !== 'undefined' && window.isSecureContext === false) {
       throw new TranscriptionSessionError(
@@ -491,19 +317,4 @@ export class OpenAICompatibleTranscriptionSession extends BaseRealtimeTranscript
       throw new SessionOperationCancelled();
     }
   }
-}
-
-function errorDetail(body: unknown): string {
-  if (!body || typeof body !== 'object' || !('error' in body)) return '';
-  if (typeof body.error === 'string') return body.error;
-  if (!body.error || typeof body.error !== 'object') return '';
-  const error = body.error;
-  return [
-    'code' in error && typeof error.code === 'string' ? error.code : '',
-    'message' in error && typeof error.message === 'string'
-      ? error.message
-      : '',
-  ]
-    .filter(Boolean)
-    .join(': ');
 }

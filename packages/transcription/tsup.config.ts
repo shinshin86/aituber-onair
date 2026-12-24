@@ -15,7 +15,9 @@ const bundledWorkerPackages = [
 
 export default defineConfig([
   {
-    entry: ['src/index.ts'],
+    entry: ['src/index.ts', 'src/node.ts'],
+    external: ['./chibi-node.js'],
+    splitting: false,
     format: ['esm', 'cjs'],
     dts: true,
     sourcemap: true,
@@ -25,12 +27,14 @@ export default defineConfig([
   },
   {
     entry: {
+      'chibi-node': 'src/chibi-node.ts',
       'chibi-asr.worker': 'src/providers/chibi-asr.worker.ts',
       'local-haas.worker': 'src/providers/local-haas.worker.ts',
       'local-whisper.worker': 'src/providers/local-whisper.worker.ts',
     },
     format: ['esm'],
     platform: 'browser',
+    external: ['node:*'],
     loader: { '.wasm': 'file' },
     noExternal: bundledWorkerPackages,
     // esbuild handles file imports but leaves new URL literals untouched.

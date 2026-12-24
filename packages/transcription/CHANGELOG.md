@@ -1,5 +1,16 @@
 # @aituber-onair/transcription
 
+## 0.0.9
+
+### Added
+
+- Added `createTranscriber()` to transcribe one utterance of mono PCM in
+  browsers and Node.js without a microphone session. It supports `chibi-asr`
+  and `openai-compatible`.
+- Added Node.js 22+ support for `chibi-asr`, with a verified on-disk model
+  cache that `cacheDir` can move or disable.
+- Added a Node.js WAV transcription example.
+
 ## 0.0.8
 
 ### Fixed

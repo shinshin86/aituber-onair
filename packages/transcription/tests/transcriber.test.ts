@@ -1,0 +1,156 @@
+import { createTranscriber, TranscriptionSessionError } from '../src';
+import type { LocalWorkerRequest } from '../src/providers/localWorkerProtocol';
+
+const input = { sampleRate: 16000 };
+const compatible = {
+  provider: 'openai-compatible',
+  baseUrl: 'https://example.com',
+} as const;
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+it('rejects unsupported providers and precision', () => {
+  expect(() => createTranscriber({ provider: 'haas' } as never)).toThrow(
+    /chibi-asr and openai-compatible/
+  );
+  expect(() =>
+    createTranscriber({ provider: 'chibi-asr', precision: 'other' } as never)
+  ).toThrow(TranscriptionSessionError);
+});
+
+it('validates PCM and sample rate without loading on empty input', async () => {
+  const t = createTranscriber({ provider: 'chibi-asr' });
+  for (const sampleRate of [
+    0,
+    -1,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    undefined,
+  ]) {
+    await expect(
+      t.transcribe(new Int16Array(), { sampleRate: sampleRate as number })
+    ).rejects.toMatchObject({ code: 'invalid-configuration' });
+  }
+  for (const pcm of [
+    new Float32Array([Number.NaN]),
+    new Float32Array([Number.POSITIVE_INFINITY]),
+    new Float32Array([Number.NEGATIVE_INFINITY]),
+    new Uint8Array(1),
+  ]) {
+    await expect(
+      t.transcribe(pcm as Float32Array, input)
+    ).rejects.toMatchObject({ code: 'invalid-configuration' });
+  }
+  await expect(t.transcribe(new Int16Array(), input)).resolves.toEqual({
+    text: '',
+  });
+  await t.dispose();
+});
+
+it('retries worker load, forwards progress, and only transfers a private resampled buffer', async () => {
+  const terminate = vi.fn();
+  const buffers: Float32Array[] = [];
+  let attempts = 0;
+  class Worker {
+    onmessage!: (event: { data: unknown }) => void;
+    terminate = terminate;
+    constructor(url: string) {
+      expect(url).toBe('custom.js');
+    }
+    postMessage(msg: LocalWorkerRequest, transfer: ArrayBuffer[]) {
+      expect(msg.model).toBe('chibi-asr:int4');
+      if (msg.type === 'load') {
+        if (++attempts === 1) {
+          this.onmessage({
+            data: { type: 'error', model: msg.model, message: 'failed' },
+          });
+          return;
+        }
+        this.onmessage({
+          data: { type: 'progress', progress: { phase: 'ready' } },
+        });
+        this.onmessage({ data: { type: 'ready', model: msg.model } });
+      } else {
+        expect(transfer).toEqual([msg.audio.buffer]);
+        buffers.push(structuredClone(msg.audio, { transfer }));
+        this.onmessage({
+          data: { type: 'result', requestId: msg.requestId, text: 'ok' },
+        });
+      }
+    }
+  }
+  vi.stubGlobal('Worker', Worker);
+  const t = createTranscriber({
+    provider: 'chibi-asr',
+    precision: 'int4',
+    workerUrl: 'custom.js',
+  });
+  const progress = vi.fn();
+  t.onProgress(progress);
+  await expect(t.load()).rejects.toMatchObject({ code: 'provider-error' });
+  const pcm = new Float32Array([0.25, -1]);
+  await expect(t.transcribe(pcm, input)).resolves.toEqual({ text: 'ok' });
+  await t.transcribe(new Int16Array([-32768, 0, 0, 16384, 0, 0]), {
+    sampleRate: 48000,
+  });
+  expect(pcm).toEqual(new Float32Array([0.25, -1]));
+  expect(buffers.map((v) => Array.from(v))).toEqual([
+    [0.25, -1],
+    [-1, 0.5],
+  ]);
+  expect(progress).toHaveBeenCalledWith({ phase: 'ready' });
+  await t.dispose();
+  expect(terminate).toHaveBeenCalledTimes(2);
+});
+
+it('requires browser acknowledgement and sends browser credentials', async () => {
+  const getApiKey = async () => 'example';
+  expect(() =>
+    createTranscriber({ ...compatible, auth: { type: 'api-key', getApiKey } })
+  ).toThrow(/browser-api-key.*acknowledgeBrowserKeyRisk/);
+  const fetch = vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({ text: 'Thanks for watching.' }),
+  });
+  vi.stubGlobal('fetch', fetch);
+  const t = createTranscriber({
+    ...compatible,
+    auth: {
+      type: 'browser-api-key',
+      getApiKey,
+      acknowledgeBrowserKeyRisk: true,
+    },
+  });
+  await expect(t.transcribe(new Int16Array(0), input)).resolves.toEqual({
+    text: '',
+  });
+  expect(fetch).not.toHaveBeenCalled();
+  await expect(t.transcribe(new Int16Array(1), input)).resolves.toEqual({
+    text: '',
+  });
+  expect(fetch.mock.calls[0][1].headers.Authorization).toBe('Bearer example');
+  await t.dispose();
+});
+
+it('aborts in-flight requests and rejects queued and future work on disposal', async () => {
+  const fetch = vi.fn(() => new Promise(() => {}));
+  vi.stubGlobal('fetch', fetch);
+  const t = createTranscriber(compatible);
+  const pending = Promise.allSettled([
+    t.transcribe(new Float32Array(2), input),
+    t.load(),
+  ]);
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+  await Promise.all([t.dispose(), t.dispose()]);
+  expect(await pending).toMatchObject(
+    [0, 1].map(() => ({
+      status: 'rejected',
+      reason: { code: 'session-disposed' },
+    }))
+  );
+  await expect(t.load()).rejects.toMatchObject({ code: 'session-disposed' });
+  await expect(t.transcribe(new Int16Array(), input)).rejects.toMatchObject({
+    code: 'session-disposed',
+  });
+});
