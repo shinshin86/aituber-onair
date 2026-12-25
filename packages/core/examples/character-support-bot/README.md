@@ -153,12 +153,14 @@ voice list from the speech settings.
 Fish Audio includes `s3-pro`, `drama-3`, and `drama-3-preview` for one-shot,
 single-speaker speech. The preview may change; `s2-pro` remains the default.
 
-Browser-only PiperPlus and Web Speech are excluded. The `none` engine is also
-excluded because it intentionally returns no audio. OpenRouter's model-scoped
-voice selection and Deepgram Flux's provider settings are not implemented in
-this admin example, so those engines are excluded here as well; the Voice
-package supports them in other integrations. `/api/admin/providers`
-includes these exclusion reasons alongside the selectable providers.
+chibi-tts is excluded because this example does not install its optional
+`chibi-runtime` package. Browser-only PiperPlus and Web Speech are excluded.
+The `none` engine is also excluded because it intentionally returns no audio.
+OpenRouter's model-scoped voice selection and Deepgram Flux's provider settings
+are not implemented in this admin example, so those engines are excluded here
+as well; the Voice package supports them in other integrations.
+`/api/admin/providers` includes these exclusion reasons alongside the
+selectable providers.
 
 VOICEVOX and AivisSpeech use configurable local endpoints without API keys.
 For providers with a voice-list API, `/admin` automatically loads choices on

@@ -91,6 +91,7 @@ describe('character support TTS providers', () => {
     expect([...EXCLUDED_SERVER_TTS_ENGINES.keys()]).toEqual([
       'openRouter',
       'deepgram',
+      'chibiTts',
       'piperPlus',
       'webSpeech',
       'none',
@@ -104,6 +105,10 @@ describe('character support TTS providers', () => {
         expect.objectContaining({
           provider: 'deepgram',
           reason: expect.stringContaining('provider settings'),
+        }),
+        expect.objectContaining({
+          provider: 'chibiTts',
+          reason: expect.stringContaining('chibi-runtime'),
         }),
         expect.objectContaining({
           provider: 'piperPlus',
