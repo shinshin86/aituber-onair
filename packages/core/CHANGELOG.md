@@ -1,5 +1,13 @@
 # @aituber-onair/core
 
+## 0.26.47
+
+### Patch Changes
+
+- Keep the spaces and line breaks between sentences when `speechChunking` merges
+  them with `minWords`. Previously, "Hi there. How are you?" reached the voice
+  engine as "Hi there.How are you?". The text is still split at the same places.
+
 ## 0.26.46
 
 ### Patch Changes
