@@ -90,6 +90,7 @@ export const MODEL_ZAI_GLM_FLASH_LATEST = '~z-ai/glm-flash-latest';
 export const MODEL_XIAOMI_MIMO_V2_6_PRO = 'xiaomi/mimo-v2.6-pro';
 export const MODEL_TENCENT_HY4 = 'tencent/hy4';
 export const MODEL_TENCENT_HY4_FLASH = 'tencent/hy4-flash';
+export const MODEL_TENCENT_HY4_1_FLASH = 'tencent/hy4.1-flash';
 export const MODEL_COHERE_COMMAND_A_PLUS = 'cohere/command-a-plus';
 export const MODEL_BYTEDANCE_SEED_2_1_TURBO = 'bytedance-seed/seed-2-1-turbo';
 export const MODEL_NVIDIA_NEMOTRON_3_5_SUPER_VL =
@@ -122,6 +123,7 @@ export const OPENROUTER_MODELS_WITHOUT_REASONING_BUDGET: readonly string[] = [
   MODEL_QWEN_QWEN_4_MAX,
   MODEL_QWEN_QWEN_4_35B_A3B,
   MODEL_TENCENT_HY4_FLASH,
+  MODEL_TENCENT_HY4_1_FLASH,
   MODEL_META_MUSE_EMBER,
   MODEL_META_MUSE_EMBER_1_1_FREE,
   MODEL_THINKINGMACHINES_INKLING_2_SMALL,
@@ -390,6 +392,10 @@ const OPENROUTER_MODEL_REASONING: Record<
   [MODEL_TENCENT_HY4_FLASH]: {
     efforts: [],
     defaultEffort: undefined,
+  },
+  [MODEL_TENCENT_HY4_1_FLASH]: {
+    efforts: ['none', 'high'],
+    defaultEffort: 'none',
   },
   [MODEL_COHERE_COMMAND_A_PLUS]: { efforts: [], defaultEffort: undefined },
   [MODEL_BYTEDANCE_SEED_2_1_TURBO]: { efforts: [], defaultEffort: undefined },
@@ -731,6 +737,7 @@ export const OPENROUTER_VISION_SUPPORTED_MODELS = [
   MODEL_XIAOMI_MIMO_V2_6_PRO,
   MODEL_TENCENT_HY4,
   MODEL_TENCENT_HY4_FLASH,
+  MODEL_TENCENT_HY4_1_FLASH,
   MODEL_COHERE_COMMAND_A_PLUS,
   MODEL_BYTEDANCE_SEED_2_1_TURBO,
   MODEL_NVIDIA_NEMOTRON_3_5_SUPER_VL,

@@ -792,6 +792,38 @@ describe('React sample model-to-transport flows (mock network only)', () => {
     expect(requests[0].body.reasoning).not.toHaveProperty('max_tokens');
   });
 
+  it('selects Hy4.1 Flash with only none/high and independent vision metadata', async () => {
+    await chooseButton('.provider-item', 'OpenRouter');
+    await chooseButton('.model-item', 'Hy4 Flash');
+    await chooseButton('.model-item', 'Hy4.1 Flash');
+    await change('#api-key', FAKE_KEY);
+    const effort = element<HTMLSelectElement>('#openrouter-reasoning-effort');
+    expect(Array.from(effort.options).map((option) => option.value)).toEqual([
+      'none',
+      'high',
+    ]);
+    expect(effort.value).toBe('none');
+    expect(
+      container.querySelector('#openrouter-reasoning-max-tokens'),
+    ).toBeNull();
+    expect(element<HTMLInputElement>('#image-upload').disabled).toBe(false);
+    expect(
+      getVisionSupportLevel('openrouter', 'tencent/hy4.1-flash-unknown'),
+    ).toBe('unsupported');
+    await completeReply(OPENROUTER);
+    expect(requests.at(-1)!.body).toMatchObject({
+      model: 'tencent/hy4.1-flash',
+      stream: true,
+      reasoning: { effort: 'none', exclude: true },
+    });
+    await change('#openrouter-reasoning-effort', 'high');
+    await completeReply(OPENROUTER);
+    expect(requests.at(-1)!.body.reasoning).toEqual({
+      effort: 'high',
+      exclude: true,
+    });
+  });
+
   it('Ling 3.1 Flash streams repeated replies and recovers from HTTP errors without unsupported settings', async () => {
     await chooseButton('.provider-item', 'OpenRouter');
     await chooseButton('.model-item', 'Ling 3.1 Flash');
