@@ -151,6 +151,7 @@ describe('OpenRouter adapter transport', () => {
       ['inworld/inworld-tts-2', 'Aanya', 'Hello'],
       ['inworld/inworld-tts-2-flash', 'Aanya', 'Hello'],
       ['resembleai/chatterbox-turbo', 'default', 'Hello'],
+      ['resembleai/chatterbox-multilingual', 'default', 'こんにちは'],
     ] as const;
     for (const [nextModel, speaker, text] of models) {
       adapter.updateOptions({ openRouterModel: nextModel });

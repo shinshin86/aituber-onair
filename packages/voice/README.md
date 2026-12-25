@@ -220,12 +220,17 @@ voice ID listed for the selected model and fetch its own catalog with
 | [Inworld TTS-2](https://openrouter.ai/inworld/inworld-tts-2) | `inworld/inworld-tts-2` | `Aanya` |
 | [Inworld TTS-2 Flash](https://openrouter.ai/inworld/inworld-tts-2-flash) | `inworld/inworld-tts-2-flash` | `Aanya` |
 | [Chatterbox Turbo](https://openrouter.ai/resembleai/chatterbox-turbo) (English only) | `resembleai/chatterbox-turbo` | `default` |
+| [Chatterbox Multilingual](https://openrouter.ai/resembleai/chatterbox-multilingual) | `resembleai/chatterbox-multilingual` | `default` |
 
-The selected model and a voice remain mandatory, even for Chatterbox Turbo's
-single published voice. OpenRouter credentials are sufficient; the native
+The selected model and a voice remain mandatory, even for the single published
+voice of each Chatterbox model. OpenRouter credentials are sufficient; the native
 Inworld engine remains separate. The integration does not expose speed,
 instructions, emotion controls, reference audio, cloning, or realtime
 playback. Choose text appropriate to the selected voice.
+OpenRouter [lists 23 languages](https://openrouter.ai/api/v1/audio/speech/models/resembleai/chatterbox-multilingual)
+including Japanese for Chatterbox Multilingual. The integration does not send
+a language override; actual language detection and Japanese speech quality
+have not been verified by live synthesis.
 
 [AssemblyAI TTS 1.1](https://openrouter.ai/assemblyai/assemblyai-tts-1-1/)
 (`assemblyai/assemblyai-tts-1-1`) is an explicit one-shot MP3 option. Use an

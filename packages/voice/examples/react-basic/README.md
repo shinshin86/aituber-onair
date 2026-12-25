@@ -227,11 +227,15 @@ For Japanese speech with Voxtral TTS 3, choose **Voxtral TTS 3**
 Japanese text and click **Speak** for MP3 playback.
 
 The explicit **Voxtral Mini TTS 3.1** (public preview), **Inworld TTS-2**,
-**Inworld TTS-2 Flash**, and **Chatterbox Turbo (English)** options also use
+**Inworld TTS-2 Flash**, **Chatterbox Turbo (English)**, and
+**Chatterbox Multilingual** options also use
 one-shot MP3 playback. Fetch voices for the exact model, then select a voice:
 Haruto (`voice_3133`) for Voxtral 3.1 Japanese speech if present, a suitable
 Inworld voice (for example `Aanya`), or the explicit `default` voice for
-English-only Chatterbox Turbo. No separate provider key, speed, instructions,
+either Chatterbox model. OpenRouter lists 23 languages including Japanese for
+Chatterbox Multilingual; language detection and Japanese speech quality have
+not been live-tested and language overrides are not exposed. No separate
+provider key, speed, instructions,
 cloning, reference audio, or realtime controls are required or exposed.
 
 For **AssemblyAI TTS 1.1** (`assemblyai/assemblyai-tts-1-1`), enter your
