@@ -1,5 +1,25 @@
 # AITuber OnAir Core
 
+### Chat 0.83.0・Voice 0.36.0
+
+Core 0.26.46 は Chat 0.83.0 と Voice 0.36.0 を使います。
+
+Claude を使う場合に、記憶の要約と `visionSystemPrompt` がモデルに送られるようになりました。以前のバージョンでは最初の system メッセージだけを送っていたため、どちらも届いていませんでした。これらを含むリクエストでは、入力トークンが以前より増えます。
+
+OpenRouter のチャットでは、有料の `tencent/hy4.1-flash`（`MODEL_TENCENT_HY4_1_FLASH`）を使えます。テキスト・画像入力、ストリーミング、ツール呼び出しに対応します。推論の既定値は `none` で、`high` も選べます。
+
+OpenRouter の音声設定で選べるモデルが5つ増えました。いずれも OpenRouter の API キーで使え、MP3 形式の音声を返します。
+
+| モデル | モデル ID | 音声 |
+| --- | --- | --- |
+| Voxtral Mini TTS 3.1（公開プレビュー） | `mistralai/voxtral-mini-tts-3-1` | 音声一覧から選択。日本語音声は Haruto（`voice_3133`） |
+| Inworld TTS-2 | `inworld/inworld-tts-2` | 音声一覧から選択 |
+| Inworld TTS-2 Flash | `inworld/inworld-tts-2-flash` | 音声一覧から選択 |
+| Chatterbox Turbo（英語専用） | `resembleai/chatterbox-turbo` | `default` のみ |
+| Chatterbox Multilingual | `resembleai/chatterbox-multilingual` | `default` のみ |
+
+OpenRouter の説明では、Chatterbox Multilingual は日本語を含む23言語に対応しています。日本語の音声品質は未確認です。
+
 ### Chat 0.82.0 の Claude Opus 5.6 / Sonnet 5.6 対応
 
 Core 0.26.45 では、次の定数を使ってモデルを指定できます。React Basic でも選択できます。各プロバイダーの既定モデルは変わりません。

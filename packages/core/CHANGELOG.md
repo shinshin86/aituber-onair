@@ -1,5 +1,18 @@
 # @aituber-onair/core
 
+## 0.26.46
+
+### Patch Changes
+
+- Update to Chat 0.83.0. With Claude, memory summaries and `visionSystemPrompt`
+  now reach the model. Earlier versions sent only the first system message, so
+  both were dropped. Claude requests that include them use more input tokens.
+- Re-export `MODEL_TENCENT_HY4_1_FLASH` (`tencent/hy4.1-flash`) and add it to the
+  React Basic picker. Provider defaults are unchanged.
+- Update to Voice 0.36.0. Add Voxtral Mini TTS 3.1, Inworld TTS-2, Inworld TTS-2
+  Flash, Chatterbox Turbo, and Chatterbox Multilingual to the OpenRouter speech
+  settings in every React example.
+
 ## 0.26.45
 
 ### Patch Changes

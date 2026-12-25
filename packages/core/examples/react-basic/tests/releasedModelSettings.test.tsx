@@ -164,6 +164,7 @@ describe('released model settings', () => {
     ['google/gemini-4-neon', ['xhigh', 'high', 'medium', 'low'], 'low'],
     ['google/gemini-helium', ['high', 'medium', 'low'], 'low'],
     ['tencent/hy4-flash', [], undefined],
+    ['tencent/hy4.1-flash', ['none', 'high'], 'none'],
     ['inclusionai/ling-3.2-flash', [], undefined],
     [
       'deepseek/deepseek-v4.1-flash-1214',
@@ -556,8 +557,10 @@ describe('released model settings', () => {
     await choose('chatProvider', 'openai');
     expect(model.value).toBe('gpt-5.6-luna');
   });
-  it('loads Voxtral voices and displays Haruto for the Japanese catalog ID', async () => {
-    const model = 'mistralai/voxtral-mini-tts-3-0';
+  it.each([
+    'mistralai/voxtral-mini-tts-3-0',
+    'mistralai/voxtral-mini-tts-3-1',
+  ])('loads %s voices and displays Haruto for the Japanese catalog ID', async (model) => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
@@ -615,7 +618,16 @@ describe('released model settings', () => {
           '#openRouterTtsModel option',
         ),
       ].map((option) => option.value),
-    ).toContain('qwen/qwen3-tts-1.7b');
+    ).toEqual(
+      expect.arrayContaining([
+        'qwen/qwen3-tts-1.7b',
+        'mistralai/voxtral-mini-tts-3-1',
+        'inworld/inworld-tts-2',
+        'inworld/inworld-tts-2-flash',
+        'resembleai/chatterbox-turbo',
+        'resembleai/chatterbox-multilingual',
+      ]),
+    );
     await choose('voiceEngine', 'openai');
     expect(container.textContent).toContain(
       'OpenAI Speech APIのモデルは2027-01-06に提供終了予定です。',
