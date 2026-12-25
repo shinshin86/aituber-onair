@@ -210,3 +210,62 @@ it.each([
   await t.dispose();
   expect(terminate).toHaveBeenCalledOnce();
 });
+
+it('validates Whisper settings and checks WebGPU before starting a worker', async () => {
+  const provider = 'local-whisper';
+  for (const option of [{ model: 'large' }, { language: '  ' }]) {
+    expect(() => createTranscriber({ provider, ...option } as never)).toThrow(
+      TranscriptionSessionError
+    );
+  }
+  vi.stubGlobal('navigator', {});
+  const worker = vi.fn();
+  vi.stubGlobal('Worker', worker);
+  const t = createTranscriber({ provider });
+  await expect(t.transcribe(new Float32Array(), input)).resolves.toEqual({
+    text: '',
+  });
+  await expect(t.load()).rejects.toMatchObject({
+    code: 'unsupported-provider',
+    message: expect.stringMatching(/WebGPU/),
+  });
+  expect(worker).not.toHaveBeenCalled();
+});
+
+it('sends Whisper options and long audio to the worker and filters hallucinations', async () => {
+  const messages: LocalWorkerRequest[] = [];
+  class Worker {
+    onmessage!: (event: { data: unknown }) => void;
+    terminate = vi.fn();
+    constructor(url: URL) {
+      expect(url.pathname).toMatch(/local-whisper.worker.js$/);
+    }
+    postMessage(message: LocalWorkerRequest) {
+      messages.push(message);
+      this.onmessage({
+        data:
+          message.type === 'load'
+            ? { type: 'ready', model: message.model }
+            : {
+                type: 'result',
+                requestId: message.requestId,
+                text: 'Thanks for watching.',
+              },
+      });
+    }
+  }
+  vi.stubGlobal('Worker', Worker);
+  vi.stubGlobal('navigator', { gpu: {} });
+  const t = createTranscriber({
+    provider: 'local-whisper',
+    model: 'base',
+    language: ' EN_us ',
+  });
+  const result = await t.transcribe(new Float32Array(480001), input);
+  expect(messages).toMatchObject([
+    { type: 'load', model: 'base' },
+    { type: 'transcribe', model: 'base', language: 'en', chunk: true },
+  ]);
+  expect(result).toEqual({ text: '' });
+  await t.dispose();
+});

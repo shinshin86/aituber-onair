@@ -175,8 +175,9 @@ export interface LocalWhisperTranscriptionOptions {
    * Optional language hint.
    *
    * Accepts BCP 47-style input such as "ja-JP" or "en-US". The
-   * implementation normalizes this before passing it to Whisper. When omitted,
-   * Whisper performs language detection.
+   * implementation normalizes this before passing it to Whisper. Set it for
+   * any language other than English: the runtime cannot detect the language
+   * and assumes English when this is omitted.
    */
   language?: string;
 
@@ -270,7 +271,14 @@ export interface HaasTranscriberOptions
   cacheDir?: string | false;
 }
 
+export interface LocalWhisperTranscriberOptions
+  extends Omit<LocalWhisperTranscriptionOptions, 'silenceDurationMs'> {
+  /** Node only. Set false to use temporary storage for this load. */
+  cacheDir?: string | false;
+}
+
 export type TranscriberOptions =
+  | LocalWhisperTranscriberOptions
   | HaasTranscriberOptions
   | ChibiAsrTranscriberOptions
   | OpenAICompatibleTranscriberOptions;

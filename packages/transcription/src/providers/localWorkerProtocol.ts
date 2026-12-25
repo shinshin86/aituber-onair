@@ -24,6 +24,7 @@ export type LocalWorkerRequest<M extends LocalModel = LocalModel> =
       audio: Float32Array;
       model: M;
       language?: string;
+      chunk?: boolean;
       mode?: HaasTranscriptionOptions['mode'];
       debug?: boolean;
     };

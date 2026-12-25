@@ -1,3 +1,40 @@
+import { TranscriptionSessionError } from '../errors';
+import type {
+  LocalWhisperModelSize,
+  LocalWhisperTranscriptionOptions,
+} from '../types';
+
+export const DEFAULT_WHISPER_MODEL: LocalWhisperModelSize = 'tiny';
+const LOCAL_WHISPER_MODEL_SIZES: readonly LocalWhisperModelSize[] = [
+  'tiny',
+  'base',
+  'small',
+];
+
+export function validateWhisper(options: LocalWhisperTranscriptionOptions) {
+  if (
+    options.model !== undefined &&
+    !LOCAL_WHISPER_MODEL_SIZES.includes(options.model)
+  ) {
+    throw new TranscriptionSessionError(
+      'invalid-configuration',
+      'local-whisper',
+      'Local Whisper model must be tiny, base, or small.'
+    );
+  }
+
+  if (
+    options.language !== undefined &&
+    (typeof options.language !== 'string' || !options.language.trim())
+  ) {
+    throw new TranscriptionSessionError(
+      'invalid-configuration',
+      'local-whisper',
+      'The local Whisper language code cannot be empty.'
+    );
+  }
+}
+
 const WHISPER_HALLUCINATIONS = [
   'ご視聴ありがとうございました',
   'ご視聴ありがとうございます',

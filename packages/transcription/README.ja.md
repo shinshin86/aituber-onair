@@ -24,10 +24,11 @@ Web Speech、ブラウザ WebRTC を利用する OpenAI Realtime、ブラウザ 
 
 | プロバイダー | ブラウザのマイク入力（`createRealtimeTranscriptionSession`） | ブラウザの PCM 入力（`createTranscriber`） | Node.js の PCM 入力（`createTranscriber`） |
 | --- | --- | --- | --- |
+| `local-whisper` | WebGPU が必要 | WebGPU が必要 | Node.js 18 以上と `@huggingface/transformers` |
 | `haas` | 対応 | 対応 | Node.js 18 以上と `onnxruntime-node` |
 | `chibi-asr` | 対応 | 対応 | Node.js 22 以上 |
 | `openai-compatible` | 対応 | 対応 | 対応 |
-| `web-speech`、`openai-realtime`、`gemini-live`、`local-whisper` | 対応 | 非対応 | 非対応 |
+| `web-speech`、`openai-realtime`、`gemini-live` | 対応 | 非対応 | 非対応 |
 
 モノラルの PCM 音声を1発話ずつ、`Float32Array` または `Int16Array` で渡します。
 `transcribe()` が Promise を返した時点で元のバッファーを再利用できます。
@@ -54,6 +55,22 @@ try {
 モデルは最初に音声を渡したときに読み込みます。`await transcriber.load()` で事前に読み込むこともできます。
 [WAV ファイルを使う CLI の例](./examples/node-basic/README.md)もあります。
 
+- **Local Whisper** は日本語や英語などに対応しています。
+  `createTranscriber({ provider: 'local-whisper', language: 'ja-JP' })` のように言語を指定できます。
+  言語の自動判定には対応しておらず、`language` を省略すると英語として処理します。`model` は `tiny`（初期設定、約117 MiB）、
+  `base`（約199 MiB）、`small`（約561 MiB）から選べます。
+  30秒を超える音声は、前後を重ねながら20秒ずつ処理します。
+  ブラウザでは WebGPU が必要で、マイク入力と同じ Worker を使います。
+  Node.js では CPU のみを使います。`npm install @huggingface/transformers` で実行環境を追加してください。
+  ネイティブライブラリの対応状況を考慮し、Node.js 22 を推奨します。
+  macOS arm64 の Node.js 22 でキャッシュを使って4〜5秒の音声を認識したところ、
+  メモリ使用量のピーク（RSS）はモデルが小さい順に約1.0、1.5、2.2 GiB でした。
+  推論中にイベントループが止まった時間は最長でそれぞれ約65、145、420ミリ秒でした。
+  日本語の音声を試したところ、Haas と chibi-asr が「天気」と認識した箇所を `tiny` は「点記」と書き起こしました。
+- **Haas と Local Whisper を同じ Node.js プロセスで使う場合**は、`onnxruntime-node` のバージョンを揃えてください。
+  `npm install @huggingface/transformers@4.3.2 onnxruntime-node@1.30.0` または
+  `npm install @huggingface/transformers@4.2.0 onnxruntime-node@1.24.3`
+  を実行し、Node.js を再起動します。
 - **Haas** は日本語専用です。`createTranscriber({ provider: 'haas' })` で話したとおりに
   書き起こします。言いよどみや言い直しを減らすには `mode: 'intended'` を指定します。
   ブラウザではマイク入力と同じ Worker と `device` 設定を使います。
@@ -68,11 +85,15 @@ try {
 - **chibi-asr** は日本語専用です。int8（初期設定）と int4 を選べます。
   ブラウザでは同梱の Worker を使います。配信先は `workerUrl` で変更できます。
   Node.js では 22 以上が必要で、同期処理のため推論中はイベントループが止まります。
-- **Node.js のキャッシュ** は Haas と chibi-asr で共通です。検証済みのモデルは、
+- **Node.js のキャッシュ** はローカルの3方式で共通です。モデルは、
   macOS では `~/Library/Caches`、Windows では `%LOCALAPPDATA%`、
   その他の環境では `$XDG_CACHE_HOME`（未設定なら `~/.cache`）の下にある
   `aituber-onair/transcription` に保存します。`cacheDir` で保存先を指定でき、
-  `false` にすると保存しません。キャッシュを使うときはダウンロードの進捗通知はありません。
+  `false` にすると次回のために保存しません。Haas と chibi-asr はファイルのハッシュ値を検証します。
+  Local Whisper は固定したリビジョンごとにモデルを保存し、保存を無効にした場合や
+  キャッシュを読み込めない場合は一時フォルダーを使います。
+  Transformers.js はキャッシュの読み込み時にもダウンロードを通知するため、
+  Node.js の Local Whisper では `initialize` と `ready` だけを通知します。
 - **openai-compatible** は fetch と FormData で音声を `baseUrl` に送ります。
   マイク入力の設定から `silenceDurationMs` を除いた項目を使えます。
   Node.js では `auth: { type: 'api-key', getApiKey }` を指定し、非同期関数でキーを渡せます。
@@ -280,7 +301,7 @@ Baseで約1.2秒、Smallで約2.5秒でした。ダウンロード量はモデ�
   初回のダウンロードと推論は、大きいモデルほど時間がかかります。
 - マイク音声はブラウザ内で処理され、ブラウザ外へ送信されません。このパッケージは
   音声や文字起こし結果を永続化しません。
-- `language` には BCP 47 形式のヒントを任意指定できます。発話終了を判定する
+- `language` には BCP 47 形式のヒントを指定できます。省略すると英語として処理します。発話終了を判定する
   `silenceDurationMs` の既定値は500msで、最小150msまで下げられます。
 - `model` には `tiny`、`base`、`small` を指定でき、既定値は `tiny` です。すべての
   サイズで、モデルのdtypeはfp32 encoderとq4 merged decoderに固定されています。

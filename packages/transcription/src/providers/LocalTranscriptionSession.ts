@@ -5,7 +5,6 @@ import { chibiModel, type LocalModel } from './localWorkerProtocol';
 import type {
   ChibiAsrTranscriptionOptions,
   HaasTranscriptionOptions,
-  LocalWhisperModelSize,
   LocalWhisperTranscriptionOptions,
   TranscriptionProgress,
 } from '../types';
@@ -20,6 +19,8 @@ import {
 import type { CapturedAudioTurn } from './PcmTurnAssembler';
 import { resampleTo16k } from './resampleTo16k';
 import {
+  DEFAULT_WHISPER_MODEL,
+  validateWhisper,
   isLikelyWhisperHallucination,
   normalizeWhisperLanguage,
 } from './whisperText';
@@ -31,12 +32,6 @@ export {
 const DEFAULT_SILENCE_DURATION_MS = 500;
 const MIN_SILENCE_DURATION_MS = 150;
 const MIN_UTTERANCE_MS = 300;
-const DEFAULT_MODEL: LocalWhisperModelSize = 'tiny';
-const LOCAL_WHISPER_MODEL_SIZES: readonly LocalWhisperModelSize[] = [
-  'tiny',
-  'base',
-  'small',
-];
 
 type LocalOptions =
   | ChibiAsrTranscriptionOptions
@@ -123,29 +118,7 @@ function validateOptions(options: LocalOptions): void {
       'Local Haas device must be auto or wasm.'
     );
   }
-  if (
-    options.provider === 'local-whisper' &&
-    options.model !== undefined &&
-    !LOCAL_WHISPER_MODEL_SIZES.includes(options.model)
-  ) {
-    throw new TranscriptionSessionError(
-      'invalid-configuration',
-      'local-whisper',
-      'Local Whisper model must be tiny, base, or small.'
-    );
-  }
-
-  if (
-    options.provider === 'local-whisper' &&
-    options.language !== undefined &&
-    !options.language.trim()
-  ) {
-    throw new TranscriptionSessionError(
-      'invalid-configuration',
-      'local-whisper',
-      'The local Whisper language code cannot be empty.'
-    );
-  }
+  if (options.provider === 'local-whisper') validateWhisper(options);
 
   if (
     options.silenceDurationMs !== undefined &&
@@ -195,7 +168,7 @@ export class LocalTranscriptionSession extends BaseRealtimeTranscriptionSession 
       ? 'haas-ja'
       : options.provider === 'chibi-asr'
         ? chibiModel(options.precision)
-        : (options.model ?? DEFAULT_MODEL);
+        : (options.model ?? DEFAULT_WHISPER_MODEL);
     this.language =
       options.provider === 'local-whisper'
         ? normalizeWhisperLanguage(options.language)
