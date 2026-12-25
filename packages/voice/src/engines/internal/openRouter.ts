@@ -16,6 +16,7 @@ export const OPENROUTER_AUDIO_FORMATS = {
   'inworld/inworld-tts-2': 'mp3',
   'inworld/inworld-tts-2-flash': 'mp3',
   'resembleai/chatterbox-turbo': 'mp3',
+  'resembleai/chatterbox-multilingual': 'mp3',
   'assemblyai/assemblyai-tts-1-1': 'mp3',
 } as const;
 
@@ -59,7 +60,10 @@ export function isOpenRouterVoice(
   ) {
     return voice.length > 0 && !/[\s:]/.test(voice);
   }
-  if (model === 'resembleai/chatterbox-turbo') {
+  if (
+    model === 'resembleai/chatterbox-turbo' ||
+    model === 'resembleai/chatterbox-multilingual'
+  ) {
     return voice === 'default';
   }
   if (model === 'assemblyai/assemblyai-tts-1-1') {

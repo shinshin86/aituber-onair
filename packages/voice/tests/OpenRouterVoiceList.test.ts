@@ -145,6 +145,7 @@ describe('OpenRouter model-scoped voice list', () => {
     ['inworld/inworld-tts-2', ['Aanya', 'Haruto']],
     ['inworld/inworld-tts-2-flash', ['Aanya', 'Haruto']],
     ['resembleai/chatterbox-turbo', ['default']],
+    ['resembleai/chatterbox-multilingual', ['default']],
   ] as const)('lists only the exact %s catalog', async (model, ids) => {
     const malformed = [
       '',
@@ -152,7 +153,7 @@ describe('OpenRouter model-scoped voice list', () => {
       'voice:other',
       fullVoice,
       null,
-      ...(model === 'resembleai/chatterbox-turbo' ? ['Aanya'] : []),
+      ...(model.startsWith('resembleai/chatterbox-') ? ['Aanya'] : []),
     ];
     mockModels({
       data: [

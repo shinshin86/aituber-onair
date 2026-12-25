@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- Add Chatterbox Multilingual as an explicit OpenRouter one-shot MP3 option with its published `default` voice.
+
 - Add Voxtral Mini TTS 3.1, Inworld TTS-2 and TTS-2 Flash, and English-only Chatterbox Turbo as explicit OpenRouter models for one-shot MP3 synthesis with model-scoped catalog voices.
 
 ## 0.35.0

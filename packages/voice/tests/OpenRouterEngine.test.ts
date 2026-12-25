@@ -155,6 +155,7 @@ describe('OpenRouterEngine', () => {
     ['inworld/inworld-tts-2', 'Aanya', 'Hello'],
     ['inworld/inworld-tts-2-flash', 'Aanya', 'Hello'],
     ['resembleai/chatterbox-turbo', 'default', 'Hello'],
+    ['resembleai/chatterbox-multilingual', 'default', 'こんにちは'],
   ] as const)(
     'requests only documented MP3 fields for %s and validates the response',
     async (model, voice, message) => {
@@ -173,7 +174,7 @@ describe('OpenRouterEngine', () => {
           kind: 'configuration',
         });
       }
-      if (model === 'resembleai/chatterbox-turbo') {
+      if (model.startsWith('resembleai/chatterbox-')) {
         await expect(
           engine.fetchAudio(talk, 'Aanya', 'key'),
         ).rejects.toMatchObject({
