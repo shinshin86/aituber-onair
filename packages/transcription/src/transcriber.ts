@@ -1,5 +1,11 @@
 import { TranscriptionSessionError } from './errors';
 import { LocalWorkerClient } from './providers/LocalWorkerClient';
+import {
+  DEFAULT_WHISPER_MODEL,
+  validateWhisper,
+  normalizeWhisperLanguage,
+  isLikelyWhisperHallucination,
+} from './providers/whisperText';
 import { chibiModel } from './providers/localWorkerProtocol';
 import { OpenAICompatibleRequest } from './providers/OpenAICompatibleRequest';
 import { resampleTo16k } from './providers/resampleTo16k';
@@ -24,6 +30,7 @@ export function makeTranscriber(
 ): Transcriber {
   const provider = options?.provider;
   if (
+    provider !== 'local-whisper' &&
     provider !== 'haas' &&
     provider !== 'chibi-asr' &&
     provider !== 'openai-compatible'
@@ -31,7 +38,7 @@ export function makeTranscriber(
     throw new TranscriptionSessionError(
       'invalid-configuration',
       provider,
-      'createTranscriber supports only haas, chibi-asr and openai-compatible.'
+      'createTranscriber supports only local-whisper, haas, chibi-asr and openai-compatible.'
     );
   if (
     options.provider === 'chibi-asr' &&
@@ -69,9 +76,18 @@ export function makeTranscriber(
   }
   const local =
     options.provider === 'openai-compatible' ? undefined : { ...options };
+  const whisper = local?.provider === 'local-whisper' ? local : undefined;
+  if (whisper) {
+    validateWhisper(whisper);
+    whisper.language = normalizeWhisperLanguage(whisper.language);
+  }
   const haas = local?.provider === 'haas' ? local : undefined;
   const model =
-    local?.provider === 'chibi-asr' ? chibiModel(local.precision) : 'haas-ja';
+    local?.provider === 'chibi-asr'
+      ? chibiModel(local.precision)
+      : whisper
+        ? (whisper.model ?? DEFAULT_WHISPER_MODEL)
+        : 'haas-ja';
   const request =
     options.provider === 'openai-compatible'
       ? new OpenAICompatibleRequest(
@@ -129,6 +145,15 @@ export function makeTranscriber(
     }
     if (worker && !worker.hasFailed) return;
     worker?.dispose();
+    if (
+      whisper &&
+      !(globalThis.navigator as { gpu?: unknown } | undefined)?.gpu
+    )
+      throw new TranscriptionSessionError(
+        'unsupported-provider',
+        provider,
+        'Local Whisper requires WebGPU.'
+      );
     if (typeof Worker === 'undefined')
       throw new TranscriptionSessionError(
         'unsupported-provider',
@@ -137,15 +162,17 @@ export function makeTranscriber(
       );
     worker = new LocalWorkerClient(
       local.workerUrl ??
-        (haas
-          ? new URL(
-              /* @vite-ignore */ './local-haas.worker.js',
-              import.meta.url
-            )
-          : new URL(
-              /* @vite-ignore */ './chibi-asr.worker.js',
-              import.meta.url
-            ))
+        (whisper
+          ? undefined
+          : haas
+            ? new URL(
+                /* @vite-ignore */ './local-haas.worker.js',
+                import.meta.url
+              )
+            : new URL(
+                /* @vite-ignore */ './chibi-asr.worker.js',
+                import.meta.url
+              ))
     );
     worker.onProgress(progress);
     try {
@@ -197,14 +224,23 @@ export function makeTranscriber(
         if (request) return { text: await request.transcribe(audio) };
         await load();
         if (disposing) throw disposed;
-        if (recognize) return { text: await recognize(audio) };
-        if (!worker) throw disposed;
-        return {
-          text: await worker.transcribe({
+        let text: string;
+        if (recognize) text = await recognize(audio);
+        else if (worker)
+          text = await worker.transcribe({
             model,
             audio,
+            ...(whisper
+              ? {
+                  language: whisper.language,
+                  chunk: audio.length > 30 * 16_000,
+                }
+              : {}),
             ...(haas ? { mode: haas.mode ?? 'verbatim' } : {}),
-          }),
+          });
+        else throw disposed;
+        return {
+          text: whisper && isLikelyWhisperHallucination(text) ? '' : text,
         };
       });
     },

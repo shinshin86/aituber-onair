@@ -31,16 +31,18 @@ function readWav(bytes) {
   throw new Error('Missing or invalid WAV data.');
 }
 
-const [, , path, model = 'int8', mode = 'verbatim'] = process.argv;
+const [, , path, model = 'int8', option, language] = process.argv;
 if (!path)
   throw new Error(
-    'Usage: node index.mjs <file.wav> [int8|int4|haas [verbatim|intended]]'
+    'Usage: node index.mjs <file.wav> [int8|int4|haas [verbatim|intended]|whisper [tiny|base|small] [language]]'
   );
 const { pcm, sampleRate } = readWav(await readFile(path));
 const transcriber = createTranscriber(
   model === 'haas'
-    ? { provider: 'haas', mode }
-    : { provider: 'chibi-asr', precision: model }
+    ? { provider: 'haas', mode: option ?? 'verbatim' }
+    : model === 'whisper'
+      ? { provider: 'local-whisper', model: option, language }
+      : { provider: 'chibi-asr', precision: model }
 );
 try {
   const { text } = await transcriber.transcribe(pcm, { sampleRate });

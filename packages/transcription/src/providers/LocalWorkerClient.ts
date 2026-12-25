@@ -35,6 +35,7 @@ export interface LocalTranscriptionInput {
   audio: Float32Array;
   model: LocalModel;
   language?: string;
+  chunk?: boolean;
   mode?: HaasTranscriptionOptions['mode'];
 }
 
@@ -137,6 +138,7 @@ export class LocalWorkerClient {
         audio: input.audio,
         model: input.model,
         ...(input.mode ? { mode: input.mode } : {}),
+        ...(input.chunk ? { chunk: true } : {}),
         ...(input.language ? { language: input.language } : {}),
         ...(isDebugEnabled() ? { debug: true } : {}),
       };

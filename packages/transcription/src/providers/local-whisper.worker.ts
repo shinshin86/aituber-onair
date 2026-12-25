@@ -9,17 +9,12 @@ import type {
   LocalWorkerResponse,
 } from './localWorkerProtocol';
 import { normalizeLocalWhisperDownloadProgress } from './localWhisperProgress';
-
-const LOCAL_WHISPER_MODEL_IDS: Record<LocalWhisperModelSize, string> = {
-  tiny: 'onnx-community/whisper-tiny',
-  base: 'onnx-community/whisper-base',
-  small: 'onnx-community/whisper-small',
-};
-const LOCAL_WHISPER_MODEL_OPTIONS = {
-  device: 'webgpu',
-  dtype: { encoder_model: 'fp32', decoder_model_merged: 'q4' },
-} as const;
-const WARM_UP_SAMPLE_COUNT = 16_000;
+import {
+  LOCAL_WHISPER_MODEL_IDS,
+  whisperDtype,
+  warmWhisper,
+  transcribeWhisper,
+} from './whisperPipeline';
 
 interface WorkerScope {
   addEventListener(
@@ -67,7 +62,8 @@ async function createTranscriber(
     'automatic-speech-recognition',
     LOCAL_WHISPER_MODEL_IDS[model],
     {
-      ...LOCAL_WHISPER_MODEL_OPTIONS,
+      device: 'webgpu',
+      dtype: whisperDtype,
       progress_callback: (data: unknown) => {
         const progress = normalizeLocalWhisperDownloadProgress(data);
         if (progress) postResponse({ type: 'progress', progress });
@@ -76,10 +72,7 @@ async function createTranscriber(
   );
   const modelLoadedAt = performance.now();
   postResponse({ type: 'progress', progress: { phase: 'initialize' } });
-  await transcriber(new Float32Array(WARM_UP_SAMPLE_COUNT), {
-    language: 'en',
-    task: 'transcribe',
-  });
+  await warmWhisper(transcriber);
   const warmUpCompletedAt = performance.now();
   postResponse({ type: 'progress', progress: { phase: 'ready' } });
   debugTiming(debug, 'Local Whisper initialization', {
@@ -123,12 +116,13 @@ async function handleRequest(
   try {
     const transcriber = await getTranscriber(request.model, request.debug);
     const inferenceStartedAt = performance.now();
-    const result = await transcriber(request.audio, {
-      ...(request.language ? { language: request.language } : {}),
-      task: 'transcribe',
-    });
+    const text = await transcribeWhisper(
+      transcriber,
+      request.audio,
+      request.language,
+      request.chunk
+    );
     const inferenceCompletedAt = performance.now();
-    const text = result.text.trim();
     debugTiming(request.debug, 'Local Whisper inference', {
       model: request.model,
       inferenceMs: inferenceCompletedAt - inferenceStartedAt,

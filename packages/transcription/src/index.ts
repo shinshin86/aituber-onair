@@ -20,6 +20,7 @@ export type {
   GeminiTranscriptionMode,
   LocalHaasTranscriptionOptions,
   LocalWhisperModelSize,
+  LocalWhisperTranscriberOptions,
   LocalWhisperTranscriptionOptions,
   OpenAICompatibleTranscriptionAuth,
   OpenAICompatibleTranscriptionOptions,

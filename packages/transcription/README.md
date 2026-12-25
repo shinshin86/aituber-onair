@@ -26,10 +26,11 @@ submission and provider fallback.
 
 | Provider | Browser microphone (`createRealtimeTranscriptionSession`) | Browser PCM (`createTranscriber`) | Node.js PCM (`createTranscriber`) |
 | --- | --- | --- | --- |
+| `local-whisper` | WebGPU | WebGPU | Node.js 18+ with `@huggingface/transformers` |
 | `haas` | Yes | Yes | Node.js 18+ with `onnxruntime-node` |
 | `chibi-asr` | Yes | Yes | Node.js 22+ |
 | `openai-compatible` | Yes | Yes | Yes |
-| `web-speech`, `openai-realtime`, `gemini-live`, `local-whisper` | Yes | No | No |
+| `web-speech`, `openai-realtime`, `gemini-live` | Yes | No | No |
 
 Pass one utterance of mono PCM as a `Float32Array` or `Int16Array`.
 You can reuse the buffer as soon as `transcribe()` returns its promise.
@@ -56,6 +57,24 @@ and return final text only, with an empty string for empty or unrecognized
 audio. Call `await transcriber.load()` to preload the model or let the first
 nonempty call load it. See the [WAV CLI](./examples/node-basic/README.md).
 
+- **Local Whisper** supports multiple languages. Use
+  `createTranscriber({ provider: 'local-whisper', language: 'en-US' })`
+  and always set `language` for other languages: the runtime has no language
+  detection and assumes English when it is omitted. Set `model` to `tiny` (default),
+  `base` or `small` (about 117, 199 or 561 MiB). Inputs over 30 seconds
+  use overlapping 20-second windows. Browsers require WebGPU and use the
+  same worker as microphone sessions. Node.js uses the CPU only. Install
+  the runtime with `npm install @huggingface/transformers`. Use Node.js 22
+  for compatibility with recent native dependencies.
+  With cached models on Node.js 22 (macOS arm64), 4–5 seconds of speech
+  took about 1.0, 1.5 and 2.2 GiB peak RSS respectively. During inference,
+  event loop delays reached about 65, 145 and 420 ms. On one Japanese sample,
+  `tiny` wrote “点記” for “天気”. Haas and chibi-asr recognized “天気”.
+- **Haas and Local Whisper together** need the same `onnxruntime-node`
+  version in one Node.js process. Install matching versions with
+  `npm install @huggingface/transformers@4.3.2 onnxruntime-node@1.30.0`
+  or `npm install @huggingface/transformers@4.2.0 onnxruntime-node@1.24.3`.
+  Restart Node.js after changing versions.
 - **Haas** recognizes Japanese. Use `createTranscriber({ provider: 'haas' })`
   for verbatim output or add `mode: 'intended'` to reduce fillers and false
   starts. Browsers use the same worker and `device` settings as microphone
@@ -71,11 +90,14 @@ nonempty call load it. See the [WAV CLI](./examples/node-basic/README.md).
 - **chibi-asr** recognizes Japanese with int8 (default) or int4. Browsers
   use the packaged worker (override with `workerUrl`). In Node.js 22 or newer,
   inference runs synchronously and blocks the event loop.
-- **Node.js cache** for Haas and chibi-asr. Verified models are cached
+- **Node.js cache** for all three local providers. Models are cached
   under `aituber-onair/transcription` inside `~/Library/Caches` on
   macOS, `%LOCALAPPDATA%` on Windows, or `$XDG_CACHE_HOME` (default
   `~/.cache`) elsewhere. Set `cacheDir` to a directory or `false` to disable
-  disk caching. Cache hits skip download progress.
+  persistent caching. Haas and chibi-asr verify file hashes. Transformers.js
+  stores Whisper files by pinned revision and uses temporary storage if
+  caching is disabled or the cache cannot be loaded. It reports downloads
+  even on cache hits, so Node.js Whisper emits only `initialize` and `ready`.
 - **openai-compatible** sends the audio to `baseUrl` using fetch and FormData.
   Use the session options except `silenceDurationMs`. In Node.js you can use
   `auth: { type: 'api-key', getApiKey }` with an async key getter. Browser
@@ -289,7 +311,7 @@ Requirements and behavior:
   infer.
 - Microphone audio is processed in the browser and never leaves the browser.
   The package does not persist audio or transcripts.
-- `language` accepts a BCP 47-style hint and is optional. The default 500 ms
+- `language` accepts a BCP 47-style hint. English is assumed when it is omitted. The default 500 ms
   `silenceDurationMs` can be reduced to a minimum of 150 ms for faster turn
   completion.
 - `model` accepts `tiny`, `base`, or `small` and defaults to `tiny`. Model dtype

@@ -16,7 +16,13 @@ const bundledWorkerPackages = [
 export default defineConfig([
   {
     entry: ['src/index.ts', 'src/node.ts'],
-    external: ['./chibi-node.js', './haas-node.js', 'onnxruntime-node'],
+    external: [
+      './chibi-node.js',
+      './haas-node.js',
+      './whisper-node.js',
+      './nativeRuntime.js',
+      'onnxruntime-node',
+    ],
     splitting: false,
     format: ['esm', 'cjs'],
     dts: true,
@@ -26,10 +32,11 @@ export default defineConfig([
     outDir: 'dist',
   },
   {
-    entry: ['src/haas-node.ts'],
+    entry: ['src/haas-node.ts', 'src/whisper-node.ts', 'src/nativeRuntime.ts'],
     format: ['esm'],
     platform: 'node',
-    external: ['onnxruntime-node'],
+    splitting: false,
+    external: ['onnxruntime-node', '@huggingface/transformers'],
     noExternal: ['onnx-proto', 'protobufjs', 'fft.js'],
     esbuildPlugins: [
       {

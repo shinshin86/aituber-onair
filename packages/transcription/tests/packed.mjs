@@ -56,13 +56,20 @@ try {
       `${statement};
     const t = createTranscriber({provider:'openai-compatible', baseUrl:'${baseUrl}',auth:{type:'api-key',getApiKey:async()=> 'test'}});
     const haas = createTranscriber({provider:'haas'});
-    const result = Promise.allSettled([t.transcribe(new Int16Array(1),{sampleRate:16000}),haas.load()])
-      .finally(()=>Promise.all([t.dispose(),haas.dispose()]));
+    const whisper = createTranscriber({provider:'local-whisper'});
+    const result = Promise.allSettled([t.transcribe(new Int16Array(1),{sampleRate:16000}),haas.load(),whisper.load()])
+      .finally(()=>Promise.all([t.dispose(),haas.dispose(),whisper.dispose()]));
     ${ext === 'mjs' ? 'export default result' : 'module.exports = result'};`
     );
     const mod = await import(pathToFileURL(entry).href);
-    const [http, haas] = await mod.default;
+    const [http, haas, whisper] = await mod.default;
     assert.deepEqual(http, { status: 'fulfilled', value: { text: 'test' } });
+    assert.equal(whisper.status, 'rejected');
+    assert.equal(whisper.reason.code, 'unsupported-provider');
+    assert.match(
+      whisper.reason.message,
+      /npm install @huggingface\/transformers/
+    );
     assert.equal(haas.status, 'rejected');
     assert.equal(haas.reason.code, 'unsupported-provider');
     assert.match(haas.reason.message, /npm install onnxruntime-node/);
@@ -82,7 +89,7 @@ try {
     if (file.type === 'chunk')
       assert.doesNotMatch(
         file.code,
-        /node:|__vite-browser-external|chibi-node|haas-node|onnxruntime-node/
+        /node:|__vite-browser-external|chibi-node|haas-node|whisper-node|nativeRuntime|onnxruntime-node/
       );
   }
   console.log('Packed ESM, CommonJS and Vite checks passed.');
