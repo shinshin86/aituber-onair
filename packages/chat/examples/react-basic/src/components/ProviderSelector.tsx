@@ -17,6 +17,7 @@ import {
   MODEL_XIAOMI_MIMO_V2_6_PRO,
   MODEL_TENCENT_HY4,
   MODEL_TENCENT_HY4_FLASH,
+  MODEL_TENCENT_HY4_1_FLASH,
   MODEL_STEPFUN_STEP_5,
   MODEL_COHERE_COMMAND_A_PLUS,
   MODEL_BYTEDANCE_SEED_2_1_TURBO,
@@ -1618,6 +1619,12 @@ export const allModels: ProviderModel[] = [
   {
     id: MODEL_TENCENT_HY4_FLASH,
     name: 'Hy4 Flash',
+    provider: 'openrouter',
+    default: false,
+  },
+  {
+    id: MODEL_TENCENT_HY4_1_FLASH,
+    name: 'Hy4.1 Flash',
     provider: 'openrouter',
     default: false,
   },

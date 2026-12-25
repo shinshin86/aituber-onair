@@ -1,5 +1,13 @@
 # @aituber-onair/chat
 
+## Unreleased
+
+### Added
+
+- Add Tencent Hy4.1 Flash as an opt-in OpenRouter model with text and image
+  input, streaming, and function tools. Reasoning defaults to `none` with
+  optional `high`; provider defaults remain unchanged.
+
 ## 0.82.0
 
 ### Added

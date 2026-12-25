@@ -204,3 +204,58 @@ it('keeps exact reasoning profiles independent of similar model IDs', () => {
   }
   expect(supported).not.toContain('tencent/hy4-flash-unknown');
 });
+
+it('uses only documented Hy4.1 Flash reasoning controls across a tool continuation', async () => {
+  const post = vi
+    .spyOn(ChatServiceHttpClient, 'post')
+    .mockImplementationOnce(async () => reply(false))
+    .mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          choices: [{ message: { content: 'Done' }, finish_reason: 'stop' }],
+        }),
+      ),
+    );
+  const chat = ChatServiceFactory.createChatService('openrouter', {
+    apiKey: 'test-key',
+    model: 'tencent/hy4.1-flash',
+    tools,
+    reasoning_effort: 'low',
+    reasoningMaxTokens: 1024,
+  });
+  const first = await chat.chatOnce!([...messages], false);
+  expect(first.blocks).toContainEqual({
+    type: 'tool_use',
+    id: 'call-1',
+    name: 'lookup',
+    input: {},
+  });
+  const assistant = {
+    role: 'assistant',
+    content: '',
+    tool_calls: [toolCall],
+  } as const;
+  const result = {
+    role: 'tool',
+    content: 'Found',
+    tool_call_id: 'call-1',
+  } as const;
+  const final = await chat.chatOnce!(
+    [...messages, { ...assistant, tool_calls: [toolCall] }, result],
+    false,
+  );
+  expect(final.blocks).toEqual([{ type: 'text', text: 'Done' }]);
+  expect(post.mock.calls[1][1].messages).toEqual([
+    ...messages,
+    assistant,
+    result,
+  ]);
+  for (const [, body] of post.mock.calls) {
+    expect(body).toMatchObject({
+      model: 'tencent/hy4.1-flash',
+      reasoning: { effort: 'none', exclude: true },
+      tool_choice: 'auto',
+    });
+    expect(body.reasoning).not.toHaveProperty('max_tokens');
+  }
+});

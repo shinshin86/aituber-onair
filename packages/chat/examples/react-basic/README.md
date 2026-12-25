@@ -259,6 +259,7 @@ streaming. The default stays Gemma 4 31B IT (Free).
 | `xiaomi/mimo-v2.6-pro` | Visibility only; no effort or token budget |
 | `tencent/hy4` | none, low, high (none) |
 | `tencent/hy4-flash` | Visibility only; no effort or token-budget control |
+| `tencent/hy4.1-flash` | none, high (none); no token-budget control |
 | `qwen/qwen4-max` | xhigh, high, low, none (none) |
 | `openai/gpt-6.2-sol` | max, xhigh, high, medium, low (low) |
 | `openai/gpt-6.2-astra` | max, xhigh, high, medium, low (low) |
@@ -278,7 +279,10 @@ GPT-6.2 Sol and Astra require reasoning; the package starts at `low` instead
 of the catalog's `medium` default. Qwen4 Max and Inkling 2 Mini start at
 `none` instead of the catalog's `high` default to favor responsive chat.
 Hy4 Flash follows the provider's reasoning default because its exact catalog
-entry does not publish effort levels. For these five routes, undocumented
+entry does not publish effort levels. Hy4.1 Flash is an explicit paid text and
+image option with streaming and function tools. It starts at `none` rather
+than the catalog's `high` to favor responsive chat. [Model details](https://openrouter.ai/tencent/hy4.1-flash).
+For these six routes, undocumented
 reasoning-token budgets are omitted. Choose an explicit effort to trade
 latency for deeper reasoning where supported. Additional vendor input types
 such as video and files are not exposed.

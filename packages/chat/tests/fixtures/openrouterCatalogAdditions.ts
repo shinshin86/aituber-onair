@@ -79,6 +79,14 @@ export const openRouterCatalogAdditions = [
     defaultEffort: undefined,
     withoutBudget: true,
   },
+  // Official model and endpoint catalogs checked on 2026-12-25.
+  {
+    model: 'tencent/hy4.1-flash',
+    label: 'Hy4.1 Flash',
+    efforts: ['none', 'high'],
+    defaultEffort: 'none',
+    withoutBudget: true,
+  },
   {
     model: 'qwen/qwen4-max',
     label: 'Qwen4 Max',
