@@ -35,6 +35,7 @@ describe('Released Chat and Voice model exports', () => {
     'MODEL_GOOGLE_GEMINI_HELIUM',
     'MODEL_OPENAI_GPT_6_3_ASTRA',
     'MODEL_TENCENT_HY4_FLASH',
+    'MODEL_TENCENT_HY4_1_FLASH',
     'MODEL_QWEN_QWEN_4_MAX',
     'MODEL_OPENAI_GPT_6_2_SOL',
     'MODEL_OPENAI_GPT_6_2_ASTRA',

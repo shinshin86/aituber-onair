@@ -1,5 +1,27 @@
 # Inochi2D Chat
 
+### Chat 0.83.0 and Voice 0.36.0
+
+Core 0.26.46 uses Chat 0.83.0 and Voice 0.36.0.
+
+OpenRouter chat adds the paid `tencent/hy4.1-flash`, with text and image
+input, streaming, and tool calls. Reasoning is `none` by default; `high` is also
+available.
+
+The OpenRouter speech settings add five models. All return MP3 and use your
+OpenRouter API key:
+
+| Model | Model ID | Voices |
+| --- | --- | --- |
+| Voxtral Mini TTS 3.1 (public preview) | `mistralai/voxtral-mini-tts-3-1` | Catalog voices, including Haruto (`voice_3133`) for Japanese |
+| Inworld TTS-2 | `inworld/inworld-tts-2` | Catalog voices |
+| Inworld TTS-2 Flash | `inworld/inworld-tts-2-flash` | Catalog voices |
+| Chatterbox Turbo (English only) | `resembleai/chatterbox-turbo` | `default` |
+| Chatterbox Multilingual | `resembleai/chatterbox-multilingual` | `default` |
+
+OpenRouter lists 23 languages, including Japanese, for Chatterbox Multilingual.
+Its Japanese speech quality has not been tested here.
+
 ### Voice 0.35.0 and chibi-tts
 
 Core 0.26.43 uses Chat 0.80.0 and Voice 0.35.0. Select

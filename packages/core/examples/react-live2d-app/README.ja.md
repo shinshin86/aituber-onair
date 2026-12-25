@@ -1,5 +1,23 @@
 # Live2D Chat
 
+### Chat 0.83.0・Voice 0.36.0
+
+Core 0.26.46 は Chat 0.83.0 と Voice 0.36.0 を使います。
+
+OpenRouter のチャットでは、有料の `tencent/hy4.1-flash` を使えます。テキスト・画像入力、ストリーミング、ツール呼び出しに対応します。推論の既定値は `none` で、`high` も選べます。
+
+OpenRouter の音声設定で選べるモデルが5つ増えました。いずれも OpenRouter の API キーで使え、MP3 形式の音声を返します。
+
+| モデル | モデル ID | 音声 |
+| --- | --- | --- |
+| Voxtral Mini TTS 3.1（公開プレビュー） | `mistralai/voxtral-mini-tts-3-1` | 音声一覧から選択。日本語音声は Haruto（`voice_3133`） |
+| Inworld TTS-2 | `inworld/inworld-tts-2` | 音声一覧から選択 |
+| Inworld TTS-2 Flash | `inworld/inworld-tts-2-flash` | 音声一覧から選択 |
+| Chatterbox Turbo（英語専用） | `resembleai/chatterbox-turbo` | `default` のみ |
+| Chatterbox Multilingual | `resembleai/chatterbox-multilingual` | `default` のみ |
+
+OpenRouter の説明では、Chatterbox Multilingual は日本語を含む23言語に対応しています。日本語の音声品質は未確認です。
+
 ### Voice 0.35.0 の chibi-tts 対応
 
 Core 0.26.43 は Chat 0.80.0 と Voice 0.35.0 を使います。音声設定で **chibi-tts (Browser WASM)** を選ぶと、API キーも音声合成サーバーも使わずに、ブラウザ内で日本語の音声を生成できます。声は `yamato` と `mio` から選び、話速は 0.5〜2.0 の範囲で変更できます。初回の発話時に約10MBのモデルを Hugging Face からダウンロードし、次回以降はブラウザに保存したものを使います。

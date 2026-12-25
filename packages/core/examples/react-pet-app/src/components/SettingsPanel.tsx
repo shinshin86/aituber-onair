@@ -2130,6 +2130,21 @@ export function SettingsPanel({
                     <option value="mistralai/voxtral-mini-tts-3-0">
                       Voxtral TTS 3
                     </option>
+                    <option value="mistralai/voxtral-mini-tts-3-1">
+                      Voxtral Mini TTS 3.1（プレビュー）
+                    </option>
+                    <option value="inworld/inworld-tts-2">
+                      Inworld TTS-2
+                    </option>
+                    <option value="inworld/inworld-tts-2-flash">
+                      Inworld TTS-2 Flash
+                    </option>
+                    <option value="resembleai/chatterbox-turbo">
+                      Chatterbox Turbo（英語のみ）
+                    </option>
+                    <option value="resembleai/chatterbox-multilingual">
+                      Chatterbox Multilingual
+                    </option>
                     <option value="assemblyai/assemblyai-tts-1-1">
                       AssemblyAI TTS 1.1
                     </option>
@@ -2140,7 +2155,10 @@ export function SettingsPanel({
                     ElevenLabsモデルはMP3形式で返します。
                     Qwen3 TTS 1.7BもMP3形式で、プリセット音声のみ使えます。
                     日本語にはono_annaを選んでください。速度・指示文・参照音声は設定できません。
-                    Voxtral TTS 3の日本語音声にはHarutoを選べます。
+                    Voxtral TTS 3とVoxtral Mini TTS 3.1の日本語音声にはHarutoを選べます。
+                    Voxtral Mini TTS 3.1は公開プレビュー版です。
+                    Inworld TTS-2とTTS-2 FlashはOpenRouterのAPI Keyで使えます。
+                    Chatterbox Turboは英語専用、Chatterbox Multilingualは日本語を含む23言語に対応し、音声はどちらもdefaultだけです。
                     AssemblyAI TTS 1.1はMP3形式で、どの音声でも対応する25言語を話せます。
                     音声は選択したモデルのカタログから選んでください。
                   </p>
@@ -2172,8 +2190,8 @@ export function SettingsPanel({
                     )}
                     {openRouterVoices.map((voice) => (
                       <option key={voice.id} value={voice.id}>
-                        {settings.tts.openRouterModel ===
-                          'mistralai/voxtral-mini-tts-3-0' &&
+                        {(settings.tts.openRouterModel === 'mistralai/voxtral-mini-tts-3-0' ||
+                          settings.tts.openRouterModel === 'mistralai/voxtral-mini-tts-3-1') &&
                         voice.id === 'voice_3133'
                           ? 'Haruto (Japanese, voice_3133)'
                           : voice.label}
