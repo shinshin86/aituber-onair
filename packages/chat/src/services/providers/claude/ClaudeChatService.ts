@@ -26,6 +26,7 @@ import { processChatWithOptionalTools } from '../../../utils/index.js';
 import {
   convertMessagesToClaudeFormat,
   convertVisionMessagesToClaudeFormat,
+  extractClaudeSystemPrompt,
 } from './claudeMessageConverter.js';
 
 export interface ClaudeToolResultBlock {
@@ -225,7 +226,7 @@ export class ClaudeChatService implements ChatService {
     stream: boolean,
     maxTokens?: number,
   ): Promise<Response> {
-    const system = messages.find((m) => m.role === 'system')?.content ?? '';
+    const system = extractClaudeSystemPrompt(messages);
     const content = messages.filter((m) => m.role !== 'system');
 
     const hasVision = content.some(

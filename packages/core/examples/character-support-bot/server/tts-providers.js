@@ -275,6 +275,10 @@ export const EXCLUDED_SERVER_TTS_ENGINES = new Map([
     'This admin example does not yet provide Deepgram Flux catalog and provider settings.',
   ],
   [
+    'chibiTts',
+    'This admin example does not yet install chibi-runtime or provide the loader that chibi-tts requires.',
+  ],
+  [
     'piperPlus',
     'Browser-only engine; it loads local browser assets and cannot run in this Node server.',
   ],

@@ -1,5 +1,27 @@
 # React Basic Example - AITuber OnAir Core
 
+### Chat 0.83.0 and Voice 0.36.0
+
+Core 0.26.46 uses Chat 0.83.0 and Voice 0.36.0.
+
+OpenRouter chat adds the paid `tencent/hy4.1-flash`, with text and image
+input, streaming, and tool calls. Reasoning is `none` by default; `high` is also
+available.
+
+The OpenRouter speech settings add five models. All return MP3 and use your
+OpenRouter API key:
+
+| Model | Model ID | Voices |
+| --- | --- | --- |
+| Voxtral Mini TTS 3.1 (public preview) | `mistralai/voxtral-mini-tts-3-1` | Catalog voices, including Haruto (`voice_3133`) for Japanese |
+| Inworld TTS-2 | `inworld/inworld-tts-2` | Catalog voices |
+| Inworld TTS-2 Flash | `inworld/inworld-tts-2-flash` | Catalog voices |
+| Chatterbox Turbo (English only) | `resembleai/chatterbox-turbo` | `default` |
+| Chatterbox Multilingual | `resembleai/chatterbox-multilingual` | `default` |
+
+OpenRouter lists 23 languages, including Japanese, for Chatterbox Multilingual.
+Its Japanese speech quality has not been tested here.
+
 ### Claude Opus 5.6 and Sonnet 5.6 in Chat 0.82.0
 
 Core 0.26.45 exports these opt-in models. In React Basic, choose the provider

@@ -292,6 +292,48 @@ describe('OpenRouter TTS settings', () => {
     expect(voices.textContent).not.toContain('Haruto');
   });
 
+  it('lists the Voice 0.36.0 OpenRouter models with their own voices', async () => {
+    const voxtral = 'mistralai/voxtral-mini-tts-3-1';
+    const inworld = 'inworld/inworld-tts-2';
+    const multilingual = 'resembleai/chatterbox-multilingual';
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: [
+          { id: voxtral, supported_voices: ['en_paul_neutral', 'voice_3133'] },
+          { id: inworld, supported_voices: ['Aanya', 'Haruto'] },
+          { id: multilingual, supported_voices: ['default'] },
+        ],
+      }),
+    });
+    await act(async () => root.render(<Harness />));
+    expect(optionValues('tts-openrouter-model')).toEqual(
+      expect.arrayContaining([
+        voxtral,
+        inworld,
+        'inworld/inworld-tts-2-flash',
+        'resembleai/chatterbox-turbo',
+        multilingual,
+      ]),
+    );
+    await choose('tts-openrouter-model', voxtral);
+    await choose('tts-openrouter-speaker', 'voice_3133');
+    expect(select('tts-openrouter-speaker').selectedOptions[0].label).toBe(
+      'Haruto (Japanese, voice_3133)',
+    );
+    await choose('tts-openrouter-model', inworld);
+    expect(optionValues('tts-openrouter-speaker')).toEqual([
+      '',
+      'Aanya',
+      'Haruto',
+    ]);
+    await choose('tts-openrouter-model', multilingual);
+    expect(saved()).toMatchObject({
+      openRouterModel: multilingual,
+      speaker: 'default',
+    });
+  });
+
   it('lists AssemblyAI TTS 1.1 voices from its own catalog', async () => {
     const assemblyai = 'assemblyai/assemblyai-tts-1-1';
     fetchMock.mockResolvedValue({

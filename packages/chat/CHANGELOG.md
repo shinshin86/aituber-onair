@@ -1,5 +1,21 @@
 # @aituber-onair/chat
 
+## 0.83.0
+
+### Added
+
+- Add Tencent Hy4.1 Flash as an opt-in OpenRouter model with text and image
+  input, streaming, and function tools. Reasoning defaults to `none` with
+  optional `high`; provider defaults remain unchanged.
+
+### Fixed
+
+- Send every system message to Claude instead of only the first. Text from all
+  system messages is joined into the `system` field, so memory summaries and
+  the vision system prompt added by `@aituber-onair/core` now reach Claude.
+  Requests that include them use more input tokens than before; requests with a
+  single system message are unchanged.
+
 ## 0.82.0
 
 ### Added

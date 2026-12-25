@@ -217,11 +217,15 @@ Mistral に保存した音声を使う場合は、Mistral API が返した ID �
 | [Inworld TTS-2](https://openrouter.ai/inworld/inworld-tts-2) | `inworld/inworld-tts-2` | `Aanya` |
 | [Inworld TTS-2 Flash](https://openrouter.ai/inworld/inworld-tts-2-flash) | `inworld/inworld-tts-2-flash` | `Aanya` |
 | [Chatterbox Turbo](https://openrouter.ai/resembleai/chatterbox-turbo)（英語専用） | `resembleai/chatterbox-turbo` | `default` |
+| [Chatterbox Multilingual](https://openrouter.ai/resembleai/chatterbox-multilingual) | `resembleai/chatterbox-multilingual` | `default` |
 
-Chatterbox Turbo の公開音声は1種類ですが、モデルと音声は明示的な選択が必要です。
+Chatterbox の各モデルの公開音声は1種類ですが、モデルと音声は明示的な選択が必要です。
 OpenRouter の API キーで利用し、Inworld 直接接続エンジンとは区別します。
 速度・指示文・感情制御・参照音声・音声クローニング・リアルタイム再生は提供しません。
 選択する音声に合った言語のテキストを入力してください。
+OpenRouter の[モデル仕様](https://openrouter.ai/api/v1/audio/speech/models/resembleai/chatterbox-multilingual)では
+Chatterbox Multilingual は日本語を含む23言語に対応しています。言語の上書きは送信せず、
+言語判定と日本語の実発声品質は実 API で未確認です。
 
 [AssemblyAI TTS 1.1](https://openrouter.ai/assemblyai/assemblyai-tts-1-1/)
 （`assemblyai/assemblyai-tts-1-1`）は、明示選択で単発の MP3 合成に使えます。

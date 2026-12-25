@@ -144,6 +144,11 @@ export const remainingOpenRouterReasoningProfiles = [
     defaultEffort: 'none',
   },
   {
+    model: 'tencent/hy4.1-flash',
+    efforts: ['none', 'high'],
+    defaultEffort: 'none',
+  },
+  {
     model: 'sakana/sakana-namazu',
     efforts: ['none', 'high'],
     defaultEffort: 'none',

@@ -824,6 +824,9 @@ export function EngineSelector({
             <option value="resembleai/chatterbox-turbo">
               Chatterbox Turbo (English)
             </option>
+            <option value="resembleai/chatterbox-multilingual">
+              Chatterbox Multilingual
+            </option>
             <option value="assemblyai/assemblyai-tts-1-1">
               AssemblyAI TTS 1.1
             </option>
@@ -849,6 +852,12 @@ export function EngineSelector({
             <p className="helper-text">
               English only. Fetch model voices and select the published default
               voice explicitly for one-shot MP3. Reference audio is not exposed.
+            </p>
+          ) : openRouterModel === 'resembleai/chatterbox-multilingual' ? (
+            <p className="helper-text">
+              OpenRouter lists 23 languages including Japanese. Fetch model
+              voices and explicitly select default for one-shot MP3. Language
+              overrides and reference audio are not exposed.
             </p>
           ) : openRouterModel === 'qwen/qwen3-tts-1.7b' ? (
             <p className="helper-text">

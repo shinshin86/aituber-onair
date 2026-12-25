@@ -356,6 +356,12 @@ describe('New OpenRouter MP3 model selections', () => {
       'No separate Inworld API key',
     ],
     ['resembleai/chatterbox-turbo', 'default', 'Hello', 'English only'],
+    [
+      'resembleai/chatterbox-multilingual',
+      'default',
+      'こんにちは',
+      '23 languages including Japanese',
+    ],
   ])(
     'fetches %s voices and plays MP3 only after explicit selection',
     async (model, voice, message, helper) => {
@@ -1250,6 +1256,7 @@ describe('OpenRouter public-preview model flow with offline fixtures', () => {
       'inworld/inworld-tts-2',
       'inworld/inworld-tts-2-flash',
       'resembleai/chatterbox-turbo',
+      'resembleai/chatterbox-multilingual',
       'assemblyai/assemblyai-tts-1-1',
     ]);
 
