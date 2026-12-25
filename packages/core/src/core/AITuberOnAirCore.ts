@@ -848,22 +848,22 @@ export class AITuberOnAirCore extends EventEmitter {
     }
 
     const activeSeparators = this.getActiveSpeechSeparators();
-    const baseChunks = this.segmentTextBySeparators(
-      normalized,
-      activeSeparators,
-    );
+    const segments = this.segmentTextBySeparators(normalized, activeSeparators);
 
-    if (baseChunks.length === 0) {
+    if (segments.length === 0) {
       return [normalized];
     }
 
     const minWords = this.speechChunkMinWords;
     if (minWords <= 1) {
-      return baseChunks;
+      return segments.map((segment) => segment.trim());
     }
 
     const merged: string[] = [];
     let buffer = '';
+    // The buffer without the spacing between segments, used for counting only:
+    // a line break in Japanese text is not a word boundary.
+    let countedText = '';
 
     const pushBuffer = () => {
       const trimmed = buffer.trim();
@@ -873,25 +873,25 @@ export class AITuberOnAirCore extends EventEmitter {
       buffer = '';
     };
 
-    baseChunks.forEach((chunk, index) => {
+    segments.forEach((segment, index) => {
+      const chunk = segment.trim();
       if (!buffer) {
         if (this.countApproxWords(chunk) >= minWords) {
           merged.push(chunk);
         } else {
-          buffer = chunk;
+          buffer = segment;
+          countedText = chunk;
         }
         return;
       }
 
-      const candidate = `${buffer}${chunk}`;
+      buffer += segment;
+      countedText += chunk;
       if (
-        this.countApproxWords(candidate) >= minWords ||
-        index === baseChunks.length - 1
+        this.countApproxWords(countedText) >= minWords ||
+        index === segments.length - 1
       ) {
-        buffer = candidate;
         pushBuffer();
-      } else {
-        buffer = candidate;
       }
     });
 
@@ -916,6 +916,10 @@ export class AITuberOnAirCore extends EventEmitter {
     return Array.from(unique);
   }
 
+  /**
+   * Split text after each separator. Segments keep their surrounding spacing,
+   * so joining them gives the original text back.
+   */
   private segmentTextBySeparators(
     text: string,
     separators: string[],
@@ -930,18 +934,14 @@ export class AITuberOnAirCore extends EventEmitter {
 
     for (const char of text) {
       buffer += char;
-      if (separatorSet.has(char)) {
-        const trimmed = buffer.trim();
-        if (trimmed.length > 0) {
-          chunks.push(trimmed);
-        }
+      if (separatorSet.has(char) && buffer.trim().length > 0) {
+        chunks.push(buffer);
         buffer = '';
       }
     }
 
-    const tail = buffer.trim();
-    if (tail.length > 0) {
-      chunks.push(tail);
+    if (buffer.trim().length > 0) {
+      chunks.push(buffer);
     }
 
     return chunks.length > 0 ? chunks : [text];
