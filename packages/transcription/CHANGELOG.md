@@ -1,5 +1,23 @@
 # @aituber-onair/transcription
 
+## 0.0.11
+
+### Added
+
+- Added `local-whisper` to `createTranscriber()` in browsers with WebGPU and
+  Node.js 18+. Node.js runs on the CPU and needs the optional
+  `@huggingface/transformers` peer dependency. Models are cached on disk, and
+  audio over 30 seconds is processed in overlapping chunks.
+- Added a clear error when Haas and Local Whisper would load different
+  `onnxruntime-node` versions in one Node.js process, which can crash it at
+  exit.
+- Added Local Whisper to the Node.js WAV transcription example.
+
+### Fixed
+
+- Corrected the `local-whisper` documentation: English is assumed when
+  `language` is omitted. The runtime does not detect the language.
+
 ## 0.0.10
 
 ### Added
