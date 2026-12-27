@@ -3,7 +3,11 @@ import {
   AITuberOnAirCore,
   AITuberOnAirCoreOptions,
 } from '../../src/core/AITuberOnAirCore';
-import { MemoryStorage, MemoryRecord } from '../../src/types';
+import type {
+  CoreMemoryProvider,
+  MemoryStorage,
+  MemoryRecord,
+} from '../../src/types';
 
 // Create a mock chat service using vi.hoisted
 const mockChatService = vi.hoisted(() => ({
@@ -71,11 +75,15 @@ describe('AITuberOnAirCore Memory Integration', () => {
   let mockMemoryStorage: MockMemoryStorage;
   let core: AITuberOnAirCore;
 
-  const createCoreWithMemory = (enableMemory: boolean) => {
+  const createCoreWithMemory = (
+    enableMemory: boolean,
+    memoryProvider?: CoreMemoryProvider,
+  ) => {
     const options: AITuberOnAirCoreOptions = {
       apiKey: 'test-api-key',
       chatOptions: {
         systemPrompt: 'あなたはAIチューバーです',
+        memoryNote: memoryProvider ? 'Use context.' : undefined,
         visionSystemPrompt: 'こちらは配信画面です',
         visionPrompt: '配信画面について説明してください',
       },
@@ -83,6 +91,7 @@ describe('AITuberOnAirCore Memory Integration', () => {
         engineType: 'voicevox',
         speaker: '1',
       },
+      memoryProvider,
       // memory options and storage settings
       memoryOptions: enableMemory
         ? {
@@ -161,5 +170,128 @@ describe('AITuberOnAirCore Memory Integration', () => {
     ];
     core.setChatHistory(messages);
     expect(core.getChatHistory()).toEqual(messages);
+  });
+
+  it('injects external memory and reports the original turn after the assistant response', async () => {
+    const events: string[] = [];
+    const recallForPrompt = vi.fn().mockReturnValue('Prefers jazz.');
+    const onTurnCompleted = vi.fn(() => {
+      events.push('turn');
+    });
+    const clear = vi.fn();
+    const instance = createCoreWithMemory(false, {
+      recallForPrompt,
+      onTurnCompleted,
+      clear,
+    });
+    instance.on('assistantResponse', () => events.push('assistant'));
+
+    expect(instance.isMemoryEnabled()).toBe(true);
+    await expect(instance.processChat('Music?')).resolves.toBe(true);
+
+    expect(recallForPrompt).toHaveBeenCalledWith({
+      query: 'Music?',
+      chatType: 'chatForm',
+      chatLog: [expect.objectContaining({ role: 'user', content: 'Music?' })],
+    });
+    expect(mockChatService.chatOnce.mock.calls[0][0][1]).toEqual({
+      role: 'system',
+      content: 'Prefers jazz.\n\nUse context.',
+    });
+    expect(onTurnCompleted).toHaveBeenCalledWith({
+      chatType: 'chatForm',
+      userMessage: expect.objectContaining({ role: 'user', content: 'Music?' }),
+      assistantMessage: expect.objectContaining({
+        role: 'assistant',
+        content: 'テスト応答',
+      }),
+    });
+    expect(events).toEqual(['assistant', 'turn']);
+    instance.clearChatHistory();
+    expect(clear).toHaveBeenCalledOnce();
+    expect(instance.getChatHistory()).toEqual([]);
+  });
+
+  it('uses legacy memory and an external provider together without duplicating the note', async () => {
+    mockMemoryStorage.load.mockResolvedValueOnce([
+      { type: 'short', summary: 'Earlier', timestamp: Date.now() },
+    ]);
+    const clear = vi.fn();
+    const instance = createCoreWithMemory(true, {
+      recallForPrompt: async () => 'Recent',
+      clear,
+    });
+    // The built-in manager starts loading in its constructor without a ready hook.
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    await instance.processChat('Question');
+    const messages = mockChatService.chatOnce.mock.calls[0][0];
+    expect(messages[1].content).toContain('Earlier');
+    expect(messages[2]).toEqual({ role: 'system', content: 'Recent' });
+    expect(JSON.stringify(messages).split('Use context.')).toHaveLength(2);
+    instance.clearChatHistory();
+    expect(clear).toHaveBeenCalledOnce();
+    expect(mockMemoryStorage.clear).toHaveBeenCalledOnce();
+  });
+
+  it.each([true, false])(
+    'isolates provider failures (synchronous: %s)',
+    async (synchronous) => {
+      const failure = new Error('Memory unavailable');
+      const fail = () => {
+        if (synchronous) throw failure;
+        return Promise.reject(failure);
+      };
+      const instance = createCoreWithMemory(false, {
+        recallForPrompt: fail,
+        onTurnCompleted: fail,
+        clear: fail,
+      });
+      const errors = vi.fn();
+      instance.on('error', errors);
+      await expect(instance.processChat('Hello')).resolves.toBe(true);
+      expect(instance.getChatHistory()).toHaveLength(2);
+      expect(errors).toHaveBeenCalledTimes(2);
+      instance.clearChatHistory();
+      await Promise.resolve();
+      expect(errors).toHaveBeenCalledTimes(3);
+      expect(errors).toHaveBeenCalledWith(failure);
+    },
+  );
+
+  it('uses only the text prompt for a vision turn and ignores blank recall', async () => {
+    const recallForPrompt = vi.fn().mockResolvedValue('  ');
+    const onTurnCompleted = vi.fn();
+    const instance = createCoreWithMemory(false, {
+      recallForPrompt,
+      onTurnCompleted,
+    });
+    mockChatService.visionChatOnce.mockResolvedValueOnce({
+      blocks: [{ type: 'text', text: 'A tree' }],
+      stop_reason: 'end',
+    });
+    await instance.processVisionChat(
+      'data:image/png;base64,example',
+      'What is shown?',
+    );
+    expect(recallForPrompt).toHaveBeenCalledWith({
+      query: 'What is shown?',
+      chatLog: [],
+      chatType: 'vision',
+    });
+    expect(mockChatService.visionChatOnce.mock.calls[0][0]).toHaveLength(3);
+    expect(onTurnCompleted).toHaveBeenCalledWith({
+      chatType: 'vision',
+      userMessage: { role: 'user', content: 'What is shown?' },
+      assistantMessage: expect.objectContaining({ content: 'A tree' }),
+    });
+  });
+
+  it('accepts an external provider with an Agent SDK chat provider', () => {
+    const instance = new AITuberOnAirCore({
+      chatProvider: 'codex-sdk',
+      chatOptions: { systemPrompt: 'Test' },
+      memoryProvider: { recallForPrompt: () => '' },
+    });
+    expect(instance.isMemoryEnabled()).toBe(true);
   });
 });

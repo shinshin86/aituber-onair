@@ -28,3 +28,10 @@ export {
   type MemoryTool,
   type CreateMemoryToolsOptions,
 } from './tools/createMemoryTools.js';
+export {
+  createCoreMemoryProvider,
+  type CoreMemoryProvider,
+  type CoreMemoryRecallContext,
+  type CoreMemoryTurnContext,
+  type CreateCoreMemoryProviderOptions,
+} from './adapters/coreProvider.js';

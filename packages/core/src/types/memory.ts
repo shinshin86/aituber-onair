@@ -36,3 +36,30 @@ export interface MemoryRecord {
   summary: string;
   timestamp: number;
 }
+
+/** Text-only messages shared with an optional external memory provider. */
+export interface CoreMemoryMessage {
+  role: 'system' | 'user' | 'assistant' | 'tool';
+  content: string;
+  timestamp?: number;
+}
+
+export interface CoreMemoryRecallContext {
+  query?: string;
+  chatType?: string;
+  chatLog: CoreMemoryMessage[];
+  entityId?: string;
+}
+
+export interface CoreMemoryTurnContext {
+  userMessage?: CoreMemoryMessage;
+  assistantMessage: CoreMemoryMessage;
+  chatType?: string;
+  entityId?: string;
+}
+
+export interface CoreMemoryProvider {
+  recallForPrompt(context: CoreMemoryRecallContext): Promise<string> | string;
+  onTurnCompleted?(context: CoreMemoryTurnContext): Promise<void> | void;
+  clear?(): Promise<void> | void;
+}
