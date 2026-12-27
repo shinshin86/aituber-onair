@@ -12,3 +12,11 @@ export {
 } from './core/MemoryManager.js';
 export { EventEmitter } from './core/EventEmitter.js';
 export { InMemoryStorage } from './storage/InMemoryStorage.js';
+export * from './types/layered.js';
+export { InMemoryLayeredStore } from './storage/InMemoryLayeredStore.js';
+export { PersonalMemoryEngine } from './engine/PersonalMemoryEngine.js';
+export {
+  ConversationCompactor,
+  type ConversationCompactorOptions,
+  type CompactionResult,
+} from './engine/ConversationCompactor.js';
