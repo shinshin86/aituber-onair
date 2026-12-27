@@ -1,5 +1,7 @@
 # @aituber-onair/memory
 
+![@aituber-onair/memory logo](https://raw.githubusercontent.com/shinshin86/aituber-onair/main/packages/memory/images/aituber-onair-memory.png)
+
 [日本語](./README.ja.md)
 
 Remember a viewer's preferred name, find a concert they mentioned last week,

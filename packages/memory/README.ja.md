@@ -1,5 +1,7 @@
 # @aituber-onair/memory
 
+![@aituber-onair/memory ロゴ](https://raw.githubusercontent.com/shinshin86/aituber-onair/main/packages/memory/images/aituber-onair-memory.png)
+
 [English](./README.md)
 
 視聴者が希望する呼び名を覚えておき、先週話していたライブのことを次の返答に取り入れられます。ブラウザと Node.js に対応し、実行時に依存するパッケージはありません。ローカル検索にはモデルも API キーも不要です。

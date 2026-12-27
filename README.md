@@ -465,6 +465,10 @@ npm install @aituber-onair/kizuna
 
 ### [@aituber-onair/memory](./packages/memory/README.md)
 
+<p align="center">
+  <img src="./packages/memory/images/aituber-onair-memory.png" alt="AITuber OnAir Memory logo" width="360" />
+</p>
+
 Keep a separate profile for each viewer and recall relevant conversations in Japanese or English. Save memories in the browser or in JSON and editable Markdown files on Node.js.
 
 ```bash
