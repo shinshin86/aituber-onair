@@ -43,7 +43,7 @@ import {
   screenplayToText,
   MCPServerConfig,
 } from '@aituber-onair/chat';
-import type { CoreMemoryProvider, MemoryStorage } from '../types/index.js';
+import { MemoryStorage } from '../types/index.js';
 import { ToolExecutor } from './ToolExecutor.js';
 
 type SpeechChunkLocalePreset = Exclude<SpeechChunkLocale, 'all'>;
@@ -97,8 +97,6 @@ export interface AITuberOnAirCoreOptions {
   memoryOptions?: MemoryOptions;
   /** Memory storage for persistence (optional) */
   memoryStorage?: MemoryStorage;
-  /** External memory, independent of built-in summarization. */
-  memoryProvider?: CoreMemoryProvider;
   /** Voice service options */
   voiceOptions?: VoiceServiceOptions;
   /** Speech chunking behaviour */
@@ -205,7 +203,6 @@ export class AITuberOnAirCore extends EventEmitter {
   private disposed = false;
   private chatProcessor: ChatProcessor;
   private memoryManager?: MemoryManager;
-  private memoryProvider?: CoreMemoryProvider;
   private voiceService?: VoiceService;
   private isProcessing: boolean = false;
   private debug: boolean;
@@ -296,7 +293,6 @@ export class AITuberOnAirCore extends EventEmitter {
     }
 
     // Initialize ChatProcessor
-    this.memoryProvider = options.memoryProvider;
     this.chatProcessor = new ChatProcessor(
       this.chatService,
       {
@@ -305,7 +301,6 @@ export class AITuberOnAirCore extends EventEmitter {
       },
       this.memoryManager,
       this.handleToolUse.bind(this),
-      this.memoryProvider,
     );
 
     // Forward events
@@ -561,15 +556,6 @@ export class AITuberOnAirCore extends EventEmitter {
     this.emit(AITuberOnAirCoreEvent.CHAT_HISTORY_CLEARED);
     if (this.memoryManager) {
       this.memoryManager.clearAllMemories();
-    }
-    if (this.memoryProvider?.clear) {
-      try {
-        Promise.resolve(this.memoryProvider.clear()).catch((error) =>
-          this.emit(AITuberOnAirCoreEvent.ERROR, error),
-        );
-      } catch (error) {
-        this.emit(AITuberOnAirCoreEvent.ERROR, error);
-      }
     }
   }
 
@@ -1017,7 +1003,7 @@ export class AITuberOnAirCore extends EventEmitter {
    * Check if memory functionality is enabled
    */
   isMemoryEnabled(): boolean {
-    return Boolean(this.memoryManager || this.memoryProvider);
+    return !!this.memoryManager;
   }
 
   /**
