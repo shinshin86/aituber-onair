@@ -446,6 +446,14 @@ AI キャラクターと視聴者のための絆システム。ポイント、�
 npm install @aituber-onair/kizuna
 ```
 
+### [@aituber-onair/memory](./packages/memory/README.ja.md)
+
+視聴者ごとにプロフィールを管理し、今の話題に合う過去の会話を日本語や英語で検索できます。ブラウザ内に保存できるほか、Node.js では JSON や手で編集できる Markdown ファイルに保存できます。
+
+```bash
+npm install @aituber-onair/memory
+```
+
 ## なぜ AITuber OnAir か
 
 - 実運用で揉まれている — ライブ運用中の AITuber 配信 Web アプリ [AITuber OnAir](https://aituberonair.com) の裏側で動いているので、実際のプロダクトが依存しているのと同じコードの上に構築できます
@@ -468,7 +476,8 @@ aituber-onair/
     ├── comment-intelligence/ # ライブコメントのフィルタリングと文脈生成
     ├── agent/            # 組み込み型AIキャラクターAgentランタイム
     ├── bushitsu-client/  # WebSocket チャットクライアント + React hooks
-    └── kizuna/           # 視聴者との関係性 / 絆システム
+    ├── kizuna/           # 視聴者との関係性 / 絆システム
+    └── memory/           # 視聴者のプロフィールと会話の検索・保存
 ```
 
 ## コントリビューター向け

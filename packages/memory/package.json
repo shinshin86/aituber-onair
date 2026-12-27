@@ -1,7 +1,7 @@
 {
   "name": "@aituber-onair/memory",
   "version": "0.0.1",
-  "description": "Conversation summaries and memory storage for browsers and Node.js.",
+  "description": "Layered personal memory for browsers and Node.js with scoped profiles, hybrid recall, conversation compaction, async consolidation, reflection and agent tools.",
   "type": "module",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",
@@ -52,9 +52,29 @@
     "fmt": "biome format . --write",
     "fmt:check": "biome format .",
     "lint": "biome lint .",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "example:personal-memory": "npm run build && node examples/personal-memory-cli/run.mjs"
   },
-  "keywords": ["aituber", "memory", "conversation", "summarization"],
+  "keywords": [
+    "aituber",
+    "personal-memory",
+    "layered-memory",
+    "user",
+    "viewer",
+    "self",
+    "session",
+    "hybrid-recall",
+    "memory-decay",
+    "conversation-compaction",
+    "summarization",
+    "async-consolidation",
+    "reflection",
+    "agentic-tools",
+    "indexeddb",
+    "markdown",
+    "browser",
+    "nodejs"
+  ],
   "author": "shinshin86 (https://github.com/shinshin86)",
   "license": "MIT",
   "repository": {
