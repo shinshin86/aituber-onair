@@ -24,6 +24,10 @@ import {
   unit,
 } from './recall.js';
 
+// Check ownership inside the mutation queue, after any pending imports.
+type Owner = { entityId?: string };
+type ForgetOptions = { hard?: boolean; owner?: Owner };
+
 type ProfileKey = Pick<ProfileFact, 'scope' | 'key' | 'entityId'>;
 
 function sameProfile(a: ProfileKey, b: ProfileKey): boolean {
@@ -106,7 +110,9 @@ export class PersonalMemoryEngine extends EventEmitter {
   private change<T>(operation: () => T | Promise<T>): Promise<T> {
     return this.whenReady(async () => {
       const result = await operation();
-      if (this.options.autoSave !== false) await this.persist();
+      // A refused or missing target must not trigger a storage write.
+      if (result !== false && this.options.autoSave !== false)
+        await this.persist();
       return structuredClone(result);
     });
   }
@@ -179,19 +185,30 @@ export class PersonalMemoryEngine extends EventEmitter {
     id: string,
     hard: boolean,
     event: Event,
+    owner?: Owner,
   ) {
     const index = records.findIndex((record) => record.id === id);
     if (index < 0) return false;
     const record = records[index];
+    if (owner && record.entityId !== owner.entityId) return false;
     if (hard) records.splice(index, 1);
     else this.retire(record, this.now());
     this.emit(event, structuredClone(record));
     return true;
   }
 
-  forgetProfile(id: string, { hard = false } = {}): Promise<boolean> {
+  forgetProfile(
+    id: string,
+    { hard = false, owner }: ForgetOptions = {},
+  ): Promise<boolean> {
     return this.change(() =>
-      this.forget(this.state.profiles, id, hard, Event.PROFILE_FORGOTTEN),
+      this.forget(
+        this.state.profiles,
+        id,
+        hard,
+        Event.PROFILE_FORGOTTEN,
+        owner,
+      ),
     );
   }
 
@@ -260,10 +277,26 @@ export class PersonalMemoryEngine extends EventEmitter {
     });
   }
 
-  supersedeMemory(oldId: string, data: MemoryInput): Promise<MemoryItem> {
+  supersedeMemory(
+    oldId: string,
+    data: MemoryInput,
+    owner: Owner,
+  ): Promise<MemoryItem | undefined>;
+  supersedeMemory(oldId: string, data: MemoryInput): Promise<MemoryItem>;
+  supersedeMemory(
+    oldId: string,
+    data: MemoryInput,
+    owner?: Owner,
+  ): Promise<MemoryItem | undefined> {
     const nextInput = structuredClone(data);
     return this.change(async () => {
-      const previous = this.findItem(oldId);
+      const previous = this.state.items.find((item) => item.id === oldId);
+      if (
+        owner &&
+        (!previous || !previous.active || previous.entityId !== owner.entityId)
+      )
+        return undefined;
+      if (!previous) throw new Error(`Unknown memory ID: ${oldId}`);
       const next = await this.makeItem(nextInput);
       this.retire(previous, next.createdAt, next.id);
       this.state.items.push(next);
@@ -276,9 +309,12 @@ export class PersonalMemoryEngine extends EventEmitter {
     });
   }
 
-  forgetMemory(id: string, { hard = false } = {}): Promise<boolean> {
+  forgetMemory(
+    id: string,
+    { hard = false, owner }: ForgetOptions = {},
+  ): Promise<boolean> {
     return this.change(() =>
-      this.forget(this.state.items, id, hard, Event.MEMORY_FORGOTTEN),
+      this.forget(this.state.items, id, hard, Event.MEMORY_FORGOTTEN, owner),
     );
   }
 

@@ -20,3 +20,11 @@ export {
   type ConversationCompactorOptions,
   type CompactionResult,
 } from './engine/ConversationCompactor.js';
+export * from './types/pipeline.js';
+export { AsyncMemoryPipeline } from './engine/AsyncMemoryPipeline.js';
+export {
+  createMemoryTools,
+  type MemoryToolDefinition,
+  type MemoryTool,
+  type CreateMemoryToolsOptions,
+} from './tools/createMemoryTools.js';
