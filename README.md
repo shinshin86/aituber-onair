@@ -469,7 +469,7 @@ npm install @aituber-onair/kizuna
   <img src="./packages/memory/images/aituber-onair-memory.png" alt="AITuber OnAir Memory logo" width="360" />
 </p>
 
-Keep a separate profile for each viewer and recall relevant conversations in Japanese or English. Save memories in the browser or in JSON and editable Markdown files on Node.js.
+Long-term memory and conversation context management for AI characters and personal AI agents: scoped user/viewer profiles, episodic & semantic recall in Japanese/English, conversation compaction, async consolidation & reflection, agent tools, and browser (IndexedDB / localStorage) or Node.js (JSON / editable Markdown) persistence. Zero runtime dependencies.
 
 ```bash
 npm install @aituber-onair/memory
