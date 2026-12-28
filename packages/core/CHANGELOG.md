@@ -1,5 +1,22 @@
 # @aituber-onair/core
 
+## 0.27.0
+
+### Minor Changes
+
+- Add an optional, zero-dependency `memoryProvider` (`CoreMemoryProvider`) hook
+  to `AITuberOnAirCore` and `ChatProcessor`, enabling integration with
+  `@aituber-onair/memory` or any custom external memory backend across all chat
+  providers (including Agent SDK providers) while keeping built-in
+  `MemoryManager` backward compatible.
+- Add per-turn options to `processChat(text, options?)` (`{ entityId?, chatType? }`)
+  and `processVisionChat(imageDataUrl, visionPrompt?, options?)` (`{ entityId? }`)
+  so multi-viewer applications can scope external memory recall and post-turn
+  ingestion to the current viewer.
+- Add `clearMemoryProviderOnReset` (default `false`) and
+  `clearChatHistory({ clearMemoryProvider? })` so clearing session chat history
+  retains external long-term memory unless explicitly opted in.
+
 ## 0.26.47
 
 ### Patch Changes
