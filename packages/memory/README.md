@@ -102,7 +102,9 @@ When `entityId` is set, recall can still include unowned `user`, `self`, and `se
 
 ### How recall ranks results
 
-English words, adjacent pairs of CJK characters (bigrams), and exact matches in subject, content, or tags contribute to the lexical score. To add vector cosine similarity, supply an `embeddingProvider` implementing `embed(text): Promise<number[]>` or pass matching-length `embedding` and `queryEmbedding` vectors.
+English words, adjacent pairs of CJK characters (bigrams), and exact matches in subject, content, or tags contribute to the lexical score. Common grammatical terms such as `the` and `って` contribute only through exact matches. The penalty for unmatched terms is capped so a single full-weight match can still qualify in a long utterance. For stricter filtering, raise `minScore` above its default of `0.05`.
+
+Lexical matching compares text and can miss synonyms, alternate spellings such as 猫 and ねこ, or a single kanji followed by a different particle (妹が vs. 妹から). An `EmbeddingProvider` can help with these cases. To add vector cosine similarity, supply an `embeddingProvider` implementing `embed(text): Promise<number[]>` or pass matching-length `embedding` and `queryEmbedding` vectors.
 
 Final ranking also incorporates importance, time since last access (seven-day half-life), and a diminishing reinforcement bonus for repeated recalls. Inspect `items[i].breakdown` for every score component.
 
