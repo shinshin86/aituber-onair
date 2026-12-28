@@ -13,6 +13,7 @@ import {
   textsToScreenplay,
   buildToolContinuationMessages,
 } from '@aituber-onair/chat';
+import type { CoreMemoryProvider } from '../types/memory.js';
 import { MemoryManager } from './MemoryManager.js';
 import { EventEmitter } from './EventEmitter.js';
 
@@ -69,6 +70,7 @@ export class ChatProcessor extends EventEmitter {
     options: ChatProcessorOptions,
     memoryManager?: MemoryManager,
     toolCallback?: ToolCallback,
+    private readonly memoryProvider?: CoreMemoryProvider,
   ) {
     super();
     this.chatService = chatService;
@@ -148,10 +150,12 @@ export class ChatProcessor extends EventEmitter {
    * Process text chat
    * @param text User input text
    * @param chatType Chat type
+   * @param entityId Identity for this turn only
    */
   async processTextChat(
     text: string,
     chatType: ChatType = 'chatForm',
+    entityId?: string,
   ): Promise<void> {
     if (this.processingChat) {
       console.warn('Another chat processing is in progress');
@@ -185,13 +189,20 @@ export class ChatProcessor extends EventEmitter {
         );
       }
 
-      const initialMsgs = await this.prepareMessagesForAI();
+      const initialMsgs = await this.prepareMessagesForAI({
+        query: text,
+        chatType,
+        entityId,
+      });
 
       // Only pass explicit maxTokens.
       // Provider-specific responseLength handling should stay in the provider.
       const maxTokens = this.getExplicitMaxTokensForChat();
-      await this.runToolLoop<Message>(initialMsgs, (msgs, stream, cb) =>
-        this.chatService.chatOnce(msgs as Message[], stream, cb, maxTokens),
+      await this.runToolLoop<Message>(
+        initialMsgs,
+        (msgs, stream, cb) =>
+          this.chatService.chatOnce(msgs as Message[], stream, cb, maxTokens),
+        { userMessage, chatType, entityId },
       );
     } catch (error) {
       console.error('Error in text chat processing:', error);
@@ -206,7 +217,10 @@ export class ChatProcessor extends EventEmitter {
    * Process vision chat
    * @param imageDataUrl Image data URL
    */
-  async processVisionChat(imageDataUrl: string): Promise<void> {
+  async processVisionChat(
+    imageDataUrl: string,
+    entityId?: string,
+  ): Promise<void> {
     if (this.processingChat) {
       console.warn('Another chat processing is in progress');
       return;
@@ -230,7 +244,12 @@ export class ChatProcessor extends EventEmitter {
       }
 
       // Prepare messages to send to AI
-      const baseMessages = await this.prepareMessagesForAI();
+      const query = this.options.visionPrompt || DEFAULT_VISION_PROMPT;
+      const baseMessages = await this.prepareMessagesForAI({
+        query,
+        chatType: 'vision',
+        entityId,
+      });
 
       // Add vision system prompt
       if (this.options.visionSystemPrompt) {
@@ -246,7 +265,7 @@ export class ChatProcessor extends EventEmitter {
         content: [
           {
             type: 'text',
-            text: this.options.visionPrompt || DEFAULT_VISION_PROMPT,
+            text: query,
           },
           {
             type: 'image_url',
@@ -270,6 +289,11 @@ export class ChatProcessor extends EventEmitter {
             cb,
             maxTokens,
           ),
+        {
+          userMessage: { role: 'user', content: query },
+          chatType: 'vision',
+          entityId,
+        },
         imageDataUrl, // visionSource
       );
     } catch (error) {
@@ -285,7 +309,9 @@ export class ChatProcessor extends EventEmitter {
    * Prepare messages to send to AI
    * Create an array of messages with system prompt and memory
    */
-  private async prepareMessagesForAI(): Promise<Message[]> {
+  private async prepareMessagesForAI(
+    context: { query?: string; chatType?: ChatType; entityId?: string } = {},
+  ): Promise<Message[]> {
     const messages: Message[] = [];
 
     // Add system prompt
@@ -297,9 +323,11 @@ export class ChatProcessor extends EventEmitter {
     }
 
     // Add memory
+    let noteAdded = false;
     if (this.options.useMemory && this.memoryManager) {
       const memoryText = this.memoryManager.getMemoryForPrompt();
       if (memoryText) {
+        noteAdded = Boolean(this.options.memoryNote);
         const memoryContent =
           memoryText +
           (this.options.memoryNote ? `\n\n${this.options.memoryNote}` : '');
@@ -308,6 +336,31 @@ export class ChatProcessor extends EventEmitter {
           role: 'system',
           content: memoryContent,
         });
+      }
+    }
+
+    if (this.memoryProvider) {
+      try {
+        const text = await this.memoryProvider.recallForPrompt({
+          ...context,
+          chatLog: this.chatLog.map(({ role, content, timestamp }) => ({
+            role,
+            content,
+            timestamp,
+          })),
+        });
+        if (typeof text === 'string' && text.trim()) {
+          const note = this.options.memoryNote;
+          messages.push({
+            role: 'system',
+            content:
+              note && !noteAdded && !text.trimEnd().endsWith(note)
+                ? `${text}\n\n${note}`
+                : text,
+          });
+        }
+      } catch (error) {
+        this.emit('error', error);
       }
     }
 
@@ -371,6 +424,7 @@ export class ChatProcessor extends EventEmitter {
       stream: boolean,
       onPartial: (t: string) => void,
     ) => Promise<ToolChatCompletion>,
+    turn: { userMessage: Message; chatType: ChatType; entityId?: string },
     visionSource?: string,
   ): Promise<void> {
     let toSend = send;
@@ -431,6 +485,19 @@ export class ChatProcessor extends EventEmitter {
         }
 
         this.emit('assistantResponse', responsePayload);
+
+        if (this.memoryProvider?.onTurnCompleted) {
+          try {
+            await this.memoryProvider.onTurnCompleted({
+              userMessage: { ...turn.userMessage },
+              assistantMessage: { ...assistantMessage },
+              chatType: turn.chatType,
+              entityId: turn.entityId,
+            });
+          } catch (error) {
+            this.emit('error', error);
+          }
+        }
 
         if (this.memoryManager) this.memoryManager.cleanupOldMemories();
         return;

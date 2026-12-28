@@ -221,26 +221,34 @@ JSON 形式で保存したい場合は `new JsonFileLayeredStore('./data/memorie
 
 ## AITuber OnAir Core と連携する
 
-`memoryProvider` に対応した `@aituber-onair/core` を使う場合、`createCoreMemoryProvider` で疎結合に接続できます。両パッケージは構造的な TypeScript インターフェースで繋がるため、実行時に互いへパッケージ依存を持ちません。
+`memoryProvider` に対応した `@aituber-onair/core` を使います。返答後に会話から記憶を抽出し終えるまで待つには、`createCoreMemoryProvider` に `nonBlockingIngest: false` を指定してください。
+
+`memoryProvider` を指定すると、Core は返答前に記憶を検索し、`assistantResponse` の発行後にそのターンの会話を渡します。Agent SDK でも利用できます。Core 自体は `@aituber-onair/memory` に依存しません。アダプターを使う場合はアプリに両パッケージを導入してください。
+
+次の Node.js の例では、設定済みの `PersonalMemoryEngine` と、返答後に会話を処理する `AsyncMemoryPipeline` を使います。検索だけなら `pipeline` を省略できます。
 
 ```ts
 import { AITuberOnAirCore } from '@aituber-onair/core';
 import { createCoreMemoryProvider } from '@aituber-onair/memory';
 
 const core = new AITuberOnAirCore({
+  apiKey: process.env.OPENAI_API_KEY,
   chatOptions: { systemPrompt: 'You host a music show.' },
-  tools,
   memoryProvider: createCoreMemoryProvider({
     engine, pipeline,
     defaultScope: 'viewer',
-    defaultEntityId: viewer.entityId,
     recallOptions: { scopes: ['viewer'], maxItems: 4 },
   }),
 });
+
+await core.processChat('Any jazz recommendations?', { entityId: 'A' });
+core.clearChatHistory();
+await core.processChat('What did we discuss?', { entityId: 'B' });
 ```
 
-実際にチャットを送る際は、お使いのチャットプロバイダー設定を追加してください。Core は返答前に記憶を検索してプロンプトへ差し込み、パイプラインが渡されていれば返答後に会話ターンをバックグラウンド登録します（同期で完了を待ちたい場合は `nonBlockingIngest: false`）。
-**`core.clearChatHistory()` を呼ぶと接続先エンジンの記憶全体が消去される**ため、複数視聴者のデータを個別にリセットしたい場合は保存先を分ける運用を推奨します。
+`entityId` はアプリで確認した視聴者 ID を**毎回**渡してください。画像付きの質問では `processVisionChat(imageDataUrl, prompt, { entityId: 'A' })` と指定します。ID も既定値もない場合、アダプターは他の視聴者の記録も検索します。ID で分けられるのは外部メモリです。会話履歴と組み込みの要約は同じ Core 内で共有されるため、個別の会話を並行して扱う場合はインスタンスを分けてください。
+
+`clearChatHistory()` は会話履歴と組み込みの `MemoryManager` の要約を消去し、既定では外部メモリを残します。`clearChatHistory({ clearMemoryProvider: true })` はプロバイダーに `clear()` があれば呼び出します。**このアダプターでは全視聴者の記憶が消えます。** 毎回消去するにはコンストラクターで `clearMemoryProviderOnReset: true` を指定します。その場合も `{ clearMemoryProvider: false }` を渡した回は外部メモリを残せます。メソッドは消去の完了を待たずに戻り、プロバイダーのエラーは `AITuberOnAirCoreEvent.ERROR` で通知します。
 
 ## 従来の `MemoryManager`（時間ベースの簡易要約）
 

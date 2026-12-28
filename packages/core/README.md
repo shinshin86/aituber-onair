@@ -1444,12 +1444,12 @@ This is the overall integration class, responsible for initializing and coordina
 
 **Main methods** include:
 
-- `processChat(text)` – Process text input
-- `processVisionChat(imageDataUrl, visionPrompt?)` – Process image input (optionally pass a custom prompt)
+- `processChat(text, options?)` – Process text input
+- `processVisionChat(imageDataUrl, visionPrompt?, options?)` – Process image input (optionally pass a custom prompt)
 - `stopSpeech()` – Stop speech playback
 - `getChatHistory()` – Retrieve chat history
 - `setChatHistory(messages)` – Set chat history from external source (e.g., for replay or migration)
-- `clearChatHistory()` – Clear chat history
+- `clearChatHistory(options?)` – Clear chat history
 - `updateVoiceService(options)` – Update speech settings
 - `isMemoryEnabled()` – Check if memory functionality is enabled
 - `generateOneShotContentFromHistory(prompt, messageHistory)` – Generate new content from a system prompt and provided message history (one-shot, no impact on internal chat history)
@@ -1998,6 +1998,38 @@ runtime with the underlying SDK error details.
 For API-based providers, memory summaries use the same chat provider, model,
 endpoint, and API key as normal chat.
 
+### External memory for individual viewers
+
+Pass a `CoreMemoryProvider` to recall context before each reply and receive the completed turn after `assistantResponse`. This also works with Agent SDK providers. Core has no runtime dependency on `@aituber-onair/memory`. To use its adapter, install both packages in your app. This Node.js example recalls a saved profile. To extract memories after replies, also pass an `AsyncMemoryPipeline` as `pipeline` to `createCoreMemoryProvider`.
+
+```ts
+import { AITuberOnAirCore } from '@aituber-onair/core';
+import { createCoreMemoryProvider, PersonalMemoryEngine } from '@aituber-onair/memory';
+
+const engine = new PersonalMemoryEngine();
+await engine.upsertProfile({
+  scope: 'viewer', entityId: 'A', key: 'instrument', value: 'piano',
+});
+
+const core = new AITuberOnAirCore({
+  apiKey: process.env.OPENAI_API_KEY,
+  chatOptions: { systemPrompt: 'You host a music show.' },
+  memoryProvider: createCoreMemoryProvider({
+    engine,
+    defaultScope: 'viewer',
+    recallOptions: { scopes: ['viewer'], maxItems: 4 },
+  }),
+});
+
+await core.processChat('Any jazz recommendations?', { entityId: 'A' });
+core.clearChatHistory();
+await core.processChat('What did we discuss?', { entityId: 'B' });
+```
+
+Supply a trusted `entityId` on **every turn**, including `processVisionChat(imageDataUrl, prompt, { entityId: 'A' })`. Without an ID or a configured fallback, the adapter can search across viewers. The ID scopes external memory only. A Core instance shares its chat log and built-in summaries, so use separate instances for concurrent private conversations.
+
+`clearChatHistory()` clears the chat log and built-in `MemoryManager` summaries and retains external memory by default. `clearChatHistory({ clearMemoryProvider: true })` also calls the provider's optional `clear()`. **This adapter clears the entire engine for all viewers.** Set `clearMemoryProviderOnReset: true` in the constructor to opt in by default. Pass `{ clearMemoryProvider: false }` to override it for one reset. The method returns immediately and reports provider failures via `AITuberOnAirCoreEvent.ERROR`.
+
 ### Memory Types
 
 There are three types of memory:
@@ -2158,7 +2190,7 @@ Over time, memory records may grow and consume storage space. **AITuberOnAirCore
 - You can manually trigger a cleanup if necessary.
 
 ```typescript
-// Clear both chat history and memory
+// Clear chat history and built-in summaries
 aiTuber.clearChatHistory();
 
 // Or access the memory manager directly (not recommended for production)
