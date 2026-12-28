@@ -219,26 +219,32 @@ Keep the Base64 comment footer intact to preserve IDs, inactive history, timesta
 
 ## Connect to AITuber OnAir Core
 
-With a `@aituber-onair/core` release that exposes `memoryProvider`, connect both packages via `createCoreMemoryProvider` with zero package dependency coupling:
+Use a release of `@aituber-onair/core` with `memoryProvider` support. Set `nonBlockingIngest: false` in `createCoreMemoryProvider` to wait for extraction after each reply.
+
+Pass a `CoreMemoryProvider` to recall context before each reply and receive the completed turn after `assistantResponse`. This also works with Agent SDK providers. Core has no runtime dependency on `@aituber-onair/memory`. To use its adapter, install both packages in your app. This Node.js example uses a configured `PersonalMemoryEngine` and an optional `AsyncMemoryPipeline` for background ingestion. Omit `pipeline` for recall only.
 
 ```ts
 import { AITuberOnAirCore } from '@aituber-onair/core';
 import { createCoreMemoryProvider } from '@aituber-onair/memory';
 
 const core = new AITuberOnAirCore({
+  apiKey: process.env.OPENAI_API_KEY,
   chatOptions: { systemPrompt: 'You host a music show.' },
-  tools,
   memoryProvider: createCoreMemoryProvider({
     engine, pipeline,
     defaultScope: 'viewer',
-    defaultEntityId: viewer.entityId,
     recallOptions: { scopes: ['viewer'], maxItems: 4 },
   }),
 });
+
+await core.processChat('Any jazz recommendations?', { entityId: 'A' });
+core.clearChatHistory();
+await core.processChat('What did we discuss?', { entityId: 'B' });
 ```
 
-Supply your usual chat provider options before sending messages. Core recalls context before each reply and queues completed turns when a pipeline is attached (set `nonBlockingIngest: false` to await ingestion).
-**`core.clearChatHistory()` clears the entire attached engine**, including other viewers sharing the same store; use separate stores when independent resets are needed.
+Supply a trusted `entityId` on **every turn**, including `processVisionChat(imageDataUrl, prompt, { entityId: 'A' })`. Without an ID or a configured fallback, the adapter can search across viewers. The ID scopes external memory only. A Core instance shares its chat log and built-in summaries, so use separate instances for concurrent private conversations.
+
+`clearChatHistory()` clears the chat log and built-in `MemoryManager` summaries and retains external memory by default. `clearChatHistory({ clearMemoryProvider: true })` also calls the provider's optional `clear()`. **This adapter clears the entire engine for all viewers.** Set `clearMemoryProviderOnReset: true` in the constructor to opt in by default. Pass `{ clearMemoryProvider: false }` to override it for one reset. The method returns immediately and reports provider failures via `AITuberOnAirCoreEvent.ERROR`.
 
 ## Legacy time-based summaries (`MemoryManager`)
 

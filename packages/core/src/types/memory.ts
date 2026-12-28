@@ -1,3 +1,5 @@
+import type { ChatType } from '@aituber-onair/chat';
+
 /**
  * Memory storage interface for persistence
  * Implementations can use various storage mechanisms (LocalStorage, IndexedDB, files, etc.)
@@ -35,4 +37,47 @@ export interface MemoryRecord {
   type: MemoryType;
   summary: string;
   timestamp: number;
+}
+
+/** Text-only messages shared with an optional external memory provider. */
+export interface CoreMemoryMessage {
+  role: 'system' | 'user' | 'assistant' | 'tool';
+  content: string;
+  timestamp?: number;
+}
+
+export interface CoreMemoryRecallContext {
+  query?: string;
+  chatType?: string;
+  chatLog: CoreMemoryMessage[];
+  entityId?: string;
+}
+
+export interface CoreMemoryTurnContext {
+  userMessage?: CoreMemoryMessage;
+  assistantMessage: CoreMemoryMessage;
+  chatType?: string;
+  entityId?: string;
+}
+
+export interface CoreMemoryProvider {
+  recallForPrompt(context: CoreMemoryRecallContext): Promise<string> | string;
+  onTurnCompleted?(context: CoreMemoryTurnContext): Promise<void> | void;
+  clear?(): Promise<void> | void;
+}
+
+export interface ProcessChatOptions {
+  /** Application-supplied identity for external memory on this turn. */
+  entityId?: string;
+  chatType?: ChatType;
+}
+
+export interface ProcessVisionChatOptions {
+  /** Application-supplied identity for external memory on this turn. */
+  entityId?: string;
+}
+
+export interface ClearChatHistoryOptions {
+  /** Override the instance default. This can erase memory for all viewers. */
+  clearMemoryProvider?: boolean;
 }

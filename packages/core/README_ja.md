@@ -1264,12 +1264,12 @@ src/
 全体の統合クラスで、他のコンポーネントを初期化・調整します。EventEmitterを継承し、処理の各段階でイベントを発行します。外部からは主にこのクラスのAPIを通じて機能を利用します。
 
 主なメソッド：
-- `processChat(text)` - テキスト入力の処理
-- `processVisionChat(imageDataUrl, visionPrompt?)` - 画像入力の処理（オプションでカスタムプロンプトを指定可能）
+- `processChat(text, options?)` - テキスト入力の処理
+- `processVisionChat(imageDataUrl, visionPrompt?, options?)` - 画像入力の処理（オプションでカスタムプロンプトを指定可能）
 - `stopSpeech()` - 音声再生の停止
 - `getChatHistory()` - チャット履歴の取得
 - `setChatHistory(messages)` - 外部からチャット履歴を復元・再現できる（リプレイや移行用途など）
-- `clearChatHistory()` - チャット履歴のクリア
+- `clearChatHistory(options?)` - チャット履歴のクリア
 - `updateVoiceService(options)` - 音声設定の更新
 - `isMemoryEnabled()` - メモリ機能が有効かどうかの確認
 - `generateOneShotContentFromHistory(prompt, messageHistory)` - システムプロンプトと提供されたメッセージ履歴から新しいコンテンツを生成（一度限り、内部チャット履歴に影響しない）
@@ -1816,6 +1816,40 @@ AITuberOnAirCoreには、長時間の会話文脈を維持するためのメモ�
 
 APIベースのプロバイダーでは、メモリ要約にも通常のチャットと同じプロバイダー、モデル、エンドポイント、APIキーを使います。
 
+### 外部メモリで視聴者ごとの記憶を使う
+
+`memoryProvider` を指定すると、Core は返答前に記憶を検索し、`assistantResponse` の発行後にそのターンの会話を渡します。Agent SDK でも利用できます。Core 自体は `@aituber-onair/memory` に依存しません。アダプターを使う場合はアプリに両パッケージを導入してください。
+
+次の Node.js の例では、保存したプロフィールを検索します。返答後に会話から記憶を抽出する場合は、`createCoreMemoryProvider` の `pipeline` に `AsyncMemoryPipeline` を渡してください。
+
+```ts
+import { AITuberOnAirCore } from '@aituber-onair/core';
+import { createCoreMemoryProvider, PersonalMemoryEngine } from '@aituber-onair/memory';
+
+const engine = new PersonalMemoryEngine();
+await engine.upsertProfile({
+  scope: 'viewer', entityId: 'A', key: 'instrument', value: 'piano',
+});
+
+const core = new AITuberOnAirCore({
+  apiKey: process.env.OPENAI_API_KEY,
+  chatOptions: { systemPrompt: 'You host a music show.' },
+  memoryProvider: createCoreMemoryProvider({
+    engine,
+    defaultScope: 'viewer',
+    recallOptions: { scopes: ['viewer'], maxItems: 4 },
+  }),
+});
+
+await core.processChat('Any jazz recommendations?', { entityId: 'A' });
+core.clearChatHistory();
+await core.processChat('What did we discuss?', { entityId: 'B' });
+```
+
+`entityId` はアプリで確認した視聴者 ID を**毎回**渡してください。画像付きの質問では `processVisionChat(imageDataUrl, prompt, { entityId: 'A' })` と指定します。ID も既定値もない場合、アダプターは他の視聴者の記録も検索します。ID で分けられるのは外部メモリです。会話履歴と組み込みの要約は同じ Core 内で共有されるため、個別の会話を並行して扱う場合はインスタンスを分けてください。
+
+`clearChatHistory()` は会話履歴と組み込みの `MemoryManager` の要約を消去し、既定では外部メモリを残します。`clearChatHistory({ clearMemoryProvider: true })` はプロバイダーに `clear()` があれば呼び出します。**このアダプターでは全視聴者の記憶が消えます。** 毎回消去するにはコンストラクターで `clearMemoryProviderOnReset: true` を指定します。その場合も `{ clearMemoryProvider: false }` を渡した回は外部メモリを残せます。メソッドは消去の完了を待たずに戻り、プロバイダーのエラーは `AITuberOnAirCoreEvent.ERROR` で通知します。
+
 ### メモリの種類
 
 メモリには3つの種類があります：
@@ -1980,7 +2014,7 @@ aituber.on(AITuberOnAirCoreEvent.STORAGE_CLEARED, () => {
 手動でクリーンアップを行う場合は以下のようにできます：
 
 ```typescript
-// チャット履歴とメモリの両方をクリア
+// チャット履歴と組み込みの要約をクリア
 aiTuber.clearChatHistory();
 
 // または、内部アクセスを使用して（非推奨）
