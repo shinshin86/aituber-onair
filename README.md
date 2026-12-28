@@ -463,6 +463,18 @@ Relationship / bond system (絆) for AI characters and viewers: points, achievem
 npm install @aituber-onair/kizuna
 ```
 
+### [@aituber-onair/memory](./packages/memory/README.md)
+
+<p align="center">
+  <img src="./packages/memory/images/aituber-onair-memory.png" alt="AITuber OnAir Memory logo" width="360" />
+</p>
+
+Long-term memory and conversation context management for AI characters and personal AI agents: scoped user/viewer profiles, episodic & semantic recall in Japanese/English, conversation compaction, async consolidation & reflection, agent tools, and browser (IndexedDB / localStorage) or Node.js (JSON / editable Markdown) persistence. Zero runtime dependencies.
+
+```bash
+npm install @aituber-onair/memory
+```
+
 ## Why AITuber OnAir
 
 - Proven in production — powers [AITuber OnAir](https://aituberonair.com), a live AITuber streaming web app, so you're building on the same code path a real product ships on
@@ -485,7 +497,8 @@ aituber-onair/
     ├── comment-intelligence/ # Live comment filtering and context building
     ├── agent/            # Embeddable AI-character agent runtime
     ├── bushitsu-client/  # WebSocket chat client + React hooks
-    └── kizuna/           # Viewer relationship / bond system
+    ├── kizuna/           # Viewer relationship / bond system
+    └── memory/           # Viewer profiles, conversation recall and storage
 ```
 
 ## For contributors
