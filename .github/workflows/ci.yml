@@ -104,6 +104,9 @@ jobs:
       - name: Check shared sample catalog copies
         run: node scripts/check-sample-openrouter-catalog.mjs
 
+      - name: Check shared sample TTS engine copies
+        run: node scripts/sync-sample-tts-engines.mjs --check
+
       - name: Install workspace dependencies
         run: npm ci
 

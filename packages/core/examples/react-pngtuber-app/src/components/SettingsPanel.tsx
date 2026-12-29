@@ -1,5 +1,6 @@
 import { AniwaffleSettings } from './AniwaffleSettings';
-import { ChibiTtsSettings } from './ChibiTtsSettings';
+import { findTtsEngine, ttsEngines } from '../ttsEngines';
+import { TtsEngineSettings } from '../ttsEngines/TtsEngineSettings';
 import { getLlmModelLabel } from '../lib/llmModels';
 import {
   OPENAI_TTS_MODELS,
@@ -99,7 +100,7 @@ const TTS_ENGINES: { value: TTSEngineOption; label: string }[] = [
   { value: 'gradium', label: 'Gradium' },
   { value: 'aniwaffle', label: 'Aniwaffle' },
   { value: 'openRouter', label: 'OpenRouter' },
-  { value: 'chibiTts', label: 'chibi-tts (Browser WASM)' },
+  ...ttsEngines.map(({ id, label }) => ({ value: id, label })),
   { value: 'piperPlus', label: 'Piper Plus' },
   { value: 'webSpeech', label: 'Web Speech API' },
   { value: 'none', label: 'None' },
@@ -463,6 +464,7 @@ export function SettingsPanel({
   onResetKizunaData,
 }: SettingsPanelProps) {
   const disabled = isProcessing;
+  const registeredEngine = findTtsEngine(settings.tts.engine);
   const deepgram = useDeepgramVoices(
     settings.tts.engine === 'deepgram',
     settings.tts.deepgramVoiceListApiUrl || '/api/deepgram/v2/models',
@@ -2816,15 +2818,13 @@ export function SettingsPanel({
               </>
             )}
 
-            {settings.tts.engine === 'chibiTts' && (
-              <ChibiTtsSettings
-                speaker={settings.tts.speaker}
-                speed={settings.tts.chibiTtsSpeed}
+            {registeredEngine && (
+              <TtsEngineSettings
+                engine={registeredEngine}
+                tts={settings.tts}
                 disabled={disabled}
                 onSpeakerChange={updateTTSSpeaker}
-                onSpeedChange={(value) =>
-                  updateTtsField('chibiTtsSpeed', value)
-                }
+                onFieldChange={updateTtsField}
               />
             )}
 
