@@ -199,6 +199,13 @@ export const ENGINE_DEFAULTS = {
     placeholder: 'No API key needed',
     speaker: 'yamato',
   },
+  tsubuTts: {
+    apiUrl: '',
+    needsApiKey: false,
+    acceptsApiKey: false,
+    placeholder: 'No API key needed',
+    speaker: 'sasayaki',
+  },
   awaTts: {
     apiUrl: '',
     needsApiKey: false,
@@ -782,6 +789,14 @@ export const SLIDER_CONFIG: Record<string, SliderConfig> = {
     defaultValue: 1,
     suffix: 'x',
   },
+  tsubuTtsSpeed: {
+    min: 0.6,
+    max: 1.6,
+    step: 0.05,
+    defaultValue: 1,
+    suffix: 'x',
+  },
+  tsubuTtsPitch: { min: -6, max: 6, step: 0.5, defaultValue: 0 },
   mameTtsSpeed: { min: 0.25, max: 4, step: 0.05, defaultValue: 1, suffix: 'x' },
   mameTtsPitch: { min: -12, max: 12, step: 0.5, defaultValue: 0 },
   mameTtsIntonation: {

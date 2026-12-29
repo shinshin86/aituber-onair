@@ -12,6 +12,7 @@ import type {
   PiperPlusAssets,
   PiperPlusVoiceServiceOptions,
   MameTtsVoiceServiceOptions,
+  TsubuTtsVoiceServiceOptions,
   AwaTtsVoiceServiceOptions,
   ChibiTtsVoiceServiceOptions,
   WebSpeechVoiceServiceOptions,
@@ -79,6 +80,13 @@ describe('Voice Package Exports', () => {
     expect(voicePackage.MinimaxEngine).toBeDefined();
     expect(voicePackage.PiperPlusEngine).toBeDefined();
     expect(voicePackage.MameTtsEngine).toBeDefined();
+    const whisper: TsubuTtsVoiceServiceOptions = {
+      engineType: 'tsubuTts',
+      speaker: 'sasayaki',
+      tsubuTtsPitch: 2,
+    };
+    expect(voicePackage.TsubuTtsEngine).toBeDefined();
+    expect(voicePackage.TSUBU_TTS_VOICES).toEqual([whisper.speaker]);
     expect(voicePackage.AwaTtsEngine).toBeDefined();
     expect(voicePackage.MAME_TTS_VOICES).toEqual([
       'yamato',

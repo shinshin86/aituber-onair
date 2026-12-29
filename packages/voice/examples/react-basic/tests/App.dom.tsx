@@ -579,6 +579,16 @@ describe('Voice sample DOM flow with fake network and audio', () => {
     expect(audio.played).toHaveBeenCalledTimes(1);
   });
 
+  it('offers speed and pitch for the whisper without credentials', async () => {
+    await change('engine', 'tsubuTts');
+    expect(field('speaker').value).toBe('sasayaki');
+    expect(container.querySelector('#apiKey')).toBeNull();
+    await change('tsubuTtsSpeed', '1.2');
+    await change('tsubuTtsPitch', '-2');
+    expect(field('tsubuTtsSpeed').value).toBe('1.2');
+    expect(field('tsubuTtsPitch').value).toBe('-2');
+  });
+
   it('selects awa-tts models without speed or credentials', async () => {
     await change('engine', 'awaTts');
     expect(field('speaker').value).toBe('2kb');

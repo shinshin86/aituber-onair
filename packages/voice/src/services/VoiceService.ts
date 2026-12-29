@@ -465,6 +465,18 @@ export interface MameTtsVoiceServiceOptions extends VoiceServiceCommonOptions {
   mameTtsIntonation?: number;
 }
 
+/** Options for Japanese whisper synthesis with tsubu-tts. */
+export interface TsubuTtsVoiceServiceOptions extends VoiceServiceCommonOptions {
+  /** Select the tsubu-tts engine. */
+  engineType: 'tsubuTts';
+  /** Speaking speed multiplier (0.6 to 1.6, default 1). */
+  tsubuTtsSpeed?: number;
+  /** Pitch shift in semitones (-6 to 6, default 0). */
+  tsubuTtsPitch?: number;
+  /** Trusted folder serving awa_g2p.wasm and models/awa-g2p.ag2u. */
+  tsubuTtsReaderBaseUrl?: string;
+}
+
 /** Voice service options for in-browser synthesis with awa-tts. */
 export interface AwaTtsVoiceServiceOptions extends VoiceServiceCommonOptions {
   /** Select the awa-tts engine. */
@@ -587,6 +599,7 @@ export type VoiceServiceOptions =
   | PiperPlusVoiceServiceOptions
   | ChibiTtsVoiceServiceOptions
   | AwaTtsVoiceServiceOptions
+  | TsubuTtsVoiceServiceOptions
   | MameTtsVoiceServiceOptions
   | WebSpeechVoiceServiceOptions
   | NoneVoiceServiceOptions;
@@ -654,6 +667,10 @@ export type PiperPlusVoiceServiceOptionsUpdate = Partial<
 export type MameTtsVoiceServiceOptionsUpdate = Partial<
   Omit<MameTtsVoiceServiceOptions, 'engineType'>
 >;
+/** Settings that can be changed while using tsubu-tts. */
+export type TsubuTtsVoiceServiceOptionsUpdate = Partial<
+  Omit<TsubuTtsVoiceServiceOptions, 'engineType'>
+>;
 export type AwaTtsVoiceServiceOptionsUpdate = Partial<
   Omit<AwaTtsVoiceServiceOptions, 'engineType'>
 >;
@@ -689,6 +706,7 @@ export type VoiceServiceOptionsUpdate =
   | PiperPlusVoiceServiceOptionsUpdate
   | ChibiTtsVoiceServiceOptionsUpdate
   | AwaTtsVoiceServiceOptionsUpdate
+  | TsubuTtsVoiceServiceOptionsUpdate
   | MameTtsVoiceServiceOptionsUpdate
   | WebSpeechVoiceServiceOptionsUpdate
   | NoneVoiceServiceOptionsUpdate;

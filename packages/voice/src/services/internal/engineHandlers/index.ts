@@ -17,6 +17,7 @@ import { openAiEngineHandler } from './openai.js';
 import { openAiCompatibleEngineHandler } from './openaiCompatible.js';
 import { mameTtsEngineHandler } from './mameTts.js';
 import { awaTtsEngineHandler } from './awaTts.js';
+import { tsubuTtsEngineHandler } from './tsubuTts.js';
 import { chibiTtsEngineHandler } from './chibiTts.js';
 import { piperPlusEngineHandler } from './piperPlus.js';
 import type { EngineHandler } from './types.js';
@@ -58,6 +59,7 @@ const engineHandlers = {
   chibiTts: chibiTtsEngineHandler,
   mameTts: mameTtsEngineHandler,
   awaTts: awaTtsEngineHandler,
+  tsubuTts: tsubuTtsEngineHandler,
   webSpeech: webSpeechEngineHandler,
   none: noneEngineHandler,
 } as const satisfies EngineHandlerRegistry;

@@ -61,7 +61,7 @@ pnpm install @aituber-onair/voice
 - **Multiple TTS Engine Support**  
   Compatible with VOICEVOX, VoicePeak, OpenAI TTS, OpenRouter TTS (explicit opt-in), xAI TTS, Unreal Speech,
   ElevenLabs, Fish Audio, Cartesia, Deepgram Flux, Inworld, Gradium, Aniwaffle, Gemini TTS, MiniMax,
-  AivisSpeech, Aivis Cloud, chibi-tts, mame-tts, awa-tts, Web Speech API, and more
+  AivisSpeech, Aivis Cloud, chibi-tts, mame-tts, awa-tts, tsubu-tts, Web Speech API, and more
 - **Unified Interface**  
   Single API for all supported TTS engines
 - **Emotion-Aware Synthesis**  
@@ -821,7 +821,7 @@ Studio or the Gemini Voices API.
 
 ### Choosing an in-browser speech engine
 
-Both mame-tts and awa-tts synthesize speech on the calling thread. Long passages can temporarily freeze the page if synthesis runs on the main thread. Send one sentence at a time to keep the page responsive.
+mame-tts, awa-tts and tsubu-tts synthesize speech on the calling thread. Long passages can temporarily freeze the page if synthesis runs on the main thread. Send one sentence at a time to keep the page responsive.
 
 These engines synthesize in the browser or Node.js without an API key. Each request returns one 24 kHz mono WAV. Emoji-only input completes silently. None offers emotion control, streaming output or a voice-list API. Download sizes are approximate, before compression, for the default models (including the runtime for mame and awa).
 
@@ -830,6 +830,7 @@ These engines synthesize in the browser or Node.js without an API key. Each requ
 | chibi-tts | ~10 MB | yamato, mio | Japanese | Speed, model, model location | Japanese dialogue with a choice of models |
 | [mame-tts](https://github.com/shunmoridev/mame-tts/tree/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8) | ~634 KB | yamato, mio, heart, michael | Japanese, English | Speed, pitch, intonation | Bilingual speech or pitch control |
 | [awa-tts](https://github.com/sizumita/awa-tts/tree/cb7086c5cc52079a0382aaed4d91ced353202828/web) | ~72 KB | 2kb, 754b, 500b | Japanese | Voice model, asset location | Small downloads for short kana phrases |
+| [tsubu-tts](https://github.com/852wa/tsubu-tts/tree/aff8c6dca8f4094919c431901ad62fe468e97e73) | ~23 KB for the reader | sasayaki | Japanese | Speed, pitch, reader location | Short whispered effects |
 
 ### mame-tts
 
@@ -875,6 +876,29 @@ await voice.speak({ text: 'こんにちは、きょうはいいてんきです�
 ```
 
 The first call fetches two WASM modules, the 6 KB reading model and the selected voice model from the pinned jsDelivr URL (`AWA_TTS_BASE_URL`). Only files are downloaded. The engine never sends your text to the file host. To self-host, set `awaTtsBaseUrl` to a trusted URL with the same [web directory layout](https://github.com/sizumita/awa-tts/tree/cb7086c5cc52079a0382aaed4d91ced353202828/web), including `awa_g2p.wasm`, `awa_tts.wasm`, `models/awa-g2p.ag2u` and the selected `models/awa-voice-*` files. Use a plain folder URL without a query string, and an absolute URL in Node.js. awa-tts is licensed under Apache-2.0, so include its [LICENSE](https://github.com/sizumita/awa-tts/blob/cb7086c5cc52079a0382aaed4d91ced353202828/LICENSE) when you redistribute the files.
+
+### tsubu-tts
+
+[tsubu-tts](https://github.com/852wa/tsubu-tts/tree/aff8c6dca8f4094919c431901ad62fe468e97e73) produces a Japanese whisper for short effects such as a secret aside. Choose a regular speaking voice for everyday dialogue. It often misreads kanji. Try hiragana and listen before broadcasting.
+
+```ts
+import { VoiceEngineAdapter } from '@aituber-onair/voice';
+
+const voice = new VoiceEngineAdapter({
+  engineType: 'tsubuTts',
+  speaker: 'sasayaki',
+  tsubuTtsSpeed: 1,
+  tsubuTtsPitch: 0,
+});
+
+await voice.speak({ text: 'ここだけの、ひみつだよ。' });
+```
+
+The only voice is `sasayaki`. Other names select the same voice. Speed ranges from 0.6 to 1.6 (default 1), and pitch from −6 to +6 semitones (default 0). Synthesis blocks the calling thread. The engine splits long passages, normalizes each part separately and returns one WAV.
+
+The package includes the 505-byte voice. The kanji reader is shared with awa-tts and downloads from jsDelivr on first use. To self-host it, set `tsubuTtsReaderBaseUrl` to the folder containing `awa_g2p.wasm` and `models/awa-g2p.ag2u`. Use an absolute URL in Node.js.
+
+See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for the license covering the ported synthesis code and voice data.
 
 ### chibi-tts
 [chibi-tts](https://github.com/simulacra-inc/chibi-tts) is a small Japanese
@@ -1202,6 +1226,8 @@ const voiceService = new VoiceService({
 
 - **mame-tts**
   - `speaker`, `mameTtsLoader`, `mameTtsSpeed`, `mameTtsPitch`, `mameTtsIntonation`
+- **tsubu-tts**
+  - `speaker`, `tsubuTtsSpeed`, `tsubuTtsPitch`, `tsubuTtsReaderBaseUrl`
 - **awa-tts**
   - `speaker`, `awaTtsBaseUrl`
 - **chibi-tts**

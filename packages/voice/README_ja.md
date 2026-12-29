@@ -59,7 +59,7 @@ pnpm install @aituber-onair/voice
 ## 主な機能
 
 - **複数のTTSエンジン対応**  
-  VOICEVOX、VoicePeak、OpenAI TTS、OpenRouter TTS（明示選択）、xAI TTS、Unreal Speech、ElevenLabs、Fish Audio、Cartesia、Deepgram Flux、Inworld、Gradium、Aniwaffle、Gemini TTS、MiniMax、AivisSpeech、Aivis Cloud、chibi-tts、mame-tts、awa-tts、Web Speech APIなどに対応
+  VOICEVOX、VoicePeak、OpenAI TTS、OpenRouter TTS（明示選択）、xAI TTS、Unreal Speech、ElevenLabs、Fish Audio、Cartesia、Deepgram Flux、Inworld、Gradium、Aniwaffle、Gemini TTS、MiniMax、AivisSpeech、Aivis Cloud、chibi-tts、mame-tts、awa-tts、tsubu-tts、Web Speech APIなどに対応
 - **統一インターフェース**  
   すべての対応TTSエンジンに単一のAPI
 - **感情表現対応の合成**  
@@ -803,7 +803,7 @@ API に `x-goog-api-key` として送信されます。`speaker` には Zephyr �
 
 ### ブラウザ内で音声を合成するエンジンの選び方
 
-mame-tts と awa-tts は呼び出し元のスレッドで音声を合成します。ブラウザのメインスレッドで長文をまとめて合成すると、画面が一時的に固まることがあります。1 文ずつ送ってください。
+mame-tts、awa-tts、tsubu-tts は呼び出し元のスレッドで音声を合成します。ブラウザのメインスレッドで長文をまとめて合成すると、画面が一時的に固まることがあります。1 文ずつ送ってください。
 
 いずれもブラウザと Node.js で動き、API キーは不要です。1 回の合成で 24 kHz モノラルの WAV を返します。絵文字だけの入力は無音で終了します。感情指定、ストリーミング出力、話者一覧 API には対応していません。初回の取得量は既定モデルの圧縮前の目安です。mame と awa は実行コードを含みます。
 
@@ -812,6 +812,7 @@ mame-tts と awa-tts は呼び出し元のスレッドで音声を合成しま�
 | chibi-tts | 約 10 MB | yamato、mio | 日本語 | 話速、モデル、配信元 | モデルを選んで日本語で会話する |
 | [mame-tts](https://github.com/shunmoridev/mame-tts/tree/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8) | 約 634 KB | yamato、mio、heart、michael | 日本語・英語 | 話速、音高、抑揚 | 日英を切り替える、声の高さを変える |
 | [awa-tts](https://github.com/sizumita/awa-tts/tree/cb7086c5cc52079a0382aaed4d91ced353202828/web) | 約 72 KB | 2kb、754b、500b | 日本語 | 音声モデル、配信元 | 通信量を抑えて短いかな文を読む |
+| [tsubu-tts](https://github.com/852wa/tsubu-tts/tree/aff8c6dca8f4094919c431901ad62fe468e97e73) | 約 23 KB（読み変換用） | sasayaki | 日本語 | 話速、高さ、読み変換用ファイルの配信元 | 短いささやき声の演出 |
 
 ### mame-tts
 
@@ -857,6 +858,29 @@ await voice.speak({ text: 'こんにちは、きょうはいいてんきです�
 ```
 
 初回に jsDelivr の固定 URL（`AWA_TTS_BASE_URL`）から、2 つの WASM、約 6 KB の読み変換モデル、選んだ音声モデルを取得します。読み上げる文章は外部へ送信しません。自分で配信する場合は、[配布元の web ディレクトリ](https://github.com/sizumita/awa-tts/tree/cb7086c5cc52079a0382aaed4d91ced353202828/web) と同じ構成で `awa_g2p.wasm`、`awa_tts.wasm`、`models/awa-g2p.ag2u`、使う `models/awa-voice-*` を配置し、信頼できる配信先の URL を `awaTtsBaseUrl` に指定します。URL はクエリ文字列のないフォルダーの URL とし、Node.js では絶対 URL を使ってください。awa-tts のライセンスは Apache-2.0 です。ファイルを再配布するときは [LICENSE](https://github.com/sizumita/awa-tts/blob/cb7086c5cc52079a0382aaed4d91ced353202828/LICENSE) を添えてください。
+
+### tsubu-tts
+
+粒（[tsubu-tts](https://github.com/852wa/tsubu-tts/tree/aff8c6dca8f4094919c431901ad62fe468e97e73)）は、内緒話などの短い演出に使える日本語のささやき声です。普段の会話には、通常の声で話すエンジンをおすすめします。漢字をよく読み間違えるので、ひらがなで入力し、配信前に試聴してください。
+
+```ts
+import { VoiceEngineAdapter } from '@aituber-onair/voice';
+
+const voice = new VoiceEngineAdapter({
+  engineType: 'tsubuTts',
+  speaker: 'sasayaki',
+  tsubuTtsSpeed: 1,
+  tsubuTtsPitch: 0,
+});
+
+await voice.speak({ text: 'ここだけの、ひみつだよ。' });
+```
+
+話者は `sasayaki` のみで、別の名前を指定してもこの声で話します。話速は 0.6〜1.6 倍（既定値 1）、高さは −6〜+6 半音（既定値 0）です。合成中は呼び出し元のスレッドが止まります。長文は自動で分割し、区切りごとに音量を調整してから 1 つの WAV にまとめます。
+
+505 バイトの音声データはパッケージに含まれます。漢字の読み変換には awa-tts と同じファイルを使い、初回に jsDelivr から取得します。自分で配信する場合は、`awa_g2p.wasm` と `models/awa-g2p.ag2u` を置いたフォルダーの URL を `tsubuTtsReaderBaseUrl` に指定します。Node.js では絶対 URL を使ってください。
+
+移植した合成コードと音声データのライセンスは [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) をご覧ください。
 
 ### chibi-tts
 [chibi-tts](https://github.com/simulacra-inc/chibi-tts) は、WebAssembly を使って
@@ -1187,6 +1211,8 @@ const voiceService = new VoiceService({
 
 - **mame-tts**
   - `speaker`, `mameTtsLoader`, `mameTtsSpeed`, `mameTtsPitch`, `mameTtsIntonation`
+- **tsubu-tts**
+  - `speaker`, `tsubuTtsSpeed`, `tsubuTtsPitch`, `tsubuTtsReaderBaseUrl`
 - **awa-tts**
   - `speaker`, `awaTtsBaseUrl`
 - **chibi-tts**

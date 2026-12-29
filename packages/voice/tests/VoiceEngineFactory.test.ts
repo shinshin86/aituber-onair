@@ -4,6 +4,7 @@ import { AniwaffleEngine } from '../src/engines/AniwaffleEngine';
 import { AivisSpeechEngine } from '../src/engines/AivisSpeechEngine';
 import { CartesiaEngine } from '../src/engines/CartesiaEngine';
 import { AwaTtsEngine } from '../src/engines/AwaTtsEngine';
+import { TsubuTtsEngine } from '../src/engines/TsubuTtsEngine';
 import { MameTtsEngine } from '../src/engines/MameTtsEngine';
 import { ChibiTtsEngine } from '../src/engines/ChibiTtsEngine';
 import { DeepgramEngine } from '../src/engines/DeepgramEngine';
@@ -47,6 +48,7 @@ const expectedEngineConstructors = {
   chibiTts: ChibiTtsEngine,
   mameTts: MameTtsEngine,
   awaTts: AwaTtsEngine,
+  tsubuTts: TsubuTtsEngine,
   webSpeech: WebSpeechEngine,
   none: NoneEngine,
 } as const satisfies Record<VoiceEngineType, new () => unknown>;

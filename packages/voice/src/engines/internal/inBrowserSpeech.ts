@@ -1,3 +1,5 @@
+import { float32ToPcm16Wav } from '../../utils/wavHeader.js';
+
 export function hasReadableText(text: string): boolean {
   return /[\p{L}\p{N}]/u.test(text);
 }
@@ -40,4 +42,16 @@ export function splitText(text: string, maxLength: number): string[] {
   }
   if (rest.length) parts.push(rest.join(''));
   return parts;
+}
+
+export function joinSpeech(parts: Float32Array[]): ArrayBuffer {
+  const total = parts.reduce((sum, part) => sum + part.length, 0);
+  if (!total) return new ArrayBuffer(0);
+  const pcm = new Float32Array(total);
+  let offset = 0;
+  for (const part of parts) {
+    pcm.set(part, offset);
+    offset += part.length;
+  }
+  return float32ToPcm16Wav(pcm, 24000);
 }

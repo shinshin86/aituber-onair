@@ -3,6 +3,7 @@ import { aivisCloudEngineHandler } from '../src/services/internal/engineHandlers
 import { aivisSpeechEngineHandler } from '../src/services/internal/engineHandlers/aivisSpeech';
 import { aniwaffleEngineHandler } from '../src/services/internal/engineHandlers/aniwaffle';
 import { awaTtsEngineHandler } from '../src/services/internal/engineHandlers/awaTts';
+import { tsubuTtsEngineHandler } from '../src/services/internal/engineHandlers/tsubuTts';
 import { mameTtsEngineHandler } from '../src/services/internal/engineHandlers/mameTts';
 import { chibiTtsEngineHandler } from '../src/services/internal/engineHandlers/chibiTts';
 import { geminiTtsEngineHandler } from '../src/services/internal/engineHandlers/geminiTts';
@@ -28,6 +29,27 @@ type HandlerCase = {
 };
 
 const cases: HandlerCase[] = [
+  {
+    name: 'tsubuTts',
+    handler: tsubuTtsEngineHandler,
+    options: {
+      engineType: 'tsubuTts',
+      speaker: 'sasayaki',
+      tsubuTtsReaderBaseUrl: '/reader',
+      tsubuTtsSpeed: 1.2,
+      tsubuTtsPitch: 0,
+    },
+    allowedUpdateKeys: [
+      'tsubuTtsReaderBaseUrl',
+      'tsubuTtsSpeed',
+      'tsubuTtsPitch',
+    ],
+    expectedCalls: {
+      setReaderBaseUrl: ['/reader'],
+      setSpeed: [1.2],
+      setPitch: [0],
+    },
+  },
   {
     name: 'awaTts',
     handler: awaTtsEngineHandler,

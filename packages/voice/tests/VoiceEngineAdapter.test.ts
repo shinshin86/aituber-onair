@@ -81,6 +81,7 @@ describe('VoiceEngineAdapter', () => {
       setSpeakingRate: vi.fn(),
       setEmotionalIntensity: vi.fn(),
       setTempoDynamics: vi.fn(),
+      setReaderBaseUrl: vi.fn(),
       setPitch: vi.fn(),
       setVolume: vi.fn(),
       setAudioSettings: vi.fn(),
@@ -1076,6 +1077,25 @@ describe('VoiceEngineAdapter', () => {
       'mio',
       undefined,
     );
+  });
+  it('updates the tsubu-tts reader and controls', async () => {
+    mockEngine.fetchAudio.mockResolvedValue(new ArrayBuffer(50));
+    const adapter = new VoiceEngineAdapter({
+      engineType: 'tsubuTts',
+      speaker: 'sasayaki',
+      tsubuTtsPitch: 2,
+      onPlay: vi.fn(),
+    });
+    adapter.updateOptions({
+      tsubuTtsSpeed: 1.2,
+      tsubuTtsPitch: 0,
+      tsubuTtsReaderBaseUrl: '/reader',
+    });
+    await adapter.speak({ text: 'こんにちは' });
+    expect(mockGetEngine).toHaveBeenCalledWith('tsubuTts');
+    expect(mockEngine.setReaderBaseUrl).toHaveBeenCalledWith('/reader');
+    expect(mockEngine.setSpeed).toHaveBeenCalledWith(1.2);
+    expect(mockEngine.setPitch).toHaveBeenCalledWith(0);
   });
   it('changes awa-tts assets and voice without speed control', async () => {
     mockEngine.fetchAudio.mockResolvedValue(new ArrayBuffer(50));

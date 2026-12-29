@@ -87,6 +87,7 @@ const RUNTIME_BY_ENGINE: Record<VoiceEngineType, VoiceRuntime[]> = {
   piperPlus: ['browser'],
   mameTts: ['browser', 'node', 'server'],
   awaTts: ['browser', 'node', 'server'],
+  tsubuTts: ['browser', 'node', 'server'],
   chibiTts: ['browser', 'node', 'server'],
   webSpeech: ['browser'],
   none: ['browser', 'node', 'server'],
