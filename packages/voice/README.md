@@ -896,7 +896,7 @@ await voice.speak({ text: 'ここだけの、ひみつだよ。' });
 
 The only voice is `sasayaki`. Other names select the same voice. Speed ranges from 0.6 to 1.6 (default 1), and pitch from −6 to +6 semitones (default 0). Synthesis blocks the calling thread. The engine splits long passages, normalizes each part separately and returns one WAV.
 
-The package includes the 505-byte voice. The kanji reader is shared with awa-tts and downloads from jsDelivr on first use. To self-host it, set `tsubuTtsReaderBaseUrl` to the folder containing `awa_g2p.wasm` and `models/awa-g2p.ag2u`. Use an absolute URL in Node.js.
+The package includes the 505-byte voice. The kanji reader is shared with awa-tts and downloads from jsDelivr on first use. It uses the 6 KB reading model instead of the smaller one on the tsubu-tts page, so some kanji readings differ from that page. To self-host it, set `tsubuTtsReaderBaseUrl` to the folder containing `awa_g2p.wasm` and `models/awa-g2p.ag2u`. Use an absolute URL in Node.js.
 
 See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for the license covering the ported synthesis code and voice data.
 

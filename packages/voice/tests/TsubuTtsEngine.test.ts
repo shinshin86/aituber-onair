@@ -1,21 +1,31 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AwaTtsEngine } from '../src/engines/AwaTtsEngine.js';
+import { AWA_TTS_BASE_URL } from '../src/constants/voiceEngine.js';
 import { TsubuTtsEngine } from '../src/engines/TsubuTtsEngine.js';
 import * as synth from '../src/engines/internal/tsubuSynth.js';
 import { float32ToPcm16Wav } from '../src/utils/wavHeader.js';
 
 const talk = { style: 'talk' as const, message: 'あ' };
-function fixture(base: string) {
+function fixture(base?: string) {
   const engine = new TsubuTtsEngine();
-  engine.setReaderBaseUrl(base);
+  // Leave the engine's own default in place unless a test sets a folder.
+  if (base) engine.setReaderBaseUrl(base);
   const fetchMock = vi.fn(
     async (_url: string) => new Response(Uint8Array.of(1)),
   );
   vi.stubGlobal('fetch', fetchMock);
   const allocate = vi.fn(() => 8);
   const convert = vi.fn(() => 0);
+  let memory: WebAssembly.Memory;
+  // Make the reader return this kana instead of the original text.
+  const readAs = (reading: string) =>
+    convert.mockImplementation(() => {
+      const bytes = new TextEncoder().encode(reading);
+      new Uint8Array(memory.buffer).set(bytes, 1024);
+      return bytes.length;
+    });
   vi.spyOn(WebAssembly, 'instantiate').mockImplementation(async () => {
-    const memory = new WebAssembly.Memory({ initial: 1 });
+    memory = new WebAssembly.Memory({ initial: 1 });
     new Float32Array(memory.buffer, 4096, 1)[0] = 0.25;
     const exports = {
       memory,
@@ -24,6 +34,7 @@ function fixture(base: string) {
       wasm_alloc: allocate,
       g2p_load: () => 1,
       g2p_convert: convert,
+      g2p_out_ptr: () => 1024,
       tts_load: () => 1,
       tts_synth: () => 1,
       tts_pcm_ptr: () => 4096,
@@ -34,7 +45,7 @@ function fixture(base: string) {
       module: {},
     } as WebAssembly.Instance & WebAssembly.WebAssemblyInstantiatedSource;
   });
-  return { engine, fetchMock, allocate, convert };
+  return { engine, fetchMock, allocate, convert, readAs };
 }
 
 afterEach(() => {
@@ -77,6 +88,44 @@ describe('TsubuTtsEngine', () => {
     },
   );
 
+  it('speaks the kana reading and loads the pinned reader by default', async () => {
+    const { engine, fetchMock, readAs } = fixture();
+    readAs("ヒミツ'");
+    const wav = await engine.fetchAudio({ ...talk, message: '秘密' }, '');
+    expect(new Uint8Array(wav)).toEqual(
+      new Uint8Array(
+        float32ToPcm16Wav(synth.synthesizeTsubu("ヒミツ'"), 24000),
+      ),
+    );
+    expect(fetchMock.mock.calls.map(([url]) => url).sort()).toEqual([
+      AWA_TTS_BASE_URL + 'awa_g2p.wasm',
+      AWA_TTS_BASE_URL + 'models/awa-g2p.ag2u',
+    ]);
+  });
+  it('rejects a call over the frame limit', () => {
+    expect(() => synth.synthesizeTsubu('ア'.repeat(1000), 0.6)).toThrow(
+      synth.TsubuFrameLimitError,
+    );
+  });
+  it('keeps an awa request working when the reader is discarded during its voice download', async () => {
+    const { engine, fetchMock, allocate } = fixture('/overlap');
+    const awa = new AwaTtsEngine();
+    awa.setBaseUrl('/overlap');
+    await engine.fetchAudio(talk, '');
+    let finishVoice = () => {};
+    const voiceReady = new Promise<void>((resolve) => {
+      finishVoice = resolve;
+    });
+    fetchMock.mockImplementation(async (url) => {
+      if (url.includes('awa-voice')) await voiceReady;
+      return new Response(Uint8Array.of(1));
+    });
+    const pending = awa.fetchAudio(talk, '2kb');
+    allocate.mockReturnValueOnce(0);
+    await expect(engine.fetchAudio(talk, '')).rejects.toThrow('out of memory');
+    finishVoice();
+    expect((await pending).byteLength).toBeGreaterThan(44);
+  });
   it('skips the download for punctuation and returns no WAV for unreadable Latin text', async () => {
     const { engine, fetchMock } = fixture('/silent');
     expect(

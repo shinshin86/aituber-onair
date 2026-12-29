@@ -1,7 +1,9 @@
-// Derived from src/engine.js and sasayaki.tsubu. Copyright 2026 852wa.
-// https://github.com/852wa/tsubu-tts/tree/aff8c6dca8f4094919c431901ad62fe468e97e73
-// Apache-2.0. See THIRD_PARTY_NOTICES.md for the license and upstream notices.
-// Ported to TypeScript with named stages, English errors, embedded voice and no tracing.
+/*! @license
+ * Derived from src/engine.js and sasayaki.tsubu. Copyright 2026 852wa.
+ * https://github.com/852wa/tsubu-tts/tree/aff8c6dca8f4094919c431901ad62fe468e97e73
+ * Apache-2.0. See THIRD_PARTY_NOTICES.md for the license and upstream notices.
+ * Ported to TypeScript with named stages, English errors, embedded voice and no tracing.
+ */
 const SASAYAKI_BASE64 =
   'L1DQACLNCAFJFigRD0ByqPYhNbnfSs7uCurbXRe2hZgEFsk7KQxzEuj3QkIEkvIcoBq3xcxjXheXo24/h0ziJggX/azdm4Q6O5BPnzlU1BmMoHTZI0tHYIygvBp+e64Rk+ivqBsO22u4pbRDn63DC9208FpOBe6HmB2mkTg7ZegAFTHLc/vwjTv6zLilTmEXBZ4xOKC+ljGCDBO0Jv9lm8b/BbCW8n18DW7uPIELECoDozT80U2VWkEnHk8+KZIkWHC7VbDekC3Bx1zUMGoWo91D75RxTVQMBjYldhPkR1hUjCchB9SxO9SmvRT6ps/9dWRNlA7DMWXz8I+FEpGA9Vplxj6YhIyIjUopXGlWusCJCP5bNiutR3+8e30QRP9DQqg0uh5VrSoe+BppTDuUvHUibSww1KgvIXcXNNIa5VRL3nosBwR6Nx4gBnw/RtC07bLKKBtab5NfE8iPH+YjlGERNM4whZXF979DHVOZSIuo5pGK6S03YjQvWGtVtlxg+t3bDhgz6InQSFng79HAy8xpDE8D0hR7XxJ80YzqTGPPheiU6v8bB41As/Lb0DglkMTI/0xWkwZAIKzHyjMVWXbWhyon7Ft5oeggJPTriHDrF2QdyuVnxO03lRZAVSWu1GoiHUBGs8d/BZ7gBRg0LVM/quyoaZFseA==';
 // phoneme tables (features of each phoneme, kana to phonemes, sizes of the voice model)

@@ -28,6 +28,7 @@ export function cachedLoad<K, V>(
 /**
  * Split long text so that one synthesis call stays small. Prefer the last
  * sentence end within the limit, then the last pause, then the limit itself.
+ * Kana readings mark pauses with _ and phrases with /.
  */
 export function splitText(text: string, maxLength: number): string[] {
   const parts: string[] = [];
@@ -36,7 +37,7 @@ export function splitText(text: string, maxLength: number): string[] {
     const head = rest.slice(0, maxLength);
     const cutAfter = (mark: RegExp) =>
       head.reduce((cut, char, index) => (mark.test(char) ? index + 1 : cut), 0);
-    const cut = cutAfter(/[。！？!?\n]/) || cutAfter(/[、,\s]/) || maxLength;
+    const cut = cutAfter(/[。！？!?\n]/) || cutAfter(/[、,\s_/]/) || maxLength;
     parts.push(rest.slice(0, cut).join(''));
     rest = rest.slice(cut);
   }

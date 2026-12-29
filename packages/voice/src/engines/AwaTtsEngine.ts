@@ -64,7 +64,7 @@ export class AwaTtsEngine implements VoiceEngine {
       AWA_TTS_VOICES.find((v) => v === speaker) ?? AWA_TTS_VOICES[0];
     const model = base + 'models/' + voiceFiles[voice];
     // Each voice owns its WASM memory. Never replace a loaded model in place.
-    const [reader, synth] = await Promise.all([
+    const [, synth] = await Promise.all([
       loadReader(base),
       cachedLoad(voices, model, () =>
         loadRuntime<Synth>(base + 'awa_tts.wasm', model, (s, p, n) =>
@@ -72,6 +72,9 @@ export class AwaTtsEngine implements VoiceEngine {
         ),
       ),
     ]);
+    // Another request may have discarded the shared reader while the voice
+    // was loading. This reuses the cached one or loads it again.
+    const reader = await loadReader(base);
 
     // Synchronous, so concurrent requests cannot interleave in WASM memory.
     const parts: Float32Array[] = [];

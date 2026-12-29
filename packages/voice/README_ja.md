@@ -878,7 +878,7 @@ await voice.speak({ text: 'ここだけの、ひみつだよ。' });
 
 話者は `sasayaki` のみで、別の名前を指定してもこの声で話します。話速は 0.6〜1.6 倍（既定値 1）、高さは −6〜+6 半音（既定値 0）です。合成中は呼び出し元のスレッドが止まります。長文は自動で分割し、区切りごとに音量を調整してから 1 つの WAV にまとめます。
 
-505 バイトの音声データはパッケージに含まれます。漢字の読み変換には awa-tts と同じファイルを使い、初回に jsDelivr から取得します。自分で配信する場合は、`awa_g2p.wasm` と `models/awa-g2p.ag2u` を置いたフォルダーの URL を `tsubuTtsReaderBaseUrl` に指定します。Node.js では絶対 URL を使ってください。
+505 バイトの音声データはパッケージに含まれます。漢字の読み変換には awa-tts と同じファイルを使い、初回に jsDelivr から取得します。tsubu-tts の公開ページより少し大きい 6 KB の読み変換モデルを使うため、漢字の読みが公開ページと異なることがあります。自分で配信する場合は、`awa_g2p.wasm` と `models/awa-g2p.ag2u` を置いたフォルダーの URL を `tsubuTtsReaderBaseUrl` に指定します。Node.js では絶対 URL を使ってください。
 
 移植した合成コードと音声データのライセンスは [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) をご覧ください。
 
