@@ -61,7 +61,7 @@ pnpm install @aituber-onair/voice
 - **Multiple TTS Engine Support**  
   Compatible with VOICEVOX, VoicePeak, OpenAI TTS, OpenRouter TTS (explicit opt-in), xAI TTS, Unreal Speech,
   ElevenLabs, Fish Audio, Cartesia, Deepgram Flux, Inworld, Gradium, Aniwaffle, Gemini TTS, MiniMax,
-  AivisSpeech, Aivis Cloud, chibi-tts, Web Speech API, and more
+  AivisSpeech, Aivis Cloud, chibi-tts, mame-tts, awa-tts, Web Speech API, and more
 - **Unified Interface**  
   Single API for all supported TTS engines
 - **Emotion-Aware Synthesis**  
@@ -819,6 +819,63 @@ part of the transcript. This engine returns complete audio rather than
 streaming chunks. Voice creation and replication are handled in Google AI
 Studio or the Gemini Voices API.
 
+### Choosing an in-browser speech engine
+
+Both mame-tts and awa-tts synthesize speech on the calling thread. Long passages can temporarily freeze the page if synthesis runs on the main thread. Send one sentence at a time to keep the page responsive.
+
+These engines synthesize in the browser or Node.js without an API key. Each request returns one 24 kHz mono WAV. Emoji-only input completes silently. None offers emotion control, streaming output or a voice-list API. Download sizes are approximate, before compression, for the default models (including the runtime for mame and awa).
+
+| Engine | Initial download | Voices | Languages | Controls | Suggested use |
+| --- | --- | --- | --- | --- | --- |
+| chibi-tts | ~10 MB | yamato, mio | Japanese | Speed, model, model location | Japanese dialogue with a choice of models |
+| [mame-tts](https://github.com/shunmoridev/mame-tts/tree/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8) | ~634 KB | yamato, mio, heart, michael | Japanese, English | Speed, pitch, intonation | Bilingual speech or pitch control |
+| [awa-tts](https://github.com/sizumita/awa-tts/tree/cb7086c5cc52079a0382aaed4d91ced353202828/web) | ~72 KB | 2kb, 754b, 500b | Japanese | Voice model, asset location | Small downloads for short kana phrases |
+
+### mame-tts
+
+[shunmoridev/mame-tts](https://github.com/shunmoridev/mame-tts/tree/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8) is a separate project from Kizuna Intelligence's MameTTS. Install the pinned tarball in your application and pass the loader. The runtime loads its own model files. For Node.js, use 20.12 or later.
+
+```bash
+npm install @aituber-onair/voice https://codeload.github.com/shunmoridev/mame-tts/tar.gz/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8
+```
+
+```ts
+import { VoiceEngineAdapter } from '@aituber-onair/voice';
+
+const voice = new VoiceEngineAdapter({
+  engineType: 'mameTts',
+  speaker: 'yamato',
+  mameTtsLoader: () => import('mame-tts'),
+  mameTtsSpeed: 1.1,
+  mameTtsPitch: -2,
+  mameTtsIntonation: 1,
+});
+
+await voice.speak({ text: 'こんにちは、今日はいい天気ですね。' });
+```
+
+- `MAME_TTS_VOICES` lists `yamato` and `mio` for Japanese and `heart` and `michael` for English. An unknown name selects `yamato`.
+- Speed defaults to 1 and is limited to 0.25–4. Pitch defaults to 0 semitones. This adapter limits the shift to ±12 semitones (one octave). Intonation defaults to 1 and accepts non-negative multipliers, with 0 for a flat delivery.
+- With Vite, add `optimizeDeps: { exclude: ['mame-tts'] }` so that the dev server can find the model files.
+- When redistributing the runtime or its assets, keep its [NOTICE](https://github.com/shunmoridev/mame-tts/blob/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8/NOTICE), [LICENSES](https://github.com/shunmoridev/mame-tts/tree/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8/LICENSES) and [LICENSE](https://github.com/shunmoridev/mame-tts/blob/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8/LICENSE).
+
+### awa-tts
+
+[awa-tts](https://github.com/sizumita/awa-tts/tree/cb7086c5cc52079a0382aaed4d91ced353202828/web) trades reading accuracy for a tiny download. **It misreads many kanji.** Hiragana helps, but pronunciation can still be unclear. Listen to the result before broadcasting. There is no speed control. `AWA_TTS_VOICES` lists the three voice models. Empty or unknown names select `2kb`.
+
+```ts
+import { VoiceEngineAdapter } from '@aituber-onair/voice';
+
+const voice = new VoiceEngineAdapter({
+  engineType: 'awaTts',
+  speaker: '2kb',
+});
+
+await voice.speak({ text: 'こんにちは、きょうはいいてんきですね。' });
+```
+
+The first call fetches two WASM modules, the 6 KB reading model and the selected voice model from the pinned jsDelivr URL (`AWA_TTS_BASE_URL`). Only files are downloaded. The engine never sends your text to the file host. To self-host, set `awaTtsBaseUrl` to a trusted URL with the same [web directory layout](https://github.com/sizumita/awa-tts/tree/cb7086c5cc52079a0382aaed4d91ced353202828/web), including `awa_g2p.wasm`, `awa_tts.wasm`, `models/awa-g2p.ag2u` and the selected `models/awa-voice-*` files. Use a plain folder URL without a query string, and an absolute URL in Node.js. awa-tts is licensed under Apache-2.0, so include its [LICENSE](https://github.com/sizumita/awa-tts/blob/cb7086c5cc52079a0382aaed4d91ced353202828/LICENSE) when you redistribute the files.
+
 ### chibi-tts
 [chibi-tts](https://github.com/simulacra-inc/chibi-tts) is a small Japanese
 speech model that runs inside the browser through WebAssembly. It needs no
@@ -1143,6 +1200,10 @@ const voiceService = new VoiceService({
   - Voice overrides: `minimaxVoiceSettings` or individual `minimaxSpeed`, `minimaxVolume`, `minimaxPitch`
   - Audio overrides: `minimaxAudioSettings` or individual `minimaxSampleRate`, `minimaxBitrate`, `minimaxAudioFormat`, `minimaxAudioChannel`
 
+- **mame-tts**
+  - `speaker`, `mameTtsLoader`, `mameTtsSpeed`, `mameTtsPitch`, `mameTtsIntonation`
+- **awa-tts**
+  - `speaker`, `awaTtsBaseUrl`
 - **chibi-tts**
   - Runtime: `chibiTtsLoader` (required)
   - Identity/model: `speaker`, `chibiTtsModel`, `chibiTtsBaseUrl`

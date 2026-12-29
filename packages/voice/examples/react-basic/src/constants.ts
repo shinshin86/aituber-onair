@@ -192,6 +192,20 @@ export const ENGINE_DEFAULTS = {
     placeholder: '',
     speaker: 'default',
   },
+  mameTts: {
+    apiUrl: '',
+    needsApiKey: false,
+    acceptsApiKey: false,
+    placeholder: 'No API key needed',
+    speaker: 'yamato',
+  },
+  awaTts: {
+    apiUrl: '',
+    needsApiKey: false,
+    acceptsApiKey: false,
+    placeholder: 'No API key needed',
+    speaker: '2kb',
+  },
   chibiTts: {
     apiUrl: '',
     needsApiKey: false,
@@ -764,6 +778,15 @@ export const SLIDER_CONFIG: Record<string, SliderConfig> = {
   piperPlusSpeed: {
     min: 0.5,
     max: 2.0,
+    step: 0.05,
+    defaultValue: 1,
+    suffix: 'x',
+  },
+  mameTtsSpeed: { min: 0.25, max: 4, step: 0.05, defaultValue: 1, suffix: 'x' },
+  mameTtsPitch: { min: -12, max: 12, step: 0.5, defaultValue: 0 },
+  mameTtsIntonation: {
+    min: 0,
+    max: 3,
     step: 0.05,
     defaultValue: 1,
     suffix: 'x',

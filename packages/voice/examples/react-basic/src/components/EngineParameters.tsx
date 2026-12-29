@@ -232,6 +232,7 @@ interface EngineParametersProps {
     speed: StringField;
     noiseScale: StringField;
   };
+  mameTts: { speed: StringField; pitch: StringField; intonation: StringField };
   chibiTts: {
     speed: StringField;
   };
@@ -257,6 +258,7 @@ export function EngineParameters({
   aivisSpeech,
   minimax,
   piperPlus,
+  mameTts,
   chibiTts,
 }: EngineParametersProps) {
   return (
@@ -2128,6 +2130,38 @@ export function EngineParameters({
             </p>
           </CollapsibleCard>
         </>
+      )}
+
+      {engine === 'mameTts' && (
+        <CollapsibleCard
+          className="parameter-card"
+          title="mame-tts パラメータ"
+          description="話速、声の高さ、抑揚を調整できます。"
+        >
+          <div className="parameter-section">
+            <NumberSliderField
+              id="mameTtsSpeed"
+              label="Speed (0.25 - 4)"
+              value={mameTts.speed.value}
+              onChange={mameTts.speed.onChange}
+              config={SLIDER_CONFIG.mameTtsSpeed}
+            />
+            <NumberSliderField
+              id="mameTtsPitch"
+              label="Pitch (semitones)"
+              value={mameTts.pitch.value}
+              onChange={mameTts.pitch.onChange}
+              config={SLIDER_CONFIG.mameTtsPitch}
+            />
+            <NumberSliderField
+              id="mameTtsIntonation"
+              label="Intonation"
+              value={mameTts.intonation.value}
+              onChange={mameTts.intonation.onChange}
+              config={SLIDER_CONFIG.mameTtsIntonation}
+            />
+          </div>
+        </CollapsibleCard>
       )}
 
       {engine === 'chibiTts' && (

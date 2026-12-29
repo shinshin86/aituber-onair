@@ -19,5 +19,7 @@ export type VoiceEngineType =
   | 'minimax'
   | 'piperPlus'
   | 'chibiTts'
+  | 'mameTts'
+  | 'awaTts'
   | 'webSpeech'
   | 'none';

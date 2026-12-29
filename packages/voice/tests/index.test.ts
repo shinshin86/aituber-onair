@@ -11,6 +11,8 @@ import type {
   InworldVoiceServiceOptions,
   PiperPlusAssets,
   PiperPlusVoiceServiceOptions,
+  MameTtsVoiceServiceOptions,
+  AwaTtsVoiceServiceOptions,
   ChibiTtsVoiceServiceOptions,
   WebSpeechVoiceServiceOptions,
 } from '../src';
@@ -76,6 +78,15 @@ describe('Voice Package Exports', () => {
     expect(voicePackage.OpenAiCompatibleEngine).toBeDefined();
     expect(voicePackage.MinimaxEngine).toBeDefined();
     expect(voicePackage.PiperPlusEngine).toBeDefined();
+    expect(voicePackage.MameTtsEngine).toBeDefined();
+    expect(voicePackage.AwaTtsEngine).toBeDefined();
+    expect(voicePackage.MAME_TTS_VOICES).toEqual([
+      'yamato',
+      'mio',
+      'heart',
+      'michael',
+    ]);
+    expect(voicePackage.AWA_TTS_VOICES).toEqual(['2kb', '754b', '500b']);
     expect(voicePackage.ChibiTtsEngine).toBeDefined();
     expect(voicePackage.CHIBI_TTS_VOICES).toEqual(['yamato', 'mio']);
     expect(voicePackage.WebSpeechEngine).toBeDefined();
@@ -101,6 +112,28 @@ describe('Voice Package Exports', () => {
 
     expect(assets.modelFile).toBe('model.onnx');
     expect(options.engineType).toBe('piperPlus');
+  });
+
+  it('exposes mame and awa options without installing their runtimes', () => {
+    const mame: MameTtsVoiceServiceOptions = {
+      engineType: 'mameTts',
+      speaker: 'mio',
+      mameTtsLoader: async () => ({
+        load: async () => ({
+          voices: voicePackage.MAME_TTS_VOICES,
+          speak: () => ({ audio: new Float32Array(1), sampleRate: 24000 }),
+        }),
+      }),
+    };
+    const awa: AwaTtsVoiceServiceOptions = {
+      engineType: 'awaTts',
+      speaker: '2kb',
+      awaTtsBaseUrl: voicePackage.AWA_TTS_BASE_URL,
+    };
+    expect(mame.engineType).toBe('mameTts');
+    expect(awa.awaTtsBaseUrl).toContain(
+      'cdn.jsdelivr.net/gh/sizumita/awa-tts@',
+    );
   });
 
   it('should expose chibi-tts public types through the package root', () => {

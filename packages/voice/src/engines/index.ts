@@ -77,6 +77,14 @@ export {
   type ChibiTtsSpeaker,
 } from './ChibiTtsEngine.js';
 export {
+  MameTtsEngine,
+  MAME_TTS_VOICES,
+  type MameTtsSpeaker,
+  type MameTtsModule,
+  type MameTtsLoader,
+} from './MameTtsEngine.js';
+export { AwaTtsEngine, AWA_TTS_VOICES } from './AwaTtsEngine.js';
+export {
   WebSpeechEngine,
   getWebSpeechVoiceList,
   waitForWebSpeechVoices,

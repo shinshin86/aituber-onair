@@ -67,6 +67,9 @@ describe('VoiceEngineAdapter', () => {
       setAudioEncoding: vi.fn(),
       setSampleRateHertz: vi.fn(),
       setDeliveryMode: vi.fn(),
+      setLoader: vi.fn(),
+      setIntonation: vi.fn(),
+      setBaseUrl: vi.fn(),
       setSpeed: vi.fn(),
       setBitRate: vi.fn(),
       setModelUuid: vi.fn(),
@@ -1046,6 +1049,52 @@ describe('VoiceEngineAdapter', () => {
     });
   });
 
+  it('applies updated mame-tts controls, loader and speaker', async () => {
+    mockEngine.fetchAudio.mockResolvedValue(new ArrayBuffer(50));
+    const loader = vi.fn();
+    const adapter = new VoiceEngineAdapter({
+      engineType: 'mameTts',
+      speaker: 'yamato',
+      mameTtsLoader: vi.fn(),
+      onPlay: vi.fn(),
+    });
+    adapter.updateOptions({
+      speaker: 'mio',
+      mameTtsLoader: loader,
+      mameTtsPitch: -3,
+      mameTtsSpeed: 1.3,
+      mameTtsIntonation: 0,
+    });
+    await adapter.speak({ text: 'こんにちは' });
+    expect(mockGetEngine).toHaveBeenCalledWith('mameTts');
+    expect(mockEngine.setLoader).toHaveBeenCalledWith(loader);
+    expect(mockEngine.setSpeed).toHaveBeenCalledWith(1.3);
+    expect(mockEngine.setPitch).toHaveBeenCalledWith(-3);
+    expect(mockEngine.setIntonation).toHaveBeenCalledWith(0);
+    expect(mockEngine.fetchAudio).toHaveBeenCalledWith(
+      expect.anything(),
+      'mio',
+      undefined,
+    );
+  });
+  it('changes awa-tts assets and voice without speed control', async () => {
+    mockEngine.fetchAudio.mockResolvedValue(new ArrayBuffer(50));
+    const adapter = new VoiceEngineAdapter({
+      engineType: 'awaTts',
+      speaker: '2kb',
+      onPlay: vi.fn(),
+    });
+    adapter.updateOptions({ speaker: '500b', awaTtsBaseUrl: '/assets' });
+    await adapter.speak({ text: 'こんにちは' });
+    expect(mockGetEngine).toHaveBeenCalledWith('awaTts');
+    expect(mockEngine.setBaseUrl).toHaveBeenCalledWith('/assets');
+    expect(mockEngine.fetchAudio).toHaveBeenCalledWith(
+      expect.anything(),
+      '500b',
+      undefined,
+    );
+    expect(mockEngine.setSpeed).not.toHaveBeenCalled();
+  });
   describe('chibi-tts Integration', () => {
     it('should apply updated options to the next request', async () => {
       mockEngine.fetchAudio.mockResolvedValue(new ArrayBuffer(1024));

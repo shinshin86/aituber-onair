@@ -12,6 +12,7 @@ import type {
   CartesiaLanguage,
   CartesiaOutputContainer,
 } from '../engines/CartesiaEngine.js';
+import type { MameTtsLoader } from '../engines/MameTtsEngine.js';
 import type { ChibiTtsLoader } from '../engines/ChibiTtsEngine.js';
 import type { OpenRouterTtsModel } from '../engines/OpenRouterEngine.js';
 import type { GeminiTtsModel } from '../engines/index.js';
@@ -450,6 +451,28 @@ export interface PiperPlusVoiceServiceOptions
   piperPlusNoiseScale?: number;
 }
 
+/** Voice service options for in-browser synthesis with mame-tts. */
+export interface MameTtsVoiceServiceOptions extends VoiceServiceCommonOptions {
+  /** Select the mame-tts engine. */
+  engineType: 'mameTts';
+  /** Import the optional mame-tts module on demand. */
+  mameTtsLoader: MameTtsLoader;
+  /** Speaking speed (0.25-4, default 1). */
+  mameTtsSpeed?: number;
+  /** Pitch shift in semitones (-12 to 12, default 0). */
+  mameTtsPitch?: number;
+  /** Non-negative intonation multiplier (default 1). */
+  mameTtsIntonation?: number;
+}
+
+/** Voice service options for in-browser synthesis with awa-tts. */
+export interface AwaTtsVoiceServiceOptions extends VoiceServiceCommonOptions {
+  /** Select the awa-tts engine. */
+  engineType: 'awaTts';
+  /** Trusted folder containing the awa-tts WASM files and models directory. */
+  awaTtsBaseUrl?: string;
+}
+
 export interface ChibiTtsVoiceServiceOptions extends VoiceServiceCommonOptions {
   /** Engine type */
   engineType: 'chibiTts';
@@ -563,6 +586,8 @@ export type VoiceServiceOptions =
   | MinimaxVoiceServiceOptions
   | PiperPlusVoiceServiceOptions
   | ChibiTtsVoiceServiceOptions
+  | AwaTtsVoiceServiceOptions
+  | MameTtsVoiceServiceOptions
   | WebSpeechVoiceServiceOptions
   | NoneVoiceServiceOptions;
 
@@ -626,6 +651,12 @@ export type MinimaxVoiceServiceOptionsUpdate = Partial<
 export type PiperPlusVoiceServiceOptionsUpdate = Partial<
   Omit<PiperPlusVoiceServiceOptions, 'engineType'>
 >;
+export type MameTtsVoiceServiceOptionsUpdate = Partial<
+  Omit<MameTtsVoiceServiceOptions, 'engineType'>
+>;
+export type AwaTtsVoiceServiceOptionsUpdate = Partial<
+  Omit<AwaTtsVoiceServiceOptions, 'engineType'>
+>;
 export type ChibiTtsVoiceServiceOptionsUpdate = Partial<
   Omit<ChibiTtsVoiceServiceOptions, 'engineType'>
 >;
@@ -657,6 +688,8 @@ export type VoiceServiceOptionsUpdate =
   | MinimaxVoiceServiceOptionsUpdate
   | PiperPlusVoiceServiceOptionsUpdate
   | ChibiTtsVoiceServiceOptionsUpdate
+  | AwaTtsVoiceServiceOptionsUpdate
+  | MameTtsVoiceServiceOptionsUpdate
   | WebSpeechVoiceServiceOptionsUpdate
   | NoneVoiceServiceOptionsUpdate;
 

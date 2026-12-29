@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import {
+  AWA_TTS_VOICES,
+  MAME_TTS_VOICES,
   CHIBI_TTS_VOICES,
   type OpenRouterTtsModel,
 } from '@aituber-onair/voice';
@@ -174,7 +176,12 @@ export function EngineSelector({
       );
     }
 
-    if (engine === 'chibiTts') {
+    if (engine === 'chibiTts' || engine === 'mameTts' || engine === 'awaTts') {
+      const voices = {
+        chibiTts: CHIBI_TTS_VOICES,
+        mameTts: MAME_TTS_VOICES,
+        awaTts: AWA_TTS_VOICES,
+      }[engine];
       return (
         <div className="form-group">
           <label htmlFor="speaker">Speaker:</label>
@@ -183,16 +190,18 @@ export function EngineSelector({
             value={speaker}
             onChange={(e) => onSpeakerChange(e.target.value)}
           >
-            {CHIBI_TTS_VOICES.map((voice) => (
+            {voices.map((voice) => (
               <option key={voice} value={voice}>
                 {voice}
               </option>
             ))}
           </select>
           <p className="helper-text">
-            Japanese speech generated in this browser, with no server or API
-            key. The first use downloads about 10 MB of model files from Hugging
-            Face and keeps them in the browser cache.
+            {engine === 'mameTts'
+              ? 'Japanese: yamato, mio. English: heart, michael. Models load from this app.'
+              : engine === 'awaTts'
+                ? 'Japanese only. Use hiragana to avoid frequent kanji misreadings. WASM and models load from jsDelivr.'
+                : 'Japanese speech generated in this browser, with no server or API key. The first use downloads about 10 MB of model files from Hugging Face and keeps them in the browser cache.'}
           </p>
         </div>
       );
@@ -782,6 +791,8 @@ export function EngineSelector({
           <option value="aniwaffle">Aniwaffle</option>
           <option value="openaiCompatible">OpenAI-Compatible TTS</option>
           <option value="piperPlus">Piper Plus (Browser WASM)</option>
+          <option value="mameTts">mame-tts (Browser)</option>
+          <option value="awaTts">awa-tts (Browser WASM)</option>
           <option value="chibiTts">chibi-tts (Browser WASM)</option>
           <option value="webSpeech">Web Speech API (Browser)</option>
         </select>
