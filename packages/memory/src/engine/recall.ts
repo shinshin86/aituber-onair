@@ -6,6 +6,11 @@ import type {
   ScopeFilter,
   ScoredMemoryItem,
 } from '../types/layered.js';
+import { termWeight } from './lexicalTerms.js';
+
+// Limit the penalty for unmatched terms so one full match clears the
+// default threshold even after recency has decayed to zero.
+const MAX_UNMATCHED_WEIGHT = 5;
 
 export const DEFAULT_HALF_LIFE_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -64,15 +69,19 @@ function tokens(text: string): Set<string> {
 function lexicalScore(
   item: MemoryItem,
   query: string,
-  terms: Set<string>,
+  weights: Map<string, number>,
+  total: number,
 ): number {
   if (!query) return 0;
   const fields = [item.subject, item.content, ...item.tags].map(normalize);
   const words = tokens(fields.join(' '));
   let hits = 0;
-  for (const term of terms) if (words.has(term)) hits++;
+  for (const [term, weight] of weights) if (words.has(term)) hits += weight;
+  const score = hits
+    ? (0.7 * hits) / Math.min(total, hits + MAX_UNMATCHED_WEIGHT)
+    : 0;
   const exact = fields.some((field) => field.includes(query));
-  return (0.7 * hits) / Math.max(1, terms.size) + (exact ? 0.3 : 0);
+  return score + (exact ? 0.3 : 0);
 }
 
 function cosine(a?: number[], b?: number[]): number {
@@ -94,7 +103,13 @@ export function rankMemories(
   now: number,
 ): ScoredMemoryItem[] {
   const query = normalize(options.query ?? '');
-  const terms = tokens(query);
+  const weights = new Map<string, number>();
+  let total = 0;
+  for (const term of tokens(query)) {
+    const weight = termWeight(term);
+    if (weight) weights.set(term, weight);
+    total += weight;
+  }
   const halfLife = Math.max(1, options.halfLifeMs ?? DEFAULT_HALF_LIFE_MS);
   const ranked: ScoredMemoryItem[] = [];
   for (const item of items) {
@@ -104,7 +119,7 @@ export function rankMemories(
       (options.kinds && !options.kinds.includes(item.kind))
     )
       continue;
-    const lexical = lexicalScore(item, query, terms);
+    const lexical = lexicalScore(item, query, weights, total);
     const vector = cosine(options.queryEmbedding, item.embedding);
     const age = Math.max(0, now - (item.lastAccessedAt ?? item.createdAt));
     const recency = 2 ** (-age / halfLife);
