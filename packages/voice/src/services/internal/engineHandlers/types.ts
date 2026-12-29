@@ -1,4 +1,5 @@
 import type { VoiceEngine } from '../../../engines/VoiceEngine.js';
+import type { MameTtsLoader } from '../../../engines/MameTtsEngine.js';
 import type { ChibiTtsLoader } from '../../../engines/ChibiTtsEngine.js';
 import type { PiperPlusAssets } from '../../../engines/PiperPlusEngine.js';
 import type {
@@ -238,6 +239,15 @@ export interface PiperPlusConfigurableEngine extends VoiceEngine {
   setNoiseScale?(value?: number): void;
 }
 
+export interface MameTtsConfigurableEngine extends VoiceEngine {
+  setLoader?(value?: MameTtsLoader): void;
+  setSpeed?(value?: number): void;
+  setPitch?(value?: number): void;
+  setIntonation?(value?: number): void;
+}
+export interface AwaTtsConfigurableEngine extends VoiceEngine {
+  setBaseUrl?(value?: string): void;
+}
 export interface ChibiTtsConfigurableEngine extends VoiceEngine {
   setLoader?(value?: ChibiTtsLoader): void;
   setModel?(value?: string): void;

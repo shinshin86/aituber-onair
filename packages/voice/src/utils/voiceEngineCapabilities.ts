@@ -85,6 +85,8 @@ const RUNTIME_BY_ENGINE: Record<VoiceEngineType, VoiceRuntime[]> = {
   aivisCloud: ['browser', 'node', 'server'],
   minimax: ['browser', 'node', 'server'],
   piperPlus: ['browser'],
+  mameTts: ['browser', 'node', 'server'],
+  awaTts: ['browser', 'node', 'server'],
   chibiTts: ['browser', 'node', 'server'],
   webSpeech: ['browser'],
   none: ['browser', 'node', 'server'],

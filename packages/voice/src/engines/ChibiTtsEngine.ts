@@ -1,3 +1,4 @@
+import { cachedLoad, hasReadableText } from './internal/inBrowserSpeech.js';
 import type { Talk } from '../types/voice.js';
 import { float32ToPcm16Wav } from '../utils/wavHeader.js';
 import {
@@ -83,7 +84,7 @@ export class ChibiTtsEngine implements VoiceEngine {
 
     // chibi-runtime throws for text with nothing to read, such as an
     // emoji-only reply. An empty buffer completes the request silently.
-    if (!/[\p{L}\p{N}]/u.test(text)) {
+    if (!hasReadableText(text)) {
       return new ArrayBuffer(0);
     }
 
@@ -118,20 +119,8 @@ export class ChibiTtsEngine implements VoiceEngine {
     }
 
     const key = JSON.stringify([model, baseUrl]);
-    const existing = speakers.get(key);
-    if (existing) {
-      return existing;
-    }
-
-    const loading = module.load(model, baseUrl ? { base: baseUrl } : {});
-    speakers.set(key, loading);
-
-    try {
-      return await loading;
-    } catch (error) {
-      // Let the next request retry, for example after a network failure.
-      speakers.delete(key);
-      throw error;
-    }
+    return cachedLoad(speakers, key, () =>
+      module.load(model, baseUrl ? { base: baseUrl } : {}),
+    );
   }
 }

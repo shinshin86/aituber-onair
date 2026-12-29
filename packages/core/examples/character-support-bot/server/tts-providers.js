@@ -275,6 +275,14 @@ export const EXCLUDED_SERVER_TTS_ENGINES = new Map([
     'This admin example does not yet provide Deepgram Flux catalog and provider settings.',
   ],
   [
+    'mameTts',
+    'This example does not install mame-tts or supply its loader.',
+  ],
+  [
+    'awaTts',
+    'This admin example does not configure the awa-tts WASM assets or voice models.',
+  ],
+  [
     'chibiTts',
     'This admin example does not yet install chibi-runtime or provide the loader that chibi-tts requires.',
   ],

@@ -31,6 +31,15 @@ const chibi = vi.hoisted(() => ({
     sampleRate: 24000,
   })),
 }));
+const mame = vi.hoisted(() => ({
+  speak: vi.fn(() => ({ audio: new Float32Array([0.5]), sampleRate: 24000 })),
+}));
+vi.mock('mame-tts', () => ({
+  load: async () => ({
+    voices: ['yamato', 'mio', 'heart', 'michael'],
+    speak: mame.speak,
+  }),
+}));
 vi.mock('chibi-runtime/tts', () => ({
   load: async () => ({ voices: ['yamato', 'mio'], speak: chibi.speak }),
 }));
@@ -549,6 +558,35 @@ describe('Voice sample DOM flow with fake network and audio', () => {
       },
     });
     expect(audio.played).toHaveBeenCalledTimes(2);
+  });
+
+  it('passes all mame-tts controls to the lazy runtime', async () => {
+    await change('engine', 'mameTts');
+    expect(field('speaker').value).toBe('yamato');
+    expect(container.querySelector('#apiKey')).toBeNull();
+    await change('speaker', 'heart');
+    await change('mameTtsSpeed', '1.1');
+    await change('mameTtsPitch', '-2');
+    await change('mameTtsIntonation', '0');
+    await change('text', 'Hello');
+    await click(speakButton);
+    expect(mame.speak).toHaveBeenCalledWith('Hello', {
+      voice: 'heart',
+      speed: 1.1,
+      pitch: -2,
+      intonation: 0,
+    });
+    expect(audio.played).toHaveBeenCalledTimes(1);
+  });
+
+  it('selects awa-tts models without speed or credentials', async () => {
+    await change('engine', 'awaTts');
+    expect(field('speaker').value).toBe('2kb');
+    await change('speaker', '754b');
+    expect(field('speaker').value).toBe('754b');
+    expect(
+      container.querySelector('#apiKey, #mameTtsSpeed, #awaTtsSpeed'),
+    ).toBeNull();
   });
 
   it('speaks with the selected chibi-tts voice and speed without a request', async () => {

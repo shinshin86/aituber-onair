@@ -59,7 +59,7 @@ pnpm install @aituber-onair/voice
 ## 主な機能
 
 - **複数のTTSエンジン対応**  
-  VOICEVOX、VoicePeak、OpenAI TTS、OpenRouter TTS（明示選択）、xAI TTS、Unreal Speech、ElevenLabs、Fish Audio、Cartesia、Deepgram Flux、Inworld、Gradium、Aniwaffle、Gemini TTS、MiniMax、AivisSpeech、Aivis Cloud、chibi-tts、Web Speech APIなどに対応
+  VOICEVOX、VoicePeak、OpenAI TTS、OpenRouter TTS（明示選択）、xAI TTS、Unreal Speech、ElevenLabs、Fish Audio、Cartesia、Deepgram Flux、Inworld、Gradium、Aniwaffle、Gemini TTS、MiniMax、AivisSpeech、Aivis Cloud、chibi-tts、mame-tts、awa-tts、Web Speech APIなどに対応
 - **統一インターフェース**  
   すべての対応TTSエンジンに単一のAPI
 - **感情表現対応の合成**  
@@ -801,6 +801,62 @@ API に `x-goog-api-key` として送信されます。`speaker` には Zephyr �
 このエンジンは音声全体を返し、分割配信には対応していません。
 音声の作成や複製は Google AI Studio または Gemini Voices API で行います。
 
+### ブラウザ内で音声を合成するエンジンの選び方
+
+mame-tts と awa-tts は呼び出し元のスレッドで音声を合成します。ブラウザのメインスレッドで長文をまとめて合成すると、画面が一時的に固まることがあります。1 文ずつ送ってください。
+
+いずれもブラウザと Node.js で動き、API キーは不要です。1 回の合成で 24 kHz モノラルの WAV を返します。絵文字だけの入力は無音で終了します。感情指定、ストリーミング出力、話者一覧 API には対応していません。初回の取得量は既定モデルの圧縮前の目安です。mame と awa は実行コードを含みます。
+
+| エンジン | 初回の取得量 | 話者・モデル | 言語 | 調整できる項目 | 用途 |
+| --- | --- | --- | --- | --- | --- |
+| chibi-tts | 約 10 MB | yamato、mio | 日本語 | 話速、モデル、配信元 | モデルを選んで日本語で会話する |
+| [mame-tts](https://github.com/shunmoridev/mame-tts/tree/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8) | 約 634 KB | yamato、mio、heart、michael | 日本語・英語 | 話速、音高、抑揚 | 日英を切り替える、声の高さを変える |
+| [awa-tts](https://github.com/sizumita/awa-tts/tree/cb7086c5cc52079a0382aaed4d91ced353202828/web) | 約 72 KB | 2kb、754b、500b | 日本語 | 音声モデル、配信元 | 通信量を抑えて短いかな文を読む |
+
+### mame-tts
+
+ここで使う [shunmoridev/mame-tts](https://github.com/shunmoridev/mame-tts/tree/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8) は、Kizuna Intelligence の MameTTS とは別のプロジェクトです。アプリに次の固定版をインストールし、読み込み関数を渡します。モデルはランタイムに付属しています。Node.js では 20.12 以降を使ってください。
+
+```bash
+npm install @aituber-onair/voice https://codeload.github.com/shunmoridev/mame-tts/tar.gz/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8
+```
+
+```ts
+import { VoiceEngineAdapter } from '@aituber-onair/voice';
+
+const voice = new VoiceEngineAdapter({
+  engineType: 'mameTts',
+  speaker: 'yamato',
+  mameTtsLoader: () => import('mame-tts'),
+  mameTtsSpeed: 1.1,
+  mameTtsPitch: -2,
+  mameTtsIntonation: 1,
+});
+
+await voice.speak({ text: 'こんにちは、今日はいい天気ですね。' });
+```
+
+- `MAME_TTS_VOICES` のうち、日本語向けは `yamato` と `mio`、英語向けは `heart` と `michael` です。未登録の話者名は `yamato` に戻ります。
+- 話速は 0.25〜4 倍（既定は 1 倍）です。音高は 0 半音を基準に、このアダプターでは上下 12 半音（1 オクターブ）まで調整できます。抑揚は 0 以上の倍率で、既定は 1、0 で平坦になります。
+- ランタイムやモデルを再配布するときは、配布元の [NOTICE](https://github.com/shunmoridev/mame-tts/blob/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8/NOTICE)、[LICENSES](https://github.com/shunmoridev/mame-tts/tree/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8/LICENSES)、[LICENSE](https://github.com/shunmoridev/mame-tts/blob/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8/LICENSE) を残してください。
+
+### awa-tts
+
+[awa-tts](https://github.com/sizumita/awa-tts/tree/cb7086c5cc52079a0382aaed4d91ced353202828/web) は小ささを優先しており、**漢字の読み間違いが多い**ため、ひらがなでの入力をおすすめします。ひらがなでも発音が不明瞭なことがあります。配信前に試聴してください。話速は変更できません。`AWA_TTS_VOICES` に音声モデルが 3 つあります。話者名が空文字列または未登録の名前なら `2kb` を使います。
+
+```ts
+import { VoiceEngineAdapter } from '@aituber-onair/voice';
+
+const voice = new VoiceEngineAdapter({
+  engineType: 'awaTts',
+  speaker: '2kb',
+});
+
+await voice.speak({ text: 'こんにちは、きょうはいいてんきですね。' });
+```
+
+初回に jsDelivr の固定 URL（`AWA_TTS_BASE_URL`）から、2 つの WASM、約 6 KB の読み変換モデル、選んだ音声モデルを取得します。読み上げる文章は外部へ送信しません。自分で配信する場合は、[配布元の web ディレクトリ](https://github.com/sizumita/awa-tts/tree/cb7086c5cc52079a0382aaed4d91ced353202828/web) と同じ構成で `awa_g2p.wasm`、`awa_tts.wasm`、`models/awa-g2p.ag2u`、使う `models/awa-voice-*` を配置し、信頼できる配信先の URL を `awaTtsBaseUrl` に指定します。Node.js では絶対 URL を使ってください。
+
 ### chibi-tts
 [chibi-tts](https://github.com/simulacra-inc/chibi-tts) は、WebAssembly を使って
 ブラウザの中で動く小さな日本語の音声合成モデルです。サーバーも API キーも不要で、
@@ -1128,6 +1184,10 @@ const voiceService = new VoiceService({
   - 音声: `minimaxVoiceSettings` または `minimaxSpeed`, `minimaxVolume`, `minimaxPitch`
   - オーディオ: `minimaxAudioSettings` または `minimaxSampleRate`, `minimaxBitrate`, `minimaxAudioFormat`, `minimaxAudioChannel`
 
+- **mame-tts**
+  - `speaker`, `mameTtsLoader`, `mameTtsSpeed`, `mameTtsPitch`, `mameTtsIntonation`
+- **awa-tts**
+  - `speaker`, `awaTtsBaseUrl`
 - **chibi-tts**
   - ランタイム: `chibiTtsLoader`（必須）
   - 識別子・モデル: `speaker`, `chibiTtsModel`, `chibiTtsBaseUrl`

@@ -153,8 +153,10 @@ voice list from the speech settings.
 Fish Audio includes `s3-pro`, `drama-3`, and `drama-3-preview` for one-shot,
 single-speaker speech. The preview may change; `s2-pro` remains the default.
 
-chibi-tts is excluded because this example does not install its optional
-`chibi-runtime` package. Browser-only PiperPlus and Web Speech are excluded.
+This example excludes chibi-tts and mame-tts because it does not install
+their optional runtimes. It also excludes awa-tts because the admin has no
+settings for its WASM assets or voice models. Browser-only PiperPlus and
+Web Speech are excluded.
 The `none` engine is also excluded because it intentionally returns no audio.
 OpenRouter's model-scoped voice selection and Deepgram Flux's provider settings
 are not implemented in this admin example, so those engines are excluded here

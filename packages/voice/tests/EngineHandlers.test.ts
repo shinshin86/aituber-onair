@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { aivisCloudEngineHandler } from '../src/services/internal/engineHandlers/aivisCloud';
 import { aivisSpeechEngineHandler } from '../src/services/internal/engineHandlers/aivisSpeech';
 import { aniwaffleEngineHandler } from '../src/services/internal/engineHandlers/aniwaffle';
+import { awaTtsEngineHandler } from '../src/services/internal/engineHandlers/awaTts';
+import { mameTtsEngineHandler } from '../src/services/internal/engineHandlers/mameTts';
 import { chibiTtsEngineHandler } from '../src/services/internal/engineHandlers/chibiTts';
 import { geminiTtsEngineHandler } from '../src/services/internal/engineHandlers/geminiTts';
 import { gradiumEngineHandler } from '../src/services/internal/engineHandlers/gradium';
@@ -14,6 +16,7 @@ import { voicePeakEngineHandler } from '../src/services/internal/engineHandlers/
 import { voiceVoxEngineHandler } from '../src/services/internal/engineHandlers/voicevox';
 import { xaiEngineHandler } from '../src/services/internal/engineHandlers/xai';
 
+const mameTtsLoader = vi.fn();
 const chibiTtsLoader = vi.fn();
 
 type HandlerCase = {
@@ -25,6 +28,37 @@ type HandlerCase = {
 };
 
 const cases: HandlerCase[] = [
+  {
+    name: 'awaTts',
+    handler: awaTtsEngineHandler,
+    options: { engineType: 'awaTts', speaker: '2kb', awaTtsBaseUrl: '/awa' },
+    allowedUpdateKeys: ['awaTtsBaseUrl'],
+    expectedCalls: { setBaseUrl: ['/awa'] },
+  },
+  {
+    name: 'mameTts',
+    handler: mameTtsEngineHandler,
+    options: {
+      engineType: 'mameTts',
+      speaker: 'mio',
+      mameTtsLoader,
+      mameTtsSpeed: 1.2,
+      mameTtsPitch: 3,
+      mameTtsIntonation: 0,
+    },
+    allowedUpdateKeys: [
+      'mameTtsLoader',
+      'mameTtsSpeed',
+      'mameTtsPitch',
+      'mameTtsIntonation',
+    ],
+    expectedCalls: {
+      setLoader: [mameTtsLoader],
+      setSpeed: [1.2],
+      setPitch: [3],
+      setIntonation: [0],
+    },
+  },
   {
     name: 'voicevox',
     handler: voiceVoxEngineHandler,

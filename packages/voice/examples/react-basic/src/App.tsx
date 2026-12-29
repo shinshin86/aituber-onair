@@ -330,6 +330,9 @@ function App() {
     useState<OutputStereoOption>('default');
   const [piperPlusSpeed, setPiperPlusSpeed] = useState('');
   const [piperPlusNoiseScale, setPiperPlusNoiseScale] = useState('');
+  const [mameTtsSpeed, setMameTtsSpeed] = useState('');
+  const [mameTtsPitch, setMameTtsPitch] = useState('');
+  const [mameTtsIntonation, setMameTtsIntonation] = useState('');
   const [chibiTtsSpeed, setChibiTtsSpeed] = useState('');
   const [text, setText] = useState(DEFAULT_DEMO_TEXT);
   const [status, setStatus] = useState(
@@ -601,7 +604,9 @@ function App() {
           ? 'Switched to webSpeech. Browser SpeechSynthesis will play audio directly.'
           : engine === 'chibiTts'
             ? 'Switched to chibiTts. The first use downloads about 10 MB of model files.'
-            : `Switched to ${engine}. Default URL: ${defaults.apiUrl}`,
+            : engine === 'mameTts' || engine === 'awaTts'
+              ? `Switched to ${engine}. Speech is generated in this browser.`
+              : `Switched to ${engine}. Default URL: ${defaults.apiUrl}`,
     );
     setStatusType('success');
   }, [engine]);
@@ -1478,6 +1483,12 @@ function App() {
         if (!Number.isNaN(parsedNoiseScale)) {
           options.piperPlusNoiseScale = parsedNoiseScale;
         }
+      } else if (engine === 'mameTts') {
+        options.mameTtsLoader = () => import('mame-tts');
+        if (mameTtsSpeed) options.mameTtsSpeed = Number(mameTtsSpeed);
+        if (mameTtsPitch) options.mameTtsPitch = Number(mameTtsPitch);
+        if (mameTtsIntonation)
+          options.mameTtsIntonation = Number(mameTtsIntonation);
       } else if (engine === 'chibiTts') {
         options.chibiTtsLoader = loadChibiTts;
 
@@ -2098,6 +2109,14 @@ function App() {
                   noiseScale: {
                     value: piperPlusNoiseScale,
                     onChange: setPiperPlusNoiseScale,
+                  },
+                }}
+                mameTts={{
+                  speed: { value: mameTtsSpeed, onChange: setMameTtsSpeed },
+                  pitch: { value: mameTtsPitch, onChange: setMameTtsPitch },
+                  intonation: {
+                    value: mameTtsIntonation,
+                    onChange: setMameTtsIntonation,
                   },
                 }}
                 chibiTts={{

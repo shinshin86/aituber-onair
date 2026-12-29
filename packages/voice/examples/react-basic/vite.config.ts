@@ -16,9 +16,9 @@ const deepgramProxy = {
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
-  // Pre-bundling would break the .wasm URLs that chibi-runtime resolves.
+  // Keep runtime-relative WASM and model URLs intact during development.
   optimizeDeps: {
-    exclude: ['chibi-runtime'],
+    exclude: ['chibi-runtime', 'mame-tts'],
   },
   server: {
     proxy: {

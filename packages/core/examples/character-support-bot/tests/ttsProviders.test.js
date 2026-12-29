@@ -91,6 +91,8 @@ describe('character support TTS providers', () => {
     expect([...EXCLUDED_SERVER_TTS_ENGINES.keys()]).toEqual([
       'openRouter',
       'deepgram',
+      'mameTts',
+      'awaTts',
       'chibiTts',
       'piperPlus',
       'webSpeech',
@@ -105,6 +107,14 @@ describe('character support TTS providers', () => {
         expect.objectContaining({
           provider: 'deepgram',
           reason: expect.stringContaining('provider settings'),
+        }),
+        expect.objectContaining({
+          provider: 'mameTts',
+          reason: expect.stringContaining('loader'),
+        }),
+        expect.objectContaining({
+          provider: 'awaTts',
+          reason: expect.stringContaining('WASM'),
         }),
         expect.objectContaining({
           provider: 'chibiTts',

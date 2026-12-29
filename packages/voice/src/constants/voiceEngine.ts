@@ -50,3 +50,7 @@ export const AIVIS_CLOUD_AIVM_MODELS_SEARCH_API_URL =
 // Gemini TTS API endpoint
 export const GEMINI_TTS_API_URL =
   'https://generativelanguage.googleapis.com/v1beta';
+
+/** Pinned jsDelivr directory for the awa-tts WASM files and models. */
+export const AWA_TTS_BASE_URL =
+  'https://cdn.jsdelivr.net/gh/sizumita/awa-tts@cb7086c5cc52079a0382aaed4d91ced353202828/web/';
