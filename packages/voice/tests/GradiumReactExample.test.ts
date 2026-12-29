@@ -13,9 +13,12 @@ import {
 } from 'vitest';
 import { AudioPlayerFactory } from '../src/services/audio/AudioPlayerFactory';
 
-// chibi-runtime is a dependency of the example, not of this package.
+// These runtimes are dependencies of the example, not of this package.
 vi.mock('../examples/react-basic/src/lib/chibiTts', () => ({
   loadChibiTts: vi.fn(),
+}));
+vi.mock('../examples/react-basic/src/lib/mameTts', () => ({
+  loadMameTts: vi.fn(),
 }));
 vi.mock('../examples/react-basic/src/hooks/usePiperPlusStatus', () => ({
   usePiperPlusStatus: () => ({ available: false, loading: false, error: null }),

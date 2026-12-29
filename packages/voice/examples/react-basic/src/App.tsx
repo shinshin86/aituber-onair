@@ -67,6 +67,7 @@ import {
 } from './constants';
 import { usePiperPlusStatus } from './hooks/usePiperPlusStatus';
 import { loadChibiTts } from './lib/chibiTts';
+import { loadMameTts } from './lib/mameTts';
 
 const createInitialVoicepeakEmotionWeights = (): Record<
   (typeof VOICEPEAK_WEIGHT_KEYS)[number],
@@ -1484,7 +1485,7 @@ function App() {
           options.piperPlusNoiseScale = parsedNoiseScale;
         }
       } else if (engine === 'mameTts') {
-        options.mameTtsLoader = () => import('mame-tts');
+        options.mameTtsLoader = loadMameTts;
         if (mameTtsSpeed) options.mameTtsSpeed = Number(mameTtsSpeed);
         if (mameTtsPitch) options.mameTtsPitch = Number(mameTtsPitch);
         if (mameTtsIntonation)
