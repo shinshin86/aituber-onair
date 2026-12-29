@@ -838,6 +838,7 @@ await voice.speak({ text: 'こんにちは、今日はいい天気ですね。' 
 
 - `MAME_TTS_VOICES` のうち、日本語向けは `yamato` と `mio`、英語向けは `heart` と `michael` です。未登録の話者名は `yamato` に戻ります。
 - 話速は 0.25〜4 倍（既定は 1 倍）です。音高は 0 半音を基準に、このアダプターでは上下 12 半音（1 オクターブ）まで調整できます。抑揚は 0 以上の倍率で、既定は 1、0 で平坦になります。
+- Vite では `optimizeDeps: { exclude: ['mame-tts'] }` を設定してください。設定しないと、開発サーバーがモデルを見つけられません。
 - ランタイムやモデルを再配布するときは、配布元の [NOTICE](https://github.com/shunmoridev/mame-tts/blob/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8/NOTICE)、[LICENSES](https://github.com/shunmoridev/mame-tts/tree/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8/LICENSES)、[LICENSE](https://github.com/shunmoridev/mame-tts/blob/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8/LICENSE) を残してください。
 
 ### awa-tts
@@ -855,7 +856,7 @@ const voice = new VoiceEngineAdapter({
 await voice.speak({ text: 'こんにちは、きょうはいいてんきですね。' });
 ```
 
-初回に jsDelivr の固定 URL（`AWA_TTS_BASE_URL`）から、2 つの WASM、約 6 KB の読み変換モデル、選んだ音声モデルを取得します。読み上げる文章は外部へ送信しません。自分で配信する場合は、[配布元の web ディレクトリ](https://github.com/sizumita/awa-tts/tree/cb7086c5cc52079a0382aaed4d91ced353202828/web) と同じ構成で `awa_g2p.wasm`、`awa_tts.wasm`、`models/awa-g2p.ag2u`、使う `models/awa-voice-*` を配置し、信頼できる配信先の URL を `awaTtsBaseUrl` に指定します。Node.js では絶対 URL を使ってください。
+初回に jsDelivr の固定 URL（`AWA_TTS_BASE_URL`）から、2 つの WASM、約 6 KB の読み変換モデル、選んだ音声モデルを取得します。読み上げる文章は外部へ送信しません。自分で配信する場合は、[配布元の web ディレクトリ](https://github.com/sizumita/awa-tts/tree/cb7086c5cc52079a0382aaed4d91ced353202828/web) と同じ構成で `awa_g2p.wasm`、`awa_tts.wasm`、`models/awa-g2p.ag2u`、使う `models/awa-voice-*` を配置し、信頼できる配信先の URL を `awaTtsBaseUrl` に指定します。URL はクエリ文字列のないフォルダーの URL とし、Node.js では絶対 URL を使ってください。awa-tts のライセンスは Apache-2.0 です。ファイルを再配布するときは [LICENSE](https://github.com/sizumita/awa-tts/blob/cb7086c5cc52079a0382aaed4d91ced353202828/LICENSE) を添えてください。
 
 ### chibi-tts
 [chibi-tts](https://github.com/simulacra-inc/chibi-tts) は、WebAssembly を使って

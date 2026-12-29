@@ -856,6 +856,7 @@ await voice.speak({ text: 'こんにちは、今日はいい天気ですね。' 
 
 - `MAME_TTS_VOICES` lists `yamato` and `mio` for Japanese and `heart` and `michael` for English. An unknown name selects `yamato`.
 - Speed defaults to 1 and is limited to 0.25–4. Pitch defaults to 0 semitones. This adapter limits the shift to ±12 semitones (one octave). Intonation defaults to 1 and accepts non-negative multipliers, with 0 for a flat delivery.
+- With Vite, add `optimizeDeps: { exclude: ['mame-tts'] }` so that the dev server can find the model files.
 - When redistributing the runtime or its assets, keep its [NOTICE](https://github.com/shunmoridev/mame-tts/blob/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8/NOTICE), [LICENSES](https://github.com/shunmoridev/mame-tts/tree/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8/LICENSES) and [LICENSE](https://github.com/shunmoridev/mame-tts/blob/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8/LICENSE).
 
 ### awa-tts
@@ -873,7 +874,7 @@ const voice = new VoiceEngineAdapter({
 await voice.speak({ text: 'こんにちは、きょうはいいてんきですね。' });
 ```
 
-The first call fetches two WASM modules, the 6 KB reading model and the selected voice model from the pinned jsDelivr URL (`AWA_TTS_BASE_URL`). Only files are downloaded. The engine never sends your text to the file host. To self-host, set `awaTtsBaseUrl` to a trusted URL with the same [web directory layout](https://github.com/sizumita/awa-tts/tree/cb7086c5cc52079a0382aaed4d91ced353202828/web), including `awa_g2p.wasm`, `awa_tts.wasm`, `models/awa-g2p.ag2u` and the selected `models/awa-voice-*` files. Use an absolute URL in Node.js.
+The first call fetches two WASM modules, the 6 KB reading model and the selected voice model from the pinned jsDelivr URL (`AWA_TTS_BASE_URL`). Only files are downloaded. The engine never sends your text to the file host. To self-host, set `awaTtsBaseUrl` to a trusted URL with the same [web directory layout](https://github.com/sizumita/awa-tts/tree/cb7086c5cc52079a0382aaed4d91ced353202828/web), including `awa_g2p.wasm`, `awa_tts.wasm`, `models/awa-g2p.ag2u` and the selected `models/awa-voice-*` files. Use a plain folder URL without a query string, and an absolute URL in Node.js. awa-tts is licensed under Apache-2.0, so include its [LICENSE](https://github.com/sizumita/awa-tts/blob/cb7086c5cc52079a0382aaed4d91ced353202828/LICENSE) when you redistribute the files.
 
 ### chibi-tts
 [chibi-tts](https://github.com/simulacra-inc/chibi-tts) is a small Japanese
