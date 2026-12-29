@@ -245,6 +245,12 @@ export interface MameTtsConfigurableEngine extends VoiceEngine {
   setPitch?(value?: number): void;
   setIntonation?(value?: number): void;
 }
+export interface TsubuTtsConfigurableEngine extends VoiceEngine {
+  setReaderBaseUrl?(url: string): void;
+  setSpeed?(speed: number): void;
+  setPitch?(pitch: number): void;
+}
+
 export interface AwaTtsConfigurableEngine extends VoiceEngine {
   setBaseUrl?(value?: string): void;
 }

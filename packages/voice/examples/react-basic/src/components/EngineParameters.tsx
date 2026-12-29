@@ -232,6 +232,7 @@ interface EngineParametersProps {
     speed: StringField;
     noiseScale: StringField;
   };
+  tsubuTts: { speed: StringField; pitch: StringField };
   mameTts: { speed: StringField; pitch: StringField; intonation: StringField };
   chibiTts: {
     speed: StringField;
@@ -258,6 +259,7 @@ export function EngineParameters({
   aivisSpeech,
   minimax,
   piperPlus,
+  tsubuTts,
   mameTts,
   chibiTts,
 }: EngineParametersProps) {
@@ -2130,6 +2132,31 @@ export function EngineParameters({
             </p>
           </CollapsibleCard>
         </>
+      )}
+
+      {engine === 'tsubuTts' && (
+        <CollapsibleCard
+          className="parameter-card"
+          title="tsubu-tts パラメータ"
+          description="ささやき声の話速と高さを調整できます。"
+        >
+          <div className="parameter-section">
+            <NumberSliderField
+              id="tsubuTtsSpeed"
+              label="Speed (0.6 - 1.6)"
+              value={tsubuTts.speed.value}
+              onChange={tsubuTts.speed.onChange}
+              config={SLIDER_CONFIG.tsubuTtsSpeed}
+            />
+            <NumberSliderField
+              id="tsubuTtsPitch"
+              label="Pitch (semitones)"
+              value={tsubuTts.pitch.value}
+              onChange={tsubuTts.pitch.onChange}
+              config={SLIDER_CONFIG.tsubuTtsPitch}
+            />
+          </div>
+        </CollapsibleCard>
       )}
 
       {engine === 'mameTts' && (

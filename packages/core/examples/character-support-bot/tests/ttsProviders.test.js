@@ -92,6 +92,7 @@ describe('character support TTS providers', () => {
       'openRouter',
       'deepgram',
       'mameTts',
+      'tsubuTts',
       'awaTts',
       'chibiTts',
       'piperPlus',
@@ -111,6 +112,10 @@ describe('character support TTS providers', () => {
         expect.objectContaining({
           provider: 'mameTts',
           reason: expect.stringContaining('loader'),
+        }),
+        expect.objectContaining({
+          provider: 'tsubuTts',
+          reason: expect.stringContaining('WASM'),
         }),
         expect.objectContaining({
           provider: 'awaTts',

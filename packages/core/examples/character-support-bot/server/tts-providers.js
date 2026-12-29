@@ -279,6 +279,10 @@ export const EXCLUDED_SERVER_TTS_ENGINES = new Map([
     'This example does not install mame-tts or supply its loader.',
   ],
   [
+    'tsubuTts',
+    'This admin example does not configure the tsubu-tts WASM reader.',
+  ],
+  [
     'awaTts',
     'This admin example does not configure the awa-tts WASM assets or voice models.',
   ],

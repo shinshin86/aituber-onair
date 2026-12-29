@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import {
+  TSUBU_TTS_VOICES,
   AWA_TTS_VOICES,
   MAME_TTS_VOICES,
   CHIBI_TTS_VOICES,
@@ -176,10 +177,16 @@ export function EngineSelector({
       );
     }
 
-    if (engine === 'chibiTts' || engine === 'mameTts' || engine === 'awaTts') {
+    if (
+      engine === 'chibiTts' ||
+      engine === 'mameTts' ||
+      engine === 'awaTts' ||
+      engine === 'tsubuTts'
+    ) {
       const voices = {
         chibiTts: CHIBI_TTS_VOICES,
         mameTts: MAME_TTS_VOICES,
+        tsubuTts: TSUBU_TTS_VOICES,
         awaTts: AWA_TTS_VOICES,
       }[engine];
       return (
@@ -199,9 +206,11 @@ export function EngineSelector({
           <p className="helper-text">
             {engine === 'mameTts'
               ? 'Japanese: yamato, mio. English: heart, michael. Models load from this app.'
-              : engine === 'awaTts'
-                ? 'Japanese only. Use hiragana to avoid frequent kanji misreadings. WASM and models load from jsDelivr.'
-                : 'Japanese speech generated in this browser, with no server or API key. The first use downloads about 10 MB of model files from Hugging Face and keeps them in the browser cache.'}
+              : engine === 'tsubuTts'
+                ? 'Japanese whisper effect. Try hiragana and check the pronunciation. The reader loads from jsDelivr.'
+                : engine === 'awaTts'
+                  ? 'Japanese only. Use hiragana to avoid frequent kanji misreadings. WASM and models load from jsDelivr.'
+                  : 'Japanese speech generated in this browser, with no server or API key. The first use downloads about 10 MB of model files from Hugging Face and keeps them in the browser cache.'}
           </p>
         </div>
       );
@@ -792,6 +801,7 @@ export function EngineSelector({
           <option value="openaiCompatible">OpenAI-Compatible TTS</option>
           <option value="piperPlus">Piper Plus (Browser WASM)</option>
           <option value="mameTts">mame-tts (Browser)</option>
+          <option value="tsubuTts">tsubu-tts (Japanese whisper)</option>
           <option value="awaTts">awa-tts (Browser WASM)</option>
           <option value="chibiTts">chibi-tts (Browser WASM)</option>
           <option value="webSpeech">Web Speech API (Browser)</option>

@@ -21,5 +21,6 @@ export type VoiceEngineType =
   | 'chibiTts'
   | 'mameTts'
   | 'awaTts'
+  | 'tsubuTts'
   | 'webSpeech'
   | 'none';

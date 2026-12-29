@@ -331,7 +331,9 @@ function App() {
     useState<OutputStereoOption>('default');
   const [piperPlusSpeed, setPiperPlusSpeed] = useState('');
   const [piperPlusNoiseScale, setPiperPlusNoiseScale] = useState('');
+  const [tsubuTtsSpeed, setTsubuTtsSpeed] = useState('');
   const [mameTtsSpeed, setMameTtsSpeed] = useState('');
+  const [tsubuTtsPitch, setTsubuTtsPitch] = useState('');
   const [mameTtsPitch, setMameTtsPitch] = useState('');
   const [mameTtsIntonation, setMameTtsIntonation] = useState('');
   const [chibiTtsSpeed, setChibiTtsSpeed] = useState('');
@@ -605,7 +607,9 @@ function App() {
           ? 'Switched to webSpeech. Browser SpeechSynthesis will play audio directly.'
           : engine === 'chibiTts'
             ? 'Switched to chibiTts. The first use downloads about 10 MB of model files.'
-            : engine === 'mameTts' || engine === 'awaTts'
+            : engine === 'mameTts' ||
+                engine === 'awaTts' ||
+                engine === 'tsubuTts'
               ? `Switched to ${engine}. Speech is generated in this browser.`
               : `Switched to ${engine}. Default URL: ${defaults.apiUrl}`,
     );
@@ -1484,6 +1488,9 @@ function App() {
         if (!Number.isNaN(parsedNoiseScale)) {
           options.piperPlusNoiseScale = parsedNoiseScale;
         }
+      } else if (engine === 'tsubuTts') {
+        if (tsubuTtsSpeed) options.tsubuTtsSpeed = Number(tsubuTtsSpeed);
+        if (tsubuTtsPitch) options.tsubuTtsPitch = Number(tsubuTtsPitch);
       } else if (engine === 'mameTts') {
         options.mameTtsLoader = loadMameTts;
         if (mameTtsSpeed) options.mameTtsSpeed = Number(mameTtsSpeed);
@@ -2111,6 +2118,10 @@ function App() {
                     value: piperPlusNoiseScale,
                     onChange: setPiperPlusNoiseScale,
                   },
+                }}
+                tsubuTts={{
+                  speed: { value: tsubuTtsSpeed, onChange: setTsubuTtsSpeed },
+                  pitch: { value: tsubuTtsPitch, onChange: setTsubuTtsPitch },
                 }}
                 mameTts={{
                   speed: { value: mameTtsSpeed, onChange: setMameTtsSpeed },

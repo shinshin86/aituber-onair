@@ -84,6 +84,7 @@ export {
   type MameTtsLoader,
 } from './MameTtsEngine.js';
 export { AwaTtsEngine, AWA_TTS_VOICES } from './AwaTtsEngine.js';
+export { TsubuTtsEngine, TSUBU_TTS_VOICES } from './TsubuTtsEngine.js';
 export {
   WebSpeechEngine,
   getWebSpeechVoiceList,

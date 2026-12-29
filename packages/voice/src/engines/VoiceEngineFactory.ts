@@ -3,6 +3,7 @@ import { AivisCloudEngine } from './AivisCloudEngine.js';
 import { AivisSpeechEngine } from './AivisSpeechEngine.js';
 import { CartesiaEngine } from './CartesiaEngine.js';
 import { AwaTtsEngine } from './AwaTtsEngine.js';
+import { TsubuTtsEngine } from './TsubuTtsEngine.js';
 import { MameTtsEngine } from './MameTtsEngine.js';
 import { ChibiTtsEngine } from './ChibiTtsEngine.js';
 import { DeepgramEngine } from './DeepgramEngine.js';
@@ -48,6 +49,7 @@ const ENGINE_CONSTRUCTORS = {
   chibiTts: ChibiTtsEngine,
   mameTts: MameTtsEngine,
   awaTts: AwaTtsEngine,
+  tsubuTts: TsubuTtsEngine,
   webSpeech: WebSpeechEngine,
   none: NoneEngine,
 } as const satisfies Record<VoiceEngineType, new () => VoiceEngine>;
