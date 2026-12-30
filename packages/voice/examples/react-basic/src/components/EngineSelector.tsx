@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import {
   TSUBU_TTS_VOICES,
   AWA_TTS_VOICES,
+  KOME_TTS_VOICES,
   MAME_TTS_VOICES,
   CHIBI_TTS_VOICES,
   type OpenRouterTtsModel,
@@ -179,12 +180,14 @@ export function EngineSelector({
 
     if (
       engine === 'chibiTts' ||
+      engine === 'komeTts' ||
       engine === 'mameTts' ||
       engine === 'awaTts' ||
       engine === 'tsubuTts'
     ) {
       const voices = {
         chibiTts: CHIBI_TTS_VOICES,
+        komeTts: KOME_TTS_VOICES,
         mameTts: MAME_TTS_VOICES,
         tsubuTts: TSUBU_TTS_VOICES,
         awaTts: AWA_TTS_VOICES,
@@ -204,13 +207,15 @@ export function EngineSelector({
             ))}
           </select>
           <p className="helper-text">
-            {engine === 'mameTts'
-              ? 'Japanese: yamato, mio. English: heart, michael. Models load from this app.'
-              : engine === 'tsubuTts'
-                ? 'Japanese whisper effect. Try hiragana and check the pronunciation. The reader loads from jsDelivr.'
-                : engine === 'awaTts'
-                  ? 'Japanese only. Use hiragana to avoid frequent kanji misreadings. WASM and models load from jsDelivr.'
-                  : 'Japanese speech generated in this browser, with no server or API key. The first use downloads about 10 MB of model files from Hugging Face and keeps them in the browser cache.'}
+            {engine === 'komeTts'
+              ? 'Japanese speech. Speak runs third-party JavaScript from jsDelivr in this page. Requires WebAssembly SIMD.'
+              : engine === 'mameTts'
+                ? 'Japanese: yamato, mio. English: heart, michael. Models load from this app.'
+                : engine === 'tsubuTts'
+                  ? 'Japanese whisper effect. Try hiragana and check the pronunciation. The reader loads from jsDelivr.'
+                  : engine === 'awaTts'
+                    ? 'Japanese only. Use hiragana to avoid frequent kanji misreadings. WASM and models load from jsDelivr.'
+                    : 'Japanese speech generated in this browser, with no server or API key. The first use downloads about 10 MB of model files from Hugging Face and keeps them in the browser cache.'}
           </p>
         </div>
       );
@@ -800,6 +805,7 @@ export function EngineSelector({
           <option value="aniwaffle">Aniwaffle</option>
           <option value="openaiCompatible">OpenAI-Compatible TTS</option>
           <option value="piperPlus">Piper Plus (Browser WASM)</option>
+          <option value="komeTts">kome-tts (Browser)</option>
           <option value="mameTts">mame-tts (Browser)</option>
           <option value="tsubuTts">tsubu-tts (Japanese whisper)</option>
           <option value="awaTts">awa-tts (Browser WASM)</option>

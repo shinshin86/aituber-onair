@@ -1,4 +1,5 @@
 import type { VoiceEngine } from '../../../engines/VoiceEngine.js';
+import type { KomeTtsLoader } from '../../../engines/KomeTtsEngine.js';
 import type { MameTtsLoader } from '../../../engines/MameTtsEngine.js';
 import type { ChibiTtsLoader } from '../../../engines/ChibiTtsEngine.js';
 import type { PiperPlusAssets } from '../../../engines/PiperPlusEngine.js';
@@ -237,6 +238,11 @@ export interface PiperPlusConfigurableEngine extends VoiceEngine {
   setAssets?(assets: PiperPlusAssets): void;
   setSpeed?(value?: number): void;
   setNoiseScale?(value?: number): void;
+}
+
+export interface KomeTtsConfigurableEngine extends VoiceEngine {
+  setLoader?(value?: KomeTtsLoader): void;
+  setSpeed?(value: number): void;
 }
 
 export interface MameTtsConfigurableEngine extends VoiceEngine {

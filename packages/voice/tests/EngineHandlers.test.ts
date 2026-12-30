@@ -4,6 +4,7 @@ import { aivisSpeechEngineHandler } from '../src/services/internal/engineHandler
 import { aniwaffleEngineHandler } from '../src/services/internal/engineHandlers/aniwaffle';
 import { awaTtsEngineHandler } from '../src/services/internal/engineHandlers/awaTts';
 import { tsubuTtsEngineHandler } from '../src/services/internal/engineHandlers/tsubuTts';
+import { komeTtsEngineHandler } from '../src/services/internal/engineHandlers/komeTts';
 import { mameTtsEngineHandler } from '../src/services/internal/engineHandlers/mameTts';
 import { chibiTtsEngineHandler } from '../src/services/internal/engineHandlers/chibiTts';
 import { geminiTtsEngineHandler } from '../src/services/internal/engineHandlers/geminiTts';
@@ -17,6 +18,7 @@ import { voicePeakEngineHandler } from '../src/services/internal/engineHandlers/
 import { voiceVoxEngineHandler } from '../src/services/internal/engineHandlers/voicevox';
 import { xaiEngineHandler } from '../src/services/internal/engineHandlers/xai';
 
+const komeTtsLoader = vi.fn();
 const mameTtsLoader = vi.fn();
 const chibiTtsLoader = vi.fn();
 
@@ -29,6 +31,18 @@ type HandlerCase = {
 };
 
 const cases: HandlerCase[] = [
+  {
+    name: 'komeTts',
+    handler: komeTtsEngineHandler,
+    options: {
+      engineType: 'komeTts',
+      speaker: 'voice-16kb',
+      komeTtsLoader,
+      komeTtsSpeed: 1.25,
+    },
+    allowedUpdateKeys: ['komeTtsLoader', 'komeTtsSpeed'],
+    expectedCalls: { setLoader: [komeTtsLoader], setSpeed: [1.25] },
+  },
   {
     name: 'tsubuTts',
     handler: tsubuTtsEngineHandler,

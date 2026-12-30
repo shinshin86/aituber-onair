@@ -275,6 +275,10 @@ export const EXCLUDED_SERVER_TTS_ENGINES = new Map([
     'This admin example does not yet provide Deepgram Flux catalog and provider settings.',
   ],
   [
+    'komeTts',
+    'This example does not supply a loader for the standalone kome-tts module.',
+  ],
+  [
     'mameTts',
     'This example does not install mame-tts or supply its loader.',
   ],

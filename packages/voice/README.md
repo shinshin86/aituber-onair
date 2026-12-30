@@ -61,7 +61,7 @@ pnpm install @aituber-onair/voice
 - **Multiple TTS Engine Support**  
   Compatible with VOICEVOX, VoicePeak, OpenAI TTS, OpenRouter TTS (explicit opt-in), xAI TTS, Unreal Speech,
   ElevenLabs, Fish Audio, Cartesia, Deepgram Flux, Inworld, Gradium, Aniwaffle, Gemini TTS, MiniMax,
-  AivisSpeech, Aivis Cloud, chibi-tts, mame-tts, awa-tts, tsubu-tts, Web Speech API, and more
+  AivisSpeech, Aivis Cloud, chibi-tts, mame-tts, kome-tts, awa-tts, tsubu-tts, Web Speech API, and more
 - **Unified Interface**  
   Single API for all supported TTS engines
 - **Emotion-Aware Synthesis**  
@@ -821,14 +821,15 @@ Studio or the Gemini Voices API.
 
 ### Choosing an in-browser speech engine
 
-mame-tts, awa-tts and tsubu-tts synthesize speech on the calling thread. Long passages can temporarily freeze the page if synthesis runs on the main thread. Send one sentence at a time to keep the page responsive.
+mame-tts, kome-tts, awa-tts and tsubu-tts synthesize speech on the calling thread. Long passages can temporarily freeze the page if synthesis runs on the main thread. Send one sentence at a time to keep the page responsive.
 
-These engines synthesize in the browser or Node.js without an API key. Each request returns one 24 kHz mono WAV. Emoji-only input completes silently. None offers emotion control, streaming output or a voice-list API. Download sizes are approximate, before compression, for the default models (including the runtime for mame and awa).
+These engines synthesize in the browser or Node.js without an API key. Each request returns one 24 kHz mono WAV. Emoji-only input completes silently. None offers emotion control, streaming output or a voice-list API. Download sizes are approximate, before compression, for the default models (including the runtime for mame, kome and awa).
 
 | Engine | Initial download | Voices | Languages | Controls | Suggested use |
 | --- | --- | --- | --- | --- | --- |
 | chibi-tts | ~10 MB | yamato, mio | Japanese | Speed, model, model location | Japanese dialogue with a choice of models |
 | [mame-tts](https://github.com/shunmoridev/mame-tts/tree/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8) | ~634 KB | yamato, mio, heart, michael | Japanese, English | Speed, pitch, intonation | Bilingual speech or pitch control |
+| [kome-tts](https://github.com/satoru-net/kome-tts/tree/6025327e574325dda3394d908d334de88925778c/standalone) | ~775 KB | voice-16kb | Japanese | Speed | Japanese dialogue in the kome voice |
 | [awa-tts](https://github.com/sizumita/awa-tts/tree/cb7086c5cc52079a0382aaed4d91ced353202828/web) | ~72 KB | 2kb, 754b, 500b | Japanese | Voice model, asset location | Small downloads for short kana phrases |
 | [tsubu-tts](https://github.com/852wa/tsubu-tts/tree/aff8c6dca8f4094919c431901ad62fe468e97e73) | ~23 KB for the reader | sasayaki | Japanese | Speed, pitch, reader location | Short whispered effects |
 
@@ -859,6 +860,50 @@ await voice.speak({ text: 'こんにちは、今日はいい天気ですね。' 
 - Speed defaults to 1 and is limited to 0.25–4. Pitch defaults to 0 semitones. This adapter limits the shift to ±12 semitones (one octave). Intonation defaults to 1 and accepts non-negative multipliers, with 0 for a flat delivery.
 - With Vite, add `optimizeDeps: { exclude: ['mame-tts'] }` so that the dev server can find the model files.
 - When redistributing the runtime or its assets, keep its [NOTICE](https://github.com/shunmoridev/mame-tts/blob/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8/NOTICE), [LICENSES](https://github.com/shunmoridev/mame-tts/tree/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8/LICENSES) and [LICENSE](https://github.com/shunmoridev/mame-tts/blob/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8/LICENSE).
+
+### kome-tts
+
+Choose [kome-tts](https://github.com/satoru-net/kome-tts/tree/6025327e574325dda3394d908d334de88925778c/standalone) for its distinct Japanese voice. According to the upstream [NOTICE](https://github.com/satoru-net/kome-tts/blob/6025327e574325dda3394d908d334de88925778c/NOTICE), the `voice-16kb` model was trained to imitate chibi-tts's mio. Despite the small voice file, the in-browser edition downloads more than mame-tts because it includes the same reading model along with a WebAssembly engine.
+
+WebAssembly SIMD is required. All speaker names select the same voice. Speed ranges from 0.25 to 4 (default 1). The standalone module has no pitch control. Synthesis blocks the calling thread, so send short sentences.
+
+**Self-hosting is recommended for production.** Review the following seven files (774,945 bytes total) from [standalone](https://github.com/satoru-net/kome-tts/tree/6025327e574325dda3394d908d334de88925778c/standalone) and serve them together. Include `LICENSE` and `NOTICE` from the repository root and `LICENSE-ipadic.txt` from standalone.
+
+`index.js`, `mame-yomi.js`, `matmul.js`, `kome.wasm`, `mame-yomi.lzma`, `voice-16kb.lzma`, `words.lzma`
+
+This example serves the files under `/kome-tts/`. Use an absolute URL, because the Vite dev server rejects imports of `/` paths in the `public` folder. Keep the import comments so Vite and webpack leave the URL intact. Reuse the same loader function to share one initialized model.
+
+```ts
+import { VoiceEngineAdapter } from '@aituber-onair/voice';
+
+const moduleUrl = new URL('/kome-tts/index.js', location.href).href;
+const komeTtsLoader = () =>
+  import(/* @vite-ignore */ /* webpackIgnore: true */ moduleUrl);
+
+const voice = new VoiceEngineAdapter({
+  engineType: 'komeTts',
+  speaker: 'voice-16kb',
+  komeTtsLoader,
+  komeTtsSpeed: 1,
+});
+
+await voice.speak({ text: 'こんにちは。今日はいい天気ですね。' });
+```
+
+**For a trial**, replace the two loader declarations above with the following. This runs third-party JavaScript from jsDelivr in your page, even though the URL pins a specific commit.
+
+```ts
+const moduleUrl =
+  'https://cdn.jsdelivr.net/gh/satoru-net/kome-tts@6025327e574325dda3394d908d334de88925778c/standalone/index.js';
+const komeTtsLoader = () =>
+  import(/* @vite-ignore */ /* webpackIgnore: true */ moduleUrl);
+```
+
+Node.js does not import HTTPS URLs by default. Put the `standalone` folder, including its `package.json`, beside your script and import the file directly.
+
+```js
+const komeTtsLoader = () => import('./standalone/index.js');
+```
 
 ### awa-tts
 
@@ -1228,6 +1273,8 @@ const voiceService = new VoiceService({
   - `speaker`, `mameTtsLoader`, `mameTtsSpeed`, `mameTtsPitch`, `mameTtsIntonation`
 - **tsubu-tts**
   - `speaker`, `tsubuTtsSpeed`, `tsubuTtsPitch`, `tsubuTtsReaderBaseUrl`
+- **kome-tts**
+  - `speaker`, `komeTtsLoader`, `komeTtsSpeed`
 - **awa-tts**
   - `speaker`, `awaTtsBaseUrl`
 - **chibi-tts**

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import * as voicePackage from '../src';
 import type {
   OpenRouterTtsModel,
@@ -11,6 +11,7 @@ import type {
   InworldVoiceServiceOptions,
   PiperPlusAssets,
   PiperPlusVoiceServiceOptions,
+  KomeTtsVoiceServiceOptions,
   MameTtsVoiceServiceOptions,
   TsubuTtsVoiceServiceOptions,
   AwaTtsVoiceServiceOptions,
@@ -122,6 +123,16 @@ describe('Voice Package Exports', () => {
     expect(options.engineType).toBe('piperPlus');
   });
 
+  it('exports the standalone kome-tts engine and loader options', () => {
+    const options: KomeTtsVoiceServiceOptions = {
+      engineType: 'komeTts',
+      speaker: 'voice-16kb',
+      komeTtsLoader: vi.fn(),
+      komeTtsSpeed: 1.25,
+    };
+    expect(voicePackage.KomeTtsEngine).toBeDefined();
+    expect(voicePackage.KOME_TTS_VOICES).toEqual([options.speaker]);
+  });
   it('exposes mame and awa options without installing their runtimes', () => {
     const mame: MameTtsVoiceServiceOptions = {
       engineType: 'mameTts',

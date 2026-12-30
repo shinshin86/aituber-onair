@@ -4,6 +4,7 @@ import { AivisSpeechEngine } from './AivisSpeechEngine.js';
 import { CartesiaEngine } from './CartesiaEngine.js';
 import { AwaTtsEngine } from './AwaTtsEngine.js';
 import { TsubuTtsEngine } from './TsubuTtsEngine.js';
+import { KomeTtsEngine } from './KomeTtsEngine.js';
 import { MameTtsEngine } from './MameTtsEngine.js';
 import { ChibiTtsEngine } from './ChibiTtsEngine.js';
 import { DeepgramEngine } from './DeepgramEngine.js';
@@ -47,6 +48,7 @@ const ENGINE_CONSTRUCTORS = {
   minimax: MinimaxEngine,
   piperPlus: PiperPlusEngine,
   chibiTts: ChibiTtsEngine,
+  komeTts: KomeTtsEngine,
   mameTts: MameTtsEngine,
   awaTts: AwaTtsEngine,
   tsubuTts: TsubuTtsEngine,
