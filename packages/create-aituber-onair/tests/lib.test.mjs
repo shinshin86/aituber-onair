@@ -144,7 +144,7 @@ test('createProject copies live2d template without licensed assets', async () =>
 
   assert.equal(
     packageJson.dependencies['pixi-live2d-display-lipsyncpatch'],
-    'github:shinshin86/pixi-live2d-display-lipsyncpatch#release/v0.5.0-ls-7-noMaskFix',
+    '0.5.0-ls-8',
   );
   assert.equal(packageJson.dependencies['pixi.js'], '^7.4.3');
   assert.deepEqual(modelFiles, ['.gitkeep']);
