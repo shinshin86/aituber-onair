@@ -7,6 +7,15 @@
 - Hide the retiring OpenRouter Ling 3.2 Flash paid ID from new selection in
   the React Basic sample without changing the default or compatibility export.
 
+## 0.27.1
+
+### Patch Changes
+
+- Update to Voice 0.37.0 and re-export its four new engines, `MameTtsEngine`,
+  `KomeTtsEngine`, `AwaTtsEngine`, and `TsubuTtsEngine`, with their voice lists
+  and option types. They generate Japanese speech in the browser with no server
+  or API key.
+
 ## 0.27.0
 
 ### Minor Changes

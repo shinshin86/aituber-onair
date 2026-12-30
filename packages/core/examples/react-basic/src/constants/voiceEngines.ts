@@ -1,3 +1,4 @@
+import { ttsEngines, type RegisteredEngineId } from '../ttsEngines';
 import { AIVIS_SPEECH_API_ENDPOINT } from './speakers/aivisSpeech';
 import { VOICEPEAK_API_ENDPOINT } from './speakers/voicepeak';
 import { VOICEVOX_API_ENDPOINT } from './speakers/voicevox';
@@ -21,7 +22,7 @@ export type VoiceEngineType =
   | 'gradium'
   | 'aniwaffle'
   | 'openRouter'
-  | 'chibiTts'
+  | RegisteredEngineId
   | 'piperPlus'
   | 'webSpeech'
   | 'none';
@@ -198,11 +199,12 @@ export const VOICE_ENGINE_CONFIGS: Record<VoiceEngineType, VoiceEngineConfig> =
       needsApiKey: true,
       placeholder: 'OpenRouter API key',
     },
-    chibiTts: {
-      name: 'chibi-tts (Browser WASM)',
-      needsApiKey: false,
-      placeholder: '',
-    },
+    ...(Object.fromEntries(
+      ttsEngines.map(({ id, label }) => [
+        id,
+        { name: label, needsApiKey: false, placeholder: '' },
+      ]),
+    ) as Record<RegisteredEngineId, VoiceEngineConfig>),
     piperPlus: {
       name: 'Piper Plus',
       needsApiKey: false,

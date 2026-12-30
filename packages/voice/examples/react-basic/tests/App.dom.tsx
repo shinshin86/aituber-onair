@@ -31,6 +31,20 @@ const chibi = vi.hoisted(() => ({
     sampleRate: 24000,
   })),
 }));
+const kome = vi.hoisted(() => ({
+  say: vi.fn((text: string, { speed }: { speed: number }) => ({
+    pcm: Float32Array.of(text.charCodeAt(0) / 65536, speed / 8),
+  })),
+}));
+vi.mock('../src/lib/komeTts', () => ({
+  loadKomeTts: async () => ({
+    load: async () => ({
+      say: kome.say,
+      reading: (text: string) => text,
+      sentences: (text: string) => [text],
+    }),
+  }),
+}));
 const mame = vi.hoisted(() => ({
   speak: vi.fn(() => ({ audio: new Float32Array([0.5]), sampleRate: 24000 })),
 }));
@@ -558,6 +572,20 @@ describe('Voice sample DOM flow with fake network and audio', () => {
       },
     });
     expect(audio.played).toHaveBeenCalledTimes(2);
+  });
+
+  it('plays the selected kome-tts text and speed without credentials', async () => {
+    await change('engine', 'komeTts');
+    expect(field('speaker').value).toBe('voice-16kb');
+    expect(container.querySelector('#apiKey, #komeTtsPitch')).toBeNull();
+    expect(container.textContent).toContain('third-party JavaScript');
+    await change('komeTtsSpeed', '1.25');
+    await change('text', '米');
+    await click(speakButton);
+    expect(kome.say).toHaveBeenCalledWith('米', { speed: 1.25 });
+    expect([...new Int16Array(audio.played.mock.calls[0][0], 44)]).toEqual([
+      15929, 5120,
+    ]);
   });
 
   it('passes all mame-tts controls to the lazy runtime', async () => {

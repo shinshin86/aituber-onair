@@ -15,6 +15,7 @@ import { noneEngineHandler } from './none.js';
 import { openRouterEngineHandler } from './openRouter.js';
 import { openAiEngineHandler } from './openai.js';
 import { openAiCompatibleEngineHandler } from './openaiCompatible.js';
+import { komeTtsEngineHandler } from './komeTts.js';
 import { mameTtsEngineHandler } from './mameTts.js';
 import { awaTtsEngineHandler } from './awaTts.js';
 import { tsubuTtsEngineHandler } from './tsubuTts.js';
@@ -57,6 +58,7 @@ const engineHandlers = {
   minimax: minimaxEngineHandler,
   piperPlus: piperPlusEngineHandler,
   chibiTts: chibiTtsEngineHandler,
+  komeTts: komeTtsEngineHandler,
   mameTts: mameTtsEngineHandler,
   awaTts: awaTtsEngineHandler,
   tsubuTts: tsubuTtsEngineHandler,

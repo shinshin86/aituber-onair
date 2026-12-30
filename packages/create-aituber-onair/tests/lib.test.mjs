@@ -101,7 +101,7 @@ test('createProject copies pngtuber template and rewrites package metadata', asy
   const rootFiles = await readdir(result.projectDir);
 
   assert.equal(packageJson.name, 'my-png-app');
-  assert.equal(packageJson.dependencies['@aituber-onair/core'], '^0.27.0');
+  assert.equal(packageJson.dependencies['@aituber-onair/core'], '^0.27.1');
   assert.equal(packageJson.dependencies['@pixiv/three-vrm'], undefined);
   assert.equal(rootFiles.includes('.gitignore'), true);
   assert.equal(rootFiles.includes('_gitignore'), false);
@@ -144,7 +144,7 @@ test('createProject copies live2d template without licensed assets', async () =>
 
   assert.equal(
     packageJson.dependencies['pixi-live2d-display-lipsyncpatch'],
-    'github:shinshin86/pixi-live2d-display-lipsyncpatch#release/v0.5.0-ls-7-noMaskFix',
+    '0.5.0-ls-8',
   );
   assert.equal(packageJson.dependencies['pixi.js'], '^7.4.3');
   assert.deepEqual(modelFiles, ['.gitkeep']);
@@ -172,7 +172,7 @@ test('createProject copies pet template with bundled Miko assets', async () => {
   );
   const petFiles = await readdir(path.join(result.projectDir, 'public', 'pet'));
 
-  assert.equal(packageJson.dependencies['@aituber-onair/core'], '^0.27.0');
+  assert.equal(packageJson.dependencies['@aituber-onair/core'], '^0.27.1');
   assert.equal(
     packageJson.dependencies['@aituber-onair/comment-intelligence'],
     '^0.0.10',
@@ -371,5 +371,5 @@ test('createProject allows overriding the core dependency version', async () => 
 });
 
 test('resolveDefaultCoreVersion reads the workspace core package version', async () => {
-  assert.equal(await resolveDefaultCoreVersion(), '0.27.0');
+  assert.equal(await resolveDefaultCoreVersion(), '0.27.1');
 });

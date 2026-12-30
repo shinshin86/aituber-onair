@@ -1,7 +1,19 @@
+// Shared by the AITuber OnAir examples. In that repository, edit
+// packages/core/examples/shared/tts-engines and run the sync script.
 import { chibiTts } from './chibiTts';
+import { mameTts } from './mameTts';
+import { komeTts } from './komeTts';
+import { awaTts } from './awaTts';
+import { tsubuTts } from './tsubuTts';
 import type { EngineSettings } from './types';
 
-export const ttsEngines = [chibiTts] as const;
+export const ttsEngines = [
+  chibiTts,
+  mameTts,
+  komeTts,
+  awaTts,
+  tsubuTts,
+] as const;
 export type RegisteredEngine = (typeof ttsEngines)[number];
 export type RegisteredEngineId = RegisteredEngine['id'];
 export type RegisteredFieldKey = RegisteredEngine['fields'][number]['key'];

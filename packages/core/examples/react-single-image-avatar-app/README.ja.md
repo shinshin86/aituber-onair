@@ -1,5 +1,15 @@
 # Single Image Avatar Chat
 
+### Voice 0.37.0
+
+音声設定で chibi-tts に加え、mame-tts、kome-tts、awa-tts、tsubu-tts を選べます。
+いずれもブラウザ内で音声を合成し、音声用の API キーは不要です。
+
+新しい4つのエンジンは、最初の発話時に、バージョンを固定した第三者のコードを jsDelivr から読み込んで実行します。
+mame-tts と kome-tts は JavaScript、awa-tts と tsubu-tts は WebAssembly です。
+本番では、内容を確認したファイルを自分のサイトから配信することをおすすめします。
+[各エンジンの特徴と配信手順](https://github.com/shinshin86/aituber-onair/blob/main/packages/voice/README_ja.md#ブラウザ内で音声を合成するエンジンの選び方)をご覧ください。
+
 ### Chat 0.83.0・Voice 0.36.0
 
 Core 0.26.46 は Chat 0.83.0 と Voice 0.36.0 を使います。

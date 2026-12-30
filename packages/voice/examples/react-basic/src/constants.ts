@@ -192,6 +192,13 @@ export const ENGINE_DEFAULTS = {
     placeholder: '',
     speaker: 'default',
   },
+  komeTts: {
+    apiUrl: '',
+    needsApiKey: false,
+    acceptsApiKey: false,
+    placeholder: 'No API key needed',
+    speaker: 'voice-16kb',
+  },
   mameTts: {
     apiUrl: '',
     needsApiKey: false,
@@ -797,6 +804,7 @@ export const SLIDER_CONFIG: Record<string, SliderConfig> = {
     suffix: 'x',
   },
   tsubuTtsPitch: { min: -6, max: 6, step: 0.5, defaultValue: 0 },
+  komeTtsSpeed: { min: 0.25, max: 4, step: 0.05, defaultValue: 1, suffix: 'x' },
   mameTtsSpeed: { min: 0.25, max: 4, step: 0.05, defaultValue: 1, suffix: 'x' },
   mameTtsPitch: { min: -12, max: 12, step: 0.5, defaultValue: 0 },
   mameTtsIntonation: {

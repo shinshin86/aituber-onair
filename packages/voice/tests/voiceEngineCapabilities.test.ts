@@ -76,7 +76,7 @@ describe('voice engine capabilities', () => {
     expect(webSpeech.runtimes).toEqual(['browser']);
   });
 
-  it.each(['chibiTts', 'mameTts', 'awaTts', 'tsubuTts'] as const)(
+  it.each(['chibiTts', 'komeTts', 'mameTts', 'awaTts', 'tsubuTts'] as const)(
     'describes %s as an in-browser engine without an API key',
     (engineType) => {
       expect(getVoiceEngineCapabilities(engineType)).toEqual({

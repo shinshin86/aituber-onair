@@ -1,5 +1,5 @@
 import { ANIWAFFLE_DEFAULT_SPEAKER } from '../lib/aniwaffle';
-import { loadChibiTts } from '../lib/chibiTts';
+import { findTtsEngine, registeredFieldValues } from '../ttsEngines';
 import {
   getOpenRouterRuntimeBlockReason,
   installOpenRouterRuntimeGuard,
@@ -212,16 +212,8 @@ function buildVoiceOptions(
   apiKey: string,
   onPlay: (audioBuffer: ArrayBuffer) => Promise<void>,
 ): VoiceServiceOptions {
-  if (tts.engine === 'chibiTts') {
-    const speed = Number.parseFloat(tts.chibiTtsSpeed || '');
-    return {
-      engineType: 'chibiTts',
-      speaker: tts.speaker,
-      chibiTtsLoader: loadChibiTts,
-      ...(Number.isFinite(speed) && { chibiTtsSpeed: speed }),
-      onPlay,
-    };
-  }
+  const registeredEngine = findTtsEngine(tts.engine);
+  if (registeredEngine) return registeredEngine.toVoiceOptions(tts, onPlay);
 
   if (tts.engine === 'aniwaffle') {
     return {
@@ -956,6 +948,8 @@ export function useAituberCore({
     queueBondInteraction,
   ]);
 
+  const registeredValues = registeredFieldValues(settings.tts);
+
   // Effect 2: Update voice service when TTS settings change (no core recreation)
   useEffect(() => {
     if (!coreRef.current) return;
@@ -1007,7 +1001,7 @@ export function useAituberCore({
     settings.tts.webSpeechLanguage,
     settings.tts.openRouterModel,
     settings.tts.openRouterApiUrl,
-    settings.tts.chibiTtsSpeed,
+    registeredValues,
     settings.tts.aniwaffleModel,
     settings.tts.aniwaffleApiUrl,
     ttsApiKey,

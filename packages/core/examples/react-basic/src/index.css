@@ -627,18 +627,18 @@ button:hover {
 }
 
 .aniwaffle-settings .settings-field,
-.chibi-tts-settings .settings-field {
+.registered-tts-settings .settings-field {
   display: grid;
   gap: 6px;
   margin-bottom: 12px;
 }
 
 .modal-content .aniwaffle-settings label,
-.modal-content .chibi-tts-settings label,
+.modal-content .registered-tts-settings label,
 .aniwaffle-settings input,
 .aniwaffle-settings select,
-.chibi-tts-settings input,
-.chibi-tts-settings select {
+.registered-tts-settings input,
+.registered-tts-settings select {
   margin: 0;
 }
 

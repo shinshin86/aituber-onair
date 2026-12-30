@@ -12,6 +12,7 @@ import type {
   CartesiaLanguage,
   CartesiaOutputContainer,
 } from '../engines/CartesiaEngine.js';
+import type { KomeTtsLoader } from '../engines/KomeTtsEngine.js';
 import type { MameTtsLoader } from '../engines/MameTtsEngine.js';
 import type { ChibiTtsLoader } from '../engines/ChibiTtsEngine.js';
 import type { OpenRouterTtsModel } from '../engines/OpenRouterEngine.js';
@@ -451,6 +452,16 @@ export interface PiperPlusVoiceServiceOptions
   piperPlusNoiseScale?: number;
 }
 
+/** Options for Japanese speech using the standalone kome-tts module. */
+export interface KomeTtsVoiceServiceOptions extends VoiceServiceCommonOptions {
+  /** Select the kome-tts engine. */
+  engineType: 'komeTts';
+  /** Import a trusted copy of standalone/index.js. */
+  komeTtsLoader: KomeTtsLoader;
+  /** Speaking speed multiplier (0.25 to 4, default 1). */
+  komeTtsSpeed?: number;
+}
+
 /** Voice service options for in-browser synthesis with mame-tts. */
 export interface MameTtsVoiceServiceOptions extends VoiceServiceCommonOptions {
   /** Select the mame-tts engine. */
@@ -600,6 +611,7 @@ export type VoiceServiceOptions =
   | ChibiTtsVoiceServiceOptions
   | AwaTtsVoiceServiceOptions
   | TsubuTtsVoiceServiceOptions
+  | KomeTtsVoiceServiceOptions
   | MameTtsVoiceServiceOptions
   | WebSpeechVoiceServiceOptions
   | NoneVoiceServiceOptions;
@@ -664,6 +676,10 @@ export type MinimaxVoiceServiceOptionsUpdate = Partial<
 export type PiperPlusVoiceServiceOptionsUpdate = Partial<
   Omit<PiperPlusVoiceServiceOptions, 'engineType'>
 >;
+/** Settings that can be updated while using kome-tts. */
+export type KomeTtsVoiceServiceOptionsUpdate = Partial<
+  Omit<KomeTtsVoiceServiceOptions, 'engineType'>
+>;
 export type MameTtsVoiceServiceOptionsUpdate = Partial<
   Omit<MameTtsVoiceServiceOptions, 'engineType'>
 >;
@@ -707,6 +723,7 @@ export type VoiceServiceOptionsUpdate =
   | ChibiTtsVoiceServiceOptionsUpdate
   | AwaTtsVoiceServiceOptionsUpdate
   | TsubuTtsVoiceServiceOptionsUpdate
+  | KomeTtsVoiceServiceOptionsUpdate
   | MameTtsVoiceServiceOptionsUpdate
   | WebSpeechVoiceServiceOptionsUpdate
   | NoneVoiceServiceOptionsUpdate;

@@ -154,9 +154,10 @@ Fish Audio includes `s3-pro`, `drama-3`, and `drama-3-preview` for one-shot,
 single-speaker speech. The preview may change; `s2-pro` remains the default.
 
 This example excludes chibi-tts and mame-tts because it does not install
-their optional runtimes. It also excludes awa-tts and tsubu-tts because the admin has no
-settings for their WASM assets. Browser-only PiperPlus and
-Web Speech are excluded.
+their optional runtimes. It excludes kome-tts because it has no loader for
+the standalone module, and awa-tts and tsubu-tts because the admin has no
+settings for their WASM assets. Browser-only PiperPlus and Web Speech are
+also excluded.
 The `none` engine is also excluded because it intentionally returns no audio.
 OpenRouter's model-scoped voice selection and Deepgram Flux's provider settings
 are not implemented in this admin example, so those engines are excluded here

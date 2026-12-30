@@ -1,5 +1,16 @@
 # @aituber-onair/voice
 
+## 0.37.0
+
+### Minor Changes
+
+- Add four engines that generate Japanese speech in the browser or Node.js with no server or API key. The README compares their download sizes, voices and controls.
+  - mame-tts (`engineType: 'mameTts'`): Japanese and English voices with speed, pitch and intonation controls. Install the pinned `mame-tts` tarball and pass `mameTtsLoader: () => import('mame-tts')`.
+  - kome-tts (`engineType: 'komeTts'`): one Japanese voice with speed control. Pass `komeTtsLoader` to import the standalone module. Self-hosting is recommended for production.
+  - awa-tts (`engineType: 'awaTts'`): three very small Japanese voice models for short kana phrases. It misreads many kanji. Files download from a pinned jsDelivr URL unless `awaTtsBaseUrl` is set.
+  - tsubu-tts (`engineType: 'tsubuTts'`): a Japanese whisper for short effects, with speed and pitch controls. The voice is included in the package. The kanji reader downloads from a pinned jsDelivr URL unless `tsubuTtsReaderBaseUrl` is set.
+- Include `THIRD_PARTY_NOTICES.md` in the package for the code and voice data ported from tsubu-tts (Apache-2.0).
+
 ## 0.36.0
 
 ### Minor Changes

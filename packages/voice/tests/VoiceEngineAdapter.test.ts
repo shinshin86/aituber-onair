@@ -1050,6 +1050,24 @@ describe('VoiceEngineAdapter', () => {
     });
   });
 
+  it('applies updated kome-tts loader and speed', async () => {
+    mockEngine.fetchAudio.mockResolvedValue(new ArrayBuffer(50));
+    const loader = vi.fn();
+    const adapter = new VoiceEngineAdapter({
+      engineType: 'komeTts',
+      speaker: 'voice-16kb',
+      komeTtsLoader: vi.fn(),
+      onPlay: vi.fn(),
+    });
+    adapter.updateOptions({
+      komeTtsLoader: loader,
+      komeTtsSpeed: 1.3,
+    });
+    await adapter.speak({ text: 'こんにちは' });
+    expect(mockGetEngine).toHaveBeenCalledWith('komeTts');
+    expect(mockEngine.setLoader).toHaveBeenCalledWith(loader);
+    expect(mockEngine.setSpeed).toHaveBeenCalledWith(1.3);
+  });
   it('applies updated mame-tts controls, loader and speaker', async () => {
     mockEngine.fetchAudio.mockResolvedValue(new ArrayBuffer(50));
     const loader = vi.fn();

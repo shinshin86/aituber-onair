@@ -3,10 +3,10 @@ import {
   ANIWAFFLE_DEFAULT_SPEAKER,
   normalizeAniwaffleModel,
 } from '../lib/aniwaffle';
+import { fieldDefaults, findTtsEngine, normalizeSpeaker } from '../ttsEngines';
 import { migrateSavedLlmModel } from '../lib/llmModels';
 import { getOpenAiSpeakers } from '../lib/ttsModels';
 import {
-  CHIBI_TTS_VOICES,
   AITuberOnAirCore,
   type OpenRouterTtsModel,
   type XaiReasoningEffort,
@@ -230,7 +230,7 @@ function getDefaultSettings(): AppSettings {
       gradiumRewriteRules: '',
       openRouterModel: '',
       openRouterApiUrl: DEFAULT_OPENROUTER_TTS_ENDPOINT,
-      chibiTtsSpeed: '',
+      ...fieldDefaults,
       piperPlusBasePath: DEFAULT_PIPER_PLUS_BASE_PATH,
       piperPlusModelConfigFile: DEFAULT_PIPER_PLUS_MODEL_CONFIG_FILE,
       piperPlusModelFile: DEFAULT_PIPER_PLUS_MODEL_FILE,
@@ -313,10 +313,7 @@ function normalizeTtsSettings(tts: AppSettings['tts']): AppSettings['tts'] {
         ? 'alloy'
         : tts.engine === 'aniwaffle'
           ? tts.speaker?.trim() || ANIWAFFLE_DEFAULT_SPEAKER
-          : tts.engine === 'chibiTts'
-            ? (CHIBI_TTS_VOICES.find((voice) => voice === tts.speaker) ??
-              CHIBI_TTS_VOICES[0])
-            : tts.speaker,
+          : normalizeSpeaker(tts.engine, tts.speaker),
   };
 }
 
@@ -521,7 +518,6 @@ export function useSettings() {
       aniwaffle: ANIWAFFLE_DEFAULT_SPEAKER,
       // Preview voices are model-specific and must be chosen explicitly.
       openRouter: '',
-      chibiTts: CHIBI_TTS_VOICES[0],
       piperPlus: 'default',
       webSpeech: '',
       none: '',
@@ -531,7 +527,8 @@ export function useSettings() {
       tts: {
         ...prev.tts,
         engine,
-        speaker: defaultSpeaker[engine] ?? '',
+        speaker:
+          findTtsEngine(engine)?.voices[0] ?? defaultSpeaker[engine] ?? '',
         openAiCompatibleApiUrl:
           engine === 'openaiCompatible'
             ? prev.tts.openAiCompatibleApiUrl ||

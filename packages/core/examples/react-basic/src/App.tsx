@@ -101,13 +101,12 @@ import {
   type VoicepeakEmotionWeights,
   type VoiceVoxQueryParameterOverrides,
   type AivisSpeechQueryParameterOverrides,
-  CHIBI_TTS_VOICES,
 } from '@aituber-onair/core';
 import { installOpenRouterRuntimeGuard } from './lib/openRouterRuntime';
 import { AniwaffleSettings } from './components/AniwaffleSettings';
-import { ChibiTtsSettings } from './components/ChibiTtsSettings';
+import { TtsEngineSettings } from './ttsEngines/TtsEngineSettings';
 import { loadAniwaffleSettings, saveAniwaffleSettings } from './lib/aniwaffle';
-import { loadChibiTts } from './lib/chibiTts';
+import { fieldDefaults, findTtsEngine, ttsEngines } from './ttsEngines';
 import { LocalLlmSetup } from './components/LocalLlmSetup';
 import { LocalTtsSetup } from './components/LocalTtsSetup';
 
@@ -752,10 +751,11 @@ const App: React.FC = () => {
   // Voice settings state
   const [selectedVoiceEngine, setSelectedVoiceEngine] =
     useState<VoiceEngineType>(DEFAULT_VOICE_ENGINE);
+  const registeredEngine = findTtsEngine(selectedVoiceEngine);
   const showVoiceEngineDetails =
     selectedVoiceEngine !== 'none' &&
     selectedVoiceEngine !== 'aniwaffle' &&
-    selectedVoiceEngine !== 'chibiTts';
+    !registeredEngine;
   const [voiceApiKeys, setVoiceApiKeys] = useState<Record<string, string>>({});
   const [minimaxGroupId, setMinimaxGroupId] = useState<string>('');
   const [minimaxModel, setMinimaxModel] =
@@ -979,7 +979,7 @@ const App: React.FC = () => {
   const [aivisOutputStereo, setAivisOutputStereo] = useState<
     'default' | 'mono' | 'stereo'
   >('default');
-  const [chibiTtsSpeed, setChibiTtsSpeed] = useState<string>('');
+  const [ttsFields, setTtsFields] = useState(fieldDefaults);
   const [piperPlusSpeed, setPiperPlusSpeed] = useState<string>('');
   const [piperPlusNoiseScale, setPiperPlusNoiseScale] = useState<string>('');
   const [webSpeechRate, setWebSpeechRate] = useState<string>('1');
@@ -1007,7 +1007,7 @@ const App: React.FC = () => {
     gradium: 'YTpq7expH9539ERJ',
     // Preview voices are model-specific and must be chosen explicitly.
     openRouter: '',
-    chibiTts: CHIBI_TTS_VOICES[0],
+    ...Object.fromEntries(ttsEngines.map(({ id, voices }) => [id, voices[0]])),
     piperPlus: 'default',
     webSpeech: '',
   });
@@ -2148,12 +2148,13 @@ const App: React.FC = () => {
         selectedVoiceEngine === 'aniwaffle'
           ? aniwaffleSettings.speaker
           : selectedSpeakers[selectedVoiceEngine];
+      const onComplete = () => {
+        console.log('Voice playback completed');
+        setIsSpeaking(false);
+      };
       const options: Record<string, unknown> = {
         engineType: selectedVoiceEngine,
-        onComplete: () => {
-          console.log('Voice playback completed');
-          setIsSpeaking(false);
-        },
+        onComplete,
       };
 
       if (
@@ -2161,6 +2162,16 @@ const App: React.FC = () => {
         String(selectedSpeaker || '').trim()
       ) {
         options.speaker = selectedSpeaker;
+      }
+
+      if (registeredEngine) {
+        return {
+          ...registeredEngine.toVoiceOptions({
+            ...ttsFields,
+            speaker: String(selectedSpeaker),
+          }),
+          onComplete,
+        };
       }
 
       // Add API key if needed
@@ -2907,12 +2918,6 @@ const App: React.FC = () => {
           if (openRouterTtsModel) {
             options.openRouterModel = openRouterTtsModel;
           }
-          break;
-        }
-        case 'chibiTts': {
-          options.chibiTtsLoader = loadChibiTts;
-          const speed = Number.parseFloat(chibiTtsSpeed);
-          if (Number.isFinite(speed)) options.chibiTtsSpeed = speed;
           break;
         }
         case 'piperPlus': {
@@ -6347,18 +6352,23 @@ const App: React.FC = () => {
                     </div>
                   )}
 
-                  {selectedVoiceEngine === 'chibiTts' && (
-                    <div className="chibi-tts-settings">
-                      <ChibiTtsSettings
-                        speaker={String(selectedSpeakers.chibiTts)}
-                        speed={chibiTtsSpeed}
+                  {registeredEngine && (
+                    <div className="registered-tts-settings">
+                      <TtsEngineSettings
+                        engine={registeredEngine}
+                        tts={{
+                          ...ttsFields,
+                          speaker: String(selectedSpeakers[registeredEngine.id]),
+                        }}
                         onSpeakerChange={(speaker) =>
                           setSelectedSpeakers((prev) => ({
                             ...prev,
-                            chibiTts: speaker,
+                            [registeredEngine.id]: speaker,
                           }))
                         }
-                        onSpeedChange={setChibiTtsSpeed}
+                        onFieldChange={(key, value) =>
+                          setTtsFields((prev) => ({ ...prev, [key]: value }))
+                        }
                       />
                     </div>
                   )}
@@ -7756,7 +7766,7 @@ const App: React.FC = () => {
                     selectedVoiceEngine !== 'inworld' &&
                     selectedVoiceEngine !== 'openRouter' &&
                     selectedVoiceEngine !== 'aniwaffle' &&
-                    selectedVoiceEngine !== 'chibiTts' && (
+                    !registeredEngine && (
                       <>
                         <label
                           htmlFor="voiceSpeaker"

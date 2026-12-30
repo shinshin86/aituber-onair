@@ -59,7 +59,7 @@ pnpm install @aituber-onair/voice
 ## 主な機能
 
 - **複数のTTSエンジン対応**  
-  VOICEVOX、VoicePeak、OpenAI TTS、OpenRouter TTS（明示選択）、xAI TTS、Unreal Speech、ElevenLabs、Fish Audio、Cartesia、Deepgram Flux、Inworld、Gradium、Aniwaffle、Gemini TTS、MiniMax、AivisSpeech、Aivis Cloud、chibi-tts、mame-tts、awa-tts、tsubu-tts、Web Speech APIなどに対応
+  VOICEVOX、VoicePeak、OpenAI TTS、OpenRouter TTS（明示選択）、xAI TTS、Unreal Speech、ElevenLabs、Fish Audio、Cartesia、Deepgram Flux、Inworld、Gradium、Aniwaffle、Gemini TTS、MiniMax、AivisSpeech、Aivis Cloud、chibi-tts、mame-tts、kome-tts、awa-tts、tsubu-tts、Web Speech APIなどに対応
 - **統一インターフェース**  
   すべての対応TTSエンジンに単一のAPI
 - **感情表現対応の合成**  
@@ -803,14 +803,15 @@ API に `x-goog-api-key` として送信されます。`speaker` には Zephyr �
 
 ### ブラウザ内で音声を合成するエンジンの選び方
 
-mame-tts、awa-tts、tsubu-tts は呼び出し元のスレッドで音声を合成します。ブラウザのメインスレッドで長文をまとめて合成すると、画面が一時的に固まることがあります。1 文ずつ送ってください。
+mame-tts、kome-tts、awa-tts、tsubu-tts は呼び出し元のスレッドで音声を合成します。ブラウザのメインスレッドで長文をまとめて合成すると、画面が一時的に固まることがあります。1 文ずつ送ってください。
 
-いずれもブラウザと Node.js で動き、API キーは不要です。1 回の合成で 24 kHz モノラルの WAV を返します。絵文字だけの入力は無音で終了します。感情指定、ストリーミング出力、話者一覧 API には対応していません。初回の取得量は既定モデルの圧縮前の目安です。mame と awa は実行コードを含みます。
+いずれもブラウザと Node.js で動き、API キーは不要です。1 回の合成で 24 kHz モノラルの WAV を返します。絵文字だけの入力は無音で終了します。感情指定、ストリーミング出力、話者一覧 API には対応していません。初回の取得量は既定モデルの圧縮前の目安です。mame、kome、awa は実行コードを含みます。
 
 | エンジン | 初回の取得量 | 話者・モデル | 言語 | 調整できる項目 | 用途 |
 | --- | --- | --- | --- | --- | --- |
 | chibi-tts | 約 10 MB | yamato、mio | 日本語 | 話速、モデル、配信元 | モデルを選んで日本語で会話する |
 | [mame-tts](https://github.com/shunmoridev/mame-tts/tree/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8) | 約 634 KB | yamato、mio、heart、michael | 日本語・英語 | 話速、音高、抑揚 | 日英を切り替える、声の高さを変える |
+| [kome-tts](https://github.com/satoru-net/kome-tts/tree/6025327e574325dda3394d908d334de88925778c/standalone) | 約 775 KB | voice-16kb | 日本語 | 話速 | 米の声で日本語を読む |
 | [awa-tts](https://github.com/sizumita/awa-tts/tree/cb7086c5cc52079a0382aaed4d91ced353202828/web) | 約 72 KB | 2kb、754b、500b | 日本語 | 音声モデル、配信元 | 通信量を抑えて短いかな文を読む |
 | [tsubu-tts](https://github.com/852wa/tsubu-tts/tree/aff8c6dca8f4094919c431901ad62fe468e97e73) | 約 23 KB（読み変換用） | sasayaki | 日本語 | 話速、高さ、読み変換用ファイルの配信元 | 短いささやき声の演出 |
 
@@ -821,6 +822,8 @@ mame-tts、awa-tts、tsubu-tts は呼び出し元のスレッドで音声を合�
 ```bash
 npm install @aituber-onair/voice https://codeload.github.com/shunmoridev/mame-tts/tar.gz/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8
 ```
+
+npm 12 は、既定では URL を指定したパッケージをインストールしません。npm 12 を使う場合は、先にプロジェクトの `.npmrc` へ `allow-remote=root` を追加してください。許可されるのは、自分の `package.json` に書いた URL だけです。
 
 ```ts
 import { VoiceEngineAdapter } from '@aituber-onair/voice';
@@ -841,6 +844,50 @@ await voice.speak({ text: 'こんにちは、今日はいい天気ですね。' 
 - 話速は 0.25〜4 倍（既定は 1 倍）です。音高は 0 半音を基準に、このアダプターでは上下 12 半音（1 オクターブ）まで調整できます。抑揚は 0 以上の倍率で、既定は 1、0 で平坦になります。
 - Vite では `optimizeDeps: { exclude: ['mame-tts'] }` を設定してください。設定しないと、開発サーバーがモデルを見つけられません。
 - ランタイムやモデルを再配布するときは、配布元の [NOTICE](https://github.com/shunmoridev/mame-tts/blob/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8/NOTICE)、[LICENSES](https://github.com/shunmoridev/mame-tts/tree/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8/LICENSES)、[LICENSE](https://github.com/shunmoridev/mame-tts/blob/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8/LICENSE) を残してください。
+
+### kome-tts
+
+[米（kome-tts）](https://github.com/satoru-net/kome-tts/tree/6025327e574325dda3394d908d334de88925778c/standalone) は独自の声で日本語を読み上げます。[配布元の NOTICE](https://github.com/satoru-net/kome-tts/blob/6025327e574325dda3394d908d334de88925778c/NOTICE) によると、音声モデル `voice-16kb` は chibi-tts の mio の声に似せて学習したものです。音声モデルは小さくても、ブラウザ版には mame-tts と同じ読み変換モデルや WASM も含まれるため、ダウンロード量は mame-tts より大きくなります。
+
+WebAssembly SIMD が必要です。話者は 1 種類で、別の名前を指定しても同じ声で話します。話速は 0.25〜4 倍（既定値 1）です。声の高さは変更できません。合成中は呼び出し元のスレッドが止まるため、短い文に分けて送ってください。
+
+**本番では自分のサイトから配信することをおすすめします。** [standalone フォルダー](https://github.com/satoru-net/kome-tts/tree/6025327e574325dda3394d908d334de88925778c/standalone) の次の 7 ファイル（合計 774,945 バイト）を確認し、同じフォルダーに置いてください。配布元のルートにある `LICENSE` と `NOTICE`、standalone の `LICENSE-ipadic.txt` も一緒に配信してください。
+
+`index.js`、`mame-yomi.js`、`matmul.js`、`kome.wasm`、`mame-yomi.lzma`、`voice-16kb.lzma`、`words.lzma`
+
+この例では配信先を `/kome-tts/` としています。Vite の開発サーバーは `public` フォルダーのファイルを `/` で始まるパスでは読み込めないため、絶対 URL を使います。Vite と webpack が読み込み先を書き換えないように、下記のコメントも残してください。アプリをサブパスで公開している場合は、URL にそのパスも含めてください。
+
+```ts
+import { VoiceEngineAdapter } from '@aituber-onair/voice';
+
+const moduleUrl = new URL('/kome-tts/index.js', location.href).href;
+const komeTtsLoader = () =>
+  import(/* @vite-ignore */ /* webpackIgnore: true */ moduleUrl);
+
+const voice = new VoiceEngineAdapter({
+  engineType: 'komeTts',
+  speaker: 'voice-16kb',
+  komeTtsLoader,
+  komeTtsSpeed: 1,
+});
+
+await voice.speak({ text: 'こんにちは。今日はいい天気ですね。' });
+```
+
+**試用する場合**は、上の `moduleUrl` と `komeTtsLoader` を次の定義に置き換えられます。固定コミットを指定していますが、jsDelivr から取得した第三者の JavaScript がページ内で実行されます。
+
+```ts
+const moduleUrl =
+  'https://cdn.jsdelivr.net/gh/satoru-net/kome-tts@6025327e574325dda3394d908d334de88925778c/standalone/index.js';
+const komeTtsLoader = () =>
+  import(/* @vite-ignore */ /* webpackIgnore: true */ moduleUrl);
+```
+
+Node.js の標準の `import()` では HTTPS URL を直接読み込めません。`package.json` を含む `standalone` フォルダーをスクリプトの隣に置き、ファイルを指定します。
+
+```js
+const komeTtsLoader = () => import('./standalone/index.js');
+```
 
 ### awa-tts
 
@@ -1213,6 +1260,8 @@ const voiceService = new VoiceService({
   - `speaker`, `mameTtsLoader`, `mameTtsSpeed`, `mameTtsPitch`, `mameTtsIntonation`
 - **tsubu-tts**
   - `speaker`, `tsubuTtsSpeed`, `tsubuTtsPitch`, `tsubuTtsReaderBaseUrl`
+- **kome-tts**
+  - `speaker`, `komeTtsLoader`, `komeTtsSpeed`
 - **awa-tts**
   - `speaker`, `awaTtsBaseUrl`
 - **chibi-tts**
