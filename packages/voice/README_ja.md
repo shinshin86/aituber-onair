@@ -853,7 +853,7 @@ WebAssembly SIMD が必要です。話者は 1 種類で、別の名前を指定
 
 `index.js`、`mame-yomi.js`、`matmul.js`、`kome.wasm`、`mame-yomi.lzma`、`voice-16kb.lzma`、`words.lzma`
 
-この例では配信先を `/kome-tts/` としています。Vite の開発サーバーは `public` フォルダーのファイルを `/` で始まるパスでは読み込めないため、絶対 URL を使います。Vite と webpack が読み込み先を書き換えないように、下記のコメントも残してください。読み込み関数を使い回すと、モデルの初期化は初回だけです。
+この例では配信先を `/kome-tts/` としています。Vite の開発サーバーは `public` フォルダーのファイルを `/` で始まるパスでは読み込めないため、絶対 URL を使います。Vite と webpack が読み込み先を書き換えないように、下記のコメントも残してください。アプリをサブパスで公開している場合は、URL にそのパスも含めてください。
 
 ```ts
 import { VoiceEngineAdapter } from '@aituber-onair/voice';

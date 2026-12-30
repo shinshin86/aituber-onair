@@ -871,7 +871,7 @@ WebAssembly SIMD is required. All speaker names select the same voice. Speed ran
 
 `index.js`, `mame-yomi.js`, `matmul.js`, `kome.wasm`, `mame-yomi.lzma`, `voice-16kb.lzma`, `words.lzma`
 
-This example serves the files under `/kome-tts/`. Use an absolute URL, because the Vite dev server rejects imports of `/` paths in the `public` folder. Keep the import comments so Vite and webpack leave the URL intact. Reuse the same loader function to share one initialized model.
+This example serves the files under `/kome-tts/`. Use an absolute URL, because the Vite dev server rejects imports of `/` paths in the `public` folder. Keep the import comments so Vite and webpack leave the URL intact. If your app is served under a sub-path, include it in the URL.
 
 ```ts
 import { VoiceEngineAdapter } from '@aituber-onair/voice';

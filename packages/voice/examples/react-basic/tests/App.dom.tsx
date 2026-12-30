@@ -40,6 +40,7 @@ vi.mock('../src/lib/komeTts', () => ({
   loadKomeTts: async () => ({
     load: async () => ({
       say: kome.say,
+      reading: (text: string) => text,
       sentences: (text: string) => [text],
     }),
   }),

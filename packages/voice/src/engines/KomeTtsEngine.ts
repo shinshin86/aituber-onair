@@ -15,8 +15,13 @@ export const KOME_TTS_VOICES = ['voice-16kb'] as const;
 export interface KomeTtsSpeaker {
   /** Normalize text and split it at the runtime's sentence boundaries. */
   sentences(text: string): string[];
-  /** Synthesize one sentence at the requested speed. */
-  say(sentence: string, options: { speed: number }): { pcm: Float32Array };
+  /** Convert one sentence to kana with accent, phrase and pause marks. */
+  reading(sentence: string): string;
+  /** Synthesize one sentence, optionally with a corrected reading. */
+  say(
+    sentence: string,
+    options: { speed: number; reading?: string },
+  ): { pcm: Float32Array };
 }
 
 /** Entry point of the standalone kome-tts ES module. */
@@ -28,9 +33,36 @@ export interface KomeTtsModule {
 /** Import a trusted copy of standalone/index.js on demand. */
 export type KomeTtsLoader = () => Promise<KomeTtsModule>;
 
-const speakers = new WeakMap<KomeTtsLoader, Promise<KomeTtsSpeaker>>();
-const MAX_CHARS_PER_CALL = 200;
+const speakers = new WeakMap<KomeTtsModule['load'], Promise<KomeTtsSpeaker>>();
 const SENTENCE_GAP_SAMPLES = 4800;
+
+const isRuntimeError = (error: unknown, message: string): error is Error =>
+  // Some messages arrive wrapped in quotation marks.
+  error instanceof Error && error.message.includes(message);
+
+/** Remove each long vowel mark that has no vowel to extend in its phrase. */
+function dropStrayLongVowels(reading: string): string {
+  return reading
+    .replace(/(^|[/_ッ])(?:'?ー)+/g, '$1')
+    .replace(/[/_]{2,}/g, '_')
+    .replace(/^[/_]+|[/_]+$/g, '');
+}
+
+function sayText(
+  model: KomeTtsSpeaker,
+  text: string,
+  speed: number,
+): Float32Array {
+  try {
+    return model.say(text, { speed }).pcm;
+  } catch (error) {
+    // Chat text such as "え？ーまじで" makes the runtime reject the sentence.
+    if (!isRuntimeError(error, 'no vowel before')) throw error;
+    const reading = dropStrayLongVowels(model.reading(text));
+    if (!reading) return new Float32Array(0);
+    return model.say(text, { speed, reading }).pcm;
+  }
+}
 
 function appendAudio(
   model: KomeTtsSpeaker,
@@ -38,18 +70,18 @@ function appendAudio(
   speed: number,
   parts: Float32Array[],
 ): void {
-  if (!hasReadableText(text)) return;
   try {
-    const { pcm } = model.say(text, { speed });
+    const pcm = sayText(model, text, speed);
     if (pcm.length) parts.push(pcm);
   } catch (error) {
-    if (!(error instanceof Error)) throw error;
-    // The runtime reports this one with quotation marks in the message.
-    if (error.message.includes('nothing to read')) return;
-    // A short input can still expand to a long reading.
-    if (!error.message.includes('too long')) throw error;
+    if (
+      isRuntimeError(error, 'nothing to read') ||
+      isRuntimeError(error, 'no vowel before')
+    )
+      return;
+    // The runtime checks the length before synthesis, so retrying is cheap.
     const size = Array.from(text).length;
-    if (size <= 1) throw error;
+    if (!isRuntimeError(error, 'too long') || size <= 1) throw error;
     for (const piece of splitText(text, Math.ceil(size / 2)))
       appendAudio(model, piece, speed, parts);
   }
@@ -80,12 +112,11 @@ export class KomeTtsEngine implements VoiceEngine {
       throw createConfigurationError(
         'kome-tts requires komeTtsLoader. Import standalone/index.js from a trusted folder.',
       );
-    const pending = cachedLoad(speakers, loader, async () =>
-      (await loader()).load(),
-    );
+    const module = await loader();
+    const pending = cachedLoad(speakers, module.load, () => module.load());
     const model = await pending;
     // A concurrent call may have discarded this same instance.
-    if (speakers.get(loader) !== pending)
+    if (speakers.get(module.load) !== pending)
       return this.fetchAudio(input, _speaker);
     const parts: Float32Array[] = [];
     let gap: Float32Array | undefined;
@@ -94,15 +125,14 @@ export class KomeTtsEngine implements VoiceEngine {
       // not silence the others. Keep the runtime's 0.2 s gap between them.
       for (const sentence of model.sentences(text)) {
         const audio: Float32Array[] = [];
-        for (const part of splitText(sentence, MAX_CHARS_PER_CALL))
-          appendAudio(model, part, speed, audio);
+        appendAudio(model, sentence, speed, audio);
         if (!audio.length) continue;
         if (parts.length)
           parts.push((gap ??= new Float32Array(SENTENCE_GAP_SAMPLES)));
         for (const pcm of audio) parts.push(pcm);
       }
     } catch (error) {
-      speakers.delete(loader);
+      speakers.delete(module.load);
       throw error;
     }
     return joinSpeech(parts);

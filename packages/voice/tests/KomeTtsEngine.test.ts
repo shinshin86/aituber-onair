@@ -5,7 +5,8 @@ const talk = { style: 'talk' as const, message: ' 米 ' };
 function fixture() {
   // Encode the input and speed into the waveform so dropped arguments,
   // reordered chunks and unwanted silence are visible in PCM assertions.
-  const say = vi.fn((text: string, { speed }: { speed: number }) => ({
+  type Options = { speed: number; reading?: string };
+  const say = vi.fn((text: string, { speed }: Options) => ({
     pcm: Float32Array.of(
       text.charCodeAt(0) / 65536,
       text.length / 512,
@@ -13,14 +14,15 @@ function fixture() {
     ),
   }));
   const sentences = vi.fn((text: string) => text.match(/[^。]+。?/g) ?? []);
-  const load = vi.fn(async () => ({ say, sentences }));
+  const reading = vi.fn((text: string) => text);
+  const load = vi.fn(async () => ({ say, sentences, reading }));
   const loader = vi.fn(async () => ({ load }));
   function create() {
     const engine = new KomeTtsEngine();
     engine.setLoader(loader);
     return engine;
   }
-  return { create, loader, load, say, sentences };
+  return { create, loader, load, say, sentences, reading };
 }
 
 describe('KomeTtsEngine', () => {
@@ -43,14 +45,13 @@ describe('KomeTtsEngine', () => {
       Math.round((speed / 8) * 32767),
     ]);
   });
-  it('shares concurrent loads by loader and retries failed loads', async () => {
+  it('shares concurrent loads across loader functions and retries failed loads', async () => {
     const { create, load, loader } = fixture();
     load.mockRejectedValueOnce(new Error('offline'));
     await expect(create().fetchAudio(talk, '')).rejects.toThrow('offline');
-    await Promise.all(
-      [create(), create()].map((e) => e.fetchAudio(talk, 'voice-16kb')),
-    );
-    expect(loader).toHaveBeenCalledTimes(2);
+    const inline = [create(), create()];
+    for (const engine of inline) engine.setLoader(() => loader());
+    await Promise.all(inline.map((e) => e.fetchAudio(talk, 'voice-16kb')));
     expect(load).toHaveBeenCalledTimes(2);
   });
   it('skips punctuation and emoji before requiring a loader', async () => {
@@ -89,7 +90,7 @@ describe('KomeTtsEngine', () => {
   });
   it('keeps the 4800-sample pause only between audible sentences', async () => {
     const { create, say, sentences } = fixture();
-    const first = 'あ'.repeat(200);
+    const first = 'あ。';
     const message = first + 'い。가。う。';
     const engine = create();
     engine.setSpeed(2);
@@ -106,9 +107,10 @@ describe('KomeTtsEngine', () => {
     expect(say.mock.calls).toEqual(
       [first, 'い。', '가。', 'う。'].map((t) => [t, { speed: 2 }]),
     );
-    expect(pcm.length).toBe(4809);
-    expect([...pcm.slice(0, 6)]).toEqual([6177, 12800, 8192, 6178, 128, 8192]);
-    expect(pcm.slice(6, 4806).every((v) => v === 0)).toBe(true);
+    expect(pcm.length).toBe(3 + 4800 + 3 + 4800 + 3);
+    expect([pcm[0], pcm[4803]]).toEqual([6177, 6178]);
+    expect(pcm.slice(3, 4803).every((v) => v === 0)).toBe(true);
+    expect(pcm.slice(4806, 9606).every((v) => v === 0)).toBe(true);
     expect([...pcm.slice(-3)]).toEqual([6179, 128, 8192]);
   });
   it('speaks the readable sentences of a short mixed text', async () => {
@@ -125,6 +127,37 @@ describe('KomeTtsEngine', () => {
     const pcm = new Int16Array(wav, 44);
     expect(pcm.length).toBe(4806);
     expect([pcm[0], pcm[4803]]).toEqual([6178, 6179]);
+  });
+  it.each([
+    ['ーマジデ', 'マジデ'],
+    ["スゴ'イ_ワライ_ー", "スゴ'イ_ワライ"],
+    ['ー_ワ/チョーオンキ', 'ワ/チョーオンキ'],
+    ["ダブリュー/ー'ー/ア", 'ダブリュー_ア'],
+    ['ッー', 'ッ'],
+  ])('drops stray long vowels from the reading %s', async (raw, fixed) => {
+    const { create, say, reading, load } = fixture();
+    reading.mockReturnValue(raw);
+    say.mockImplementationOnce(() => {
+      throw new Error('"ー with no vowel before it"');
+    });
+    const wav = await create().fetchAudio(talk, '');
+    expect(wav.byteLength).toBeGreaterThan(44);
+    expect(say).toHaveBeenLastCalledWith('米', { speed: 1, reading: fixed });
+    expect(load).toHaveBeenCalledOnce();
+  });
+  it('skips a sentence of only long vowel marks and speaks the rest', async () => {
+    const { create, say, load } = fixture();
+    const encode = say.getMockImplementation()!;
+    say.mockImplementation((text, options) => {
+      if (text.startsWith('ー'))
+        throw new Error('"ー with no vowel before it"');
+      return encode(text, options);
+    });
+    const message = 'い。ーーー。う。';
+    const wav = await create().fetchAudio({ ...talk, message }, '');
+    expect(wav.byteLength).toBe(44 + (3 + 4800 + 3) * 2);
+    await create().fetchAudio(talk, '');
+    expect(load).toHaveBeenCalledOnce();
   });
   it('retries an expanded reading as smaller chunks without a pause', async () => {
     const { create, say } = fixture();
