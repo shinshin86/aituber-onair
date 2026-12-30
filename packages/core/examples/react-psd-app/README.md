@@ -5,8 +5,10 @@
 The voice settings now offer mame-tts, kome-tts, awa-tts and tsubu-tts alongside
 chibi-tts. All five synthesize speech in the browser without a speech API key.
 
-Speaking with kome-tts runs third-party JavaScript from jsDelivr in the page.
-For production, review and serve the files yourself. See the
+The four new engines load third-party code from jsDelivr, pinned to a commit,
+when you first speak with them. mame-tts and kome-tts load JavaScript, and
+awa-tts and tsubu-tts load WebAssembly. For production, review and serve the
+files yourself. See the
 [Voice engine comparison and setup instructions](https://github.com/shinshin86/aituber-onair/blob/main/packages/voice/README.md#choosing-an-in-browser-speech-engine).
 
 ### Chat 0.83.0 and Voice 0.36.0

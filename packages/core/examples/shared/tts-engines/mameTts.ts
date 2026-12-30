@@ -1,15 +1,22 @@
-// Generated copies: do not edit directly. Edit shared/tts-engines instead.
+// Shared by the AITuber OnAir examples. In that repository, edit
+// packages/core/examples/shared/tts-engines and run the sync script.
 import { MAME_TTS_VOICES, type MameTtsLoader } from '@aituber-onair/core';
 import { defineTtsEngine, numericOption } from './types';
 
-const loadMameTts: MameTtsLoader = () => import('mame-tts');
+// For production, serve reviewed copies of the src and models folders yourself.
+const moduleUrl =
+  'https://cdn.jsdelivr.net/gh/shunmoridev/mame-tts@f44c29d238e4d8ee122990a276c34e3d9fbbbfb8/src/index.js';
+
+/** Run the pinned third-party module only when the user requests mame-tts. */
+const loadMameTts: MameTtsLoader = () =>
+  import(/* @vite-ignore */ /* webpackIgnore: true */ moduleUrl);
 
 export const mameTts = defineTtsEngine({
   id: 'mameTts',
   label: 'mame-tts (Browser)',
   idPrefix: 'tts-mame',
   voices: MAME_TTS_VOICES,
-  note: '日本語は yamato と mio、英語は heart と michael を選べます。初回のダウンロードは約634KBです。',
+  note: '日本語は yamato と mio、英語は heart と michael を選べます。初回のダウンロードは約634KBです。このエンジンを選んで発話すると、jsDelivr から取得した第三者の JavaScript をページ内で実行します。',
   fields: [
     {
       key: 'mameTtsSpeed',

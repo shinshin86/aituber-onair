@@ -66,7 +66,17 @@ describe('OpenRouter TTS settings', () => {
         .find((button) => button.textContent?.trim() === 'TTS')
         ?.click(),
     );
+    expect(optionValues('tts-engine')).toEqual(
+      expect.arrayContaining([
+        'chibiTts',
+        'mameTts',
+        'komeTts',
+        'awaTts',
+        'tsubuTts',
+      ]),
+    );
     expect(select('tts-chibi-speaker').value).toBe('yamato');
+    expect(saved().speaker).toBe('yamato');
     expect(optionValues('tts-chibi-speaker')).toEqual(['yamato', 'mio']);
 
     await choose('tts-chibi-speaker', 'mio');

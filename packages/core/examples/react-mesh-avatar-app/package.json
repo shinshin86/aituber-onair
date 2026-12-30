@@ -17,7 +17,6 @@
     "@aituber-onair/manneri": "../../../manneri",
     "@aituber-onair/transcription": "../../../transcription",
     "chibi-runtime": "^0.1.0",
-    "mame-tts": "https://codeload.github.com/shunmoridev/mame-tts/tar.gz/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8",
     "mesh-avatar": "^0.2.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

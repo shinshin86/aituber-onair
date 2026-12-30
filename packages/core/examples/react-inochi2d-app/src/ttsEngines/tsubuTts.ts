@@ -1,4 +1,5 @@
-// Generated copies: do not edit directly. Edit shared/tts-engines instead.
+// Shared by the AITuber OnAir examples. In that repository, edit
+// packages/core/examples/shared/tts-engines and run the sync script.
 import { TSUBU_TTS_VOICES } from '@aituber-onair/core';
 import { defineTtsEngine, numericOption } from './types';
 

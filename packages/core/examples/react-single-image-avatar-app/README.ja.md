@@ -5,7 +5,8 @@
 音声設定で chibi-tts に加え、mame-tts、kome-tts、awa-tts、tsubu-tts を選べます。
 いずれもブラウザ内で音声を合成し、音声用の API キーは不要です。
 
-kome-tts を選んで発話すると、jsDelivr から取得した第三者の JavaScript がページ内で実行されます。
+新しい4つのエンジンは、最初の発話時に、バージョンを固定した第三者のコードを jsDelivr から読み込んで実行します。
+mame-tts と kome-tts は JavaScript、awa-tts と tsubu-tts は WebAssembly です。
 本番では、内容を確認したファイルを自分のサイトから配信することをおすすめします。
 [各エンジンの特徴と配信手順](https://github.com/shinshin86/aituber-onair/blob/main/packages/voice/README_ja.md#ブラウザ内で音声を合成するエンジンの選び方)をご覧ください。
 

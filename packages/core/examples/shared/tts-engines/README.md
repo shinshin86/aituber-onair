@@ -14,8 +14,11 @@ ships a standalone copy in `src/ttsEngines`. Keep this directory flat. The sync 
    sizes, trust requirements or limitations that apply to every voice.
 2. Import the definition in `index.ts` and append it to `ttsEngines` in menu
    order. Keep imports local or use dependencies available in each sample.
-3. If a runtime is needed, add its package to each target sample. Load it
-   lazily and configure Vite's `optimizeDeps` if the runtime requires it.
+3. If a runtime is needed and it is on npm, add its package to each target
+   sample, load it lazily, and configure Vite's `optimizeDeps` if required.
+   Otherwise, import it from a URL pinned to a commit and disclose that in the
+   `note`. Do not add Git or tarball URLs to `dependencies`: npm 12 refuses them
+   by default, which breaks installation for everyone.
 4. From the repository root, sync and verify the copies.
 
 ```sh
