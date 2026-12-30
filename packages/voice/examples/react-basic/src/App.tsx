@@ -67,6 +67,7 @@ import {
 } from './constants';
 import { usePiperPlusStatus } from './hooks/usePiperPlusStatus';
 import { loadChibiTts } from './lib/chibiTts';
+import { loadKomeTts } from './lib/komeTts';
 import { loadMameTts } from './lib/mameTts';
 
 const createInitialVoicepeakEmotionWeights = (): Record<
@@ -332,6 +333,7 @@ function App() {
   const [piperPlusSpeed, setPiperPlusSpeed] = useState('');
   const [piperPlusNoiseScale, setPiperPlusNoiseScale] = useState('');
   const [tsubuTtsSpeed, setTsubuTtsSpeed] = useState('');
+  const [komeTtsSpeed, setKomeTtsSpeed] = useState('');
   const [mameTtsSpeed, setMameTtsSpeed] = useState('');
   const [tsubuTtsPitch, setTsubuTtsPitch] = useState('');
   const [mameTtsPitch, setMameTtsPitch] = useState('');
@@ -607,7 +609,8 @@ function App() {
           ? 'Switched to webSpeech. Browser SpeechSynthesis will play audio directly.'
           : engine === 'chibiTts'
             ? 'Switched to chibiTts. The first use downloads about 10 MB of model files.'
-            : engine === 'mameTts' ||
+            : engine === 'komeTts' ||
+                engine === 'mameTts' ||
                 engine === 'awaTts' ||
                 engine === 'tsubuTts'
               ? `Switched to ${engine}. Speech is generated in this browser.`
@@ -1491,6 +1494,9 @@ function App() {
       } else if (engine === 'tsubuTts') {
         if (tsubuTtsSpeed) options.tsubuTtsSpeed = Number(tsubuTtsSpeed);
         if (tsubuTtsPitch) options.tsubuTtsPitch = Number(tsubuTtsPitch);
+      } else if (engine === 'komeTts') {
+        options.komeTtsLoader = loadKomeTts;
+        if (komeTtsSpeed) options.komeTtsSpeed = Number(komeTtsSpeed);
       } else if (engine === 'mameTts') {
         options.mameTtsLoader = loadMameTts;
         if (mameTtsSpeed) options.mameTtsSpeed = Number(mameTtsSpeed);
@@ -2122,6 +2128,9 @@ function App() {
                 tsubuTts={{
                   speed: { value: tsubuTtsSpeed, onChange: setTsubuTtsSpeed },
                   pitch: { value: tsubuTtsPitch, onChange: setTsubuTtsPitch },
+                }}
+                komeTts={{
+                  speed: { value: komeTtsSpeed, onChange: setKomeTtsSpeed },
                 }}
                 mameTts={{
                   speed: { value: mameTtsSpeed, onChange: setMameTtsSpeed },

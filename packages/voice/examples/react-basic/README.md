@@ -67,6 +67,7 @@ The app will open at `http://localhost:3000` with hot reload enabled.
 - **AIVIS Speech** - Emotion-aware synthesis
 - **VoicePeak** - Professional voice synthesis with single-tag and weighted emotion UI (`vpeakserver v0.2.0+` required for weighted mode)
 - **MiniMax** - Advanced Chinese/Japanese TTS
+- **kome-tts** - Japanese speech with speed control and a single voice
 - **mame-tts** - In-browser Japanese and English speech with speed, pitch and intonation controls
 - **tsubu-tts** - In-browser Japanese whisper effects with speed and pitch controls
 - **awa-tts** - Small Japanese WASM models for hiragana text
@@ -375,10 +376,11 @@ See [models](https://aniwaffle.com/docs/models) and
 # Use the "Browser voice list" button to select a local browser voice.
 ```
 
-#### mame-tts, awa-tts and tsubu-tts
+#### mame-tts, kome-tts, awa-tts and tsubu-tts
 
 These engines run in the browser without an API key. Select a voice, enter text and click **Speak**.
 
+- **kome-tts** needs WebAssembly SIMD. Clicking **Speak** runs third-party JavaScript from a pinned jsDelivr URL in the page. For production, [serve the standalone files yourself](../../README.md#kome-tts) and change the URL in `src/lib/komeTts.ts`.
 - **mame-tts** loads the pinned package installed with this example. Try `yamato` or `mio` for Japanese and `heart` or `michael` for English. Expand the parameter card to adjust speed, pitch and intonation. Vite skips pre-bundling to preserve relative model URLs. Keep the upstream LICENSE, NOTICE and LICENSES directory when redistributing the files.
 - **tsubu-tts** includes the `sasayaki` whisper voice and downloads the same kanji reader as awa-tts. Try short hiragana phrases. Expand the parameter card to adjust speed and pitch.
 - **awa-tts** fetches WASM and model files from jsDelivr. Select `2kb`, `754b` or `500b`. It misreads many kanji. Hiragana helps, but pronunciation can still be unclear. There is no speed setting.

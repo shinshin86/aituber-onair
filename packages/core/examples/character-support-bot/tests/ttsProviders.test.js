@@ -91,6 +91,7 @@ describe('character support TTS providers', () => {
     expect([...EXCLUDED_SERVER_TTS_ENGINES.keys()]).toEqual([
       'openRouter',
       'deepgram',
+      'komeTts',
       'mameTts',
       'tsubuTts',
       'awaTts',
@@ -108,6 +109,10 @@ describe('character support TTS providers', () => {
         expect.objectContaining({
           provider: 'deepgram',
           reason: expect.stringContaining('provider settings'),
+        }),
+        expect.objectContaining({
+          provider: 'komeTts',
+          reason: expect.stringContaining('loader'),
         }),
         expect.objectContaining({
           provider: 'mameTts',

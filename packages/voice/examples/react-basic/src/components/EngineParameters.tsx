@@ -233,6 +233,7 @@ interface EngineParametersProps {
     noiseScale: StringField;
   };
   tsubuTts: { speed: StringField; pitch: StringField };
+  komeTts: { speed: StringField };
   mameTts: { speed: StringField; pitch: StringField; intonation: StringField };
   chibiTts: {
     speed: StringField;
@@ -260,6 +261,7 @@ export function EngineParameters({
   minimax,
   piperPlus,
   tsubuTts,
+  komeTts,
   mameTts,
   chibiTts,
 }: EngineParametersProps) {
@@ -2154,6 +2156,24 @@ export function EngineParameters({
               value={tsubuTts.pitch.value}
               onChange={tsubuTts.pitch.onChange}
               config={SLIDER_CONFIG.tsubuTtsPitch}
+            />
+          </div>
+        </CollapsibleCard>
+      )}
+
+      {engine === 'komeTts' && (
+        <CollapsibleCard
+          className="parameter-card"
+          title="kome-tts パラメータ"
+          description="話速を調整できます。"
+        >
+          <div className="parameter-section">
+            <NumberSliderField
+              id="komeTtsSpeed"
+              label="Speed (0.25 - 4)"
+              value={komeTts.speed.value}
+              onChange={komeTts.speed.onChange}
+              config={SLIDER_CONFIG.komeTtsSpeed}
             />
           </div>
         </CollapsibleCard>

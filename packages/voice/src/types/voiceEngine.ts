@@ -19,6 +19,7 @@ export type VoiceEngineType =
   | 'minimax'
   | 'piperPlus'
   | 'chibiTts'
+  | 'komeTts'
   | 'mameTts'
   | 'awaTts'
   | 'tsubuTts'

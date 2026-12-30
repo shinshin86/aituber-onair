@@ -77,6 +77,13 @@ export {
   type ChibiTtsSpeaker,
 } from './ChibiTtsEngine.js';
 export {
+  KomeTtsEngine,
+  KOME_TTS_VOICES,
+  type KomeTtsSpeaker,
+  type KomeTtsModule,
+  type KomeTtsLoader,
+} from './KomeTtsEngine.js';
+export {
   MameTtsEngine,
   MAME_TTS_VOICES,
   type MameTtsSpeaker,
