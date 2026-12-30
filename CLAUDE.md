@@ -115,11 +115,17 @@ Usage:
   were requested together.
 - Invoke `$sync-core-after-chat-upgrade` when asked to propagate a published
   Chat version into Core and core examples.
+- For Core React samples, add in-browser TTS engines to
+  `packages/core/examples/shared/tts-engines` and register them in its `index.ts`.
+  Run `node scripts/sync-sample-tts-engines.mjs` from the repository root, then
+  verify with `node scripts/sync-sample-tts-engines.mjs --check`.
 - When propagating `@aituber-onair/voice` upgrades into `@aituber-onair/core`,
   update all core React examples that expose TTS settings, not only
   `react-basic`: `packages/core/examples/react-basic`,
   `packages/core/examples/react-pngtuber-app`,
   `packages/core/examples/react-media-avatar-app`,
+  `packages/core/examples/react-mesh-avatar-app`,
+  `packages/core/examples/react-single-image-avatar-app`,
   `packages/core/examples/react-pet-app`,
   `packages/core/examples/react-vrm-app`,
   `packages/core/examples/react-live2d-app`,

@@ -1,3 +1,5 @@
+// Shared by the AITuber OnAir examples. In that repository, edit
+// packages/core/examples/shared/tts-engines and run the sync script.
 import type { RegisteredEngine, RegisteredFieldKey } from './index';
 import type { EngineSettings } from './types';
 
@@ -34,6 +36,11 @@ export function TtsEngineSettings({
           ))}
         </select>
       </div>
+      {engine.note && (
+        <div className="settings-field">
+          <small>{engine.note}</small>
+        </div>
+      )}
       {engine.fields.map((field) => {
         const id = `${engine.idPrefix}-${field.id}`;
         return (

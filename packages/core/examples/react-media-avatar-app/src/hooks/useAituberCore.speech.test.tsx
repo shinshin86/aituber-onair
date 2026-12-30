@@ -6,6 +6,7 @@ import {
 import { act, useLayoutEffect } from 'react';
 import { type Root, createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ttsEngines, type RegisteredEngineId } from '../ttsEngines';
 import type { TTSEngineOption } from '../types/settings';
 import { useAituberCore } from './useAituberCore';
 import { useSettings } from './useSettings';
@@ -71,7 +72,7 @@ function Harness() {
 }
 
 // Record makes a newly added engine require coverage here too.
-const engines: Record<TTSEngineOption, true> = {
+const engines: Record<Exclude<TTSEngineOption, RegisteredEngineId>, true> = {
   openai: true,
   geminiTts: true,
   openaiCompatible: true,
@@ -90,7 +91,6 @@ const engines: Record<TTSEngineOption, true> = {
   gradium: true,
   aniwaffle: true,
   openRouter: true,
-  chibiTts: true,
   piperPlus: true,
   webSpeech: true,
   none: true,
@@ -217,7 +217,10 @@ describe('Core speech playback', () => {
     );
   });
 
-  it.each(Object.keys(engines) as TTSEngineOption[])(
+  it.each([
+    ...Object.keys(engines),
+    ...ttsEngines.map(({ id }) => id),
+  ] as TTSEngineOption[])(
     'uses standard playback for %s on creation and settings updates',
     (engine) => {
       mount(engine);

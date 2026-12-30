@@ -52,6 +52,38 @@ async function choose(id: string, value: string) {
 }
 
 describe('OpenRouter TTS settings', () => {
+  it.each([
+    ['chibi', ['yamato', 'mio'], ['speed'], '約10MB'],
+    [
+      'mame',
+      ['yamato', 'mio', 'heart', 'michael'],
+      ['speed', 'pitch', 'intonation'],
+      '第三者の JavaScript',
+    ],
+    ['kome', ['voice-16kb'], ['speed'], '第三者の JavaScript'],
+    ['awa', ['2kb', '754b', '500b'], [], '漢字の読み間違い'],
+    ['tsubu', ['sasayaki'], ['speed', 'pitch'], 'ささやき声'],
+  ] as const)(
+    'renders %s voices, controls and guidance',
+    async (name, voices, fields, note) => {
+      await act(async () => root.render(<Harness />));
+      await act(async () =>
+        Array.from(container.querySelectorAll('button'))
+          .find((button) => button.textContent?.trim() === 'TTS')
+          ?.click(),
+      );
+      await choose('tts-engine', name + 'Tts');
+      expect(optionValues('tts-' + name + '-speaker')).toEqual(voices);
+      expect(
+        Array.from(
+          container.querySelectorAll('input[id^="tts-' + name + '-"]'),
+          (field) => field.id,
+        ),
+      ).toEqual(fields.map((field) => 'tts-' + name + '-' + field));
+      expect(container.textContent).toContain(note);
+    },
+  );
+
   it('replaces an unknown saved chibi-tts voice and saves the voice and speed', async () => {
     localStorage.setItem(
       storageKey,
@@ -63,7 +95,17 @@ describe('OpenRouter TTS settings', () => {
         .find((button) => button.textContent?.trim() === 'TTS')
         ?.click(),
     );
+    expect(optionValues('tts-engine')).toEqual(
+      expect.arrayContaining([
+        'chibiTts',
+        'mameTts',
+        'komeTts',
+        'awaTts',
+        'tsubuTts',
+      ]),
+    );
     expect(select('tts-chibi-speaker').value).toBe('yamato');
+    expect(saved().speaker).toBe('yamato');
     expect(optionValues('tts-chibi-speaker')).toEqual(['yamato', 'mio']);
 
     await choose('tts-chibi-speaker', 'mio');

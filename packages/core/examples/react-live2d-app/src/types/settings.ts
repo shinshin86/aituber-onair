@@ -1,3 +1,4 @@
+import type { RegisteredEngineId, RegisteredFields } from '../ttsEngines';
 import type {
   AniwaffleModel,
   InworldModel,
@@ -54,7 +55,7 @@ export type TTSEngineOption =
   | 'gradium'
   | 'aniwaffle'
   | 'openRouter'
-  | 'chibiTts'
+  | RegisteredEngineId
   | 'piperPlus'
   | 'webSpeech'
   | 'none';
@@ -91,7 +92,7 @@ export interface LLMSettings {
   };
 }
 
-export interface TTSSettings {
+export interface TTSSettings extends RegisteredFields {
   engine: TTSEngineOption;
   openAiModel?: string;
   speaker: string;
@@ -180,7 +181,6 @@ export interface TTSSettings {
   /** Empty until a public-preview model is chosen explicitly. */
   openRouterModel?: '' | OpenRouterTtsModel;
   openRouterApiUrl?: string;
-  chibiTtsSpeed?: string;
   piperPlusBasePath?: string;
   piperPlusModelConfigFile?: string;
   piperPlusModelFile?: string;

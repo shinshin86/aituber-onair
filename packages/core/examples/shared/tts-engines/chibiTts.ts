@@ -1,5 +1,7 @@
+// Shared by the AITuber OnAir examples. In that repository, edit
+// packages/core/examples/shared/tts-engines and run the sync script.
 import { CHIBI_TTS_VOICES, type ChibiTtsLoader } from '@aituber-onair/core';
-import { defineTtsEngine } from './types';
+import { defineTtsEngine, numericOption } from './types';
 
 const loadChibiTts: ChibiTtsLoader = () => import('chibi-runtime/tts');
 
@@ -21,14 +23,12 @@ export const chibiTts = defineTtsEngine({
     },
   ],
   toVoiceOptions(tts, onPlay) {
-    const value = String(tts.chibiTtsSpeed ?? '').trim();
-    const speed = value ? Number(value) : Number.NaN;
     return {
       engineType: 'chibiTts',
       speaker: tts.speaker,
       chibiTtsLoader: loadChibiTts,
-      ...(Number.isFinite(speed) && { chibiTtsSpeed: speed }),
-      onPlay,
+      ...numericOption('chibiTtsSpeed', tts.chibiTtsSpeed),
+      ...(onPlay && { onPlay }),
     };
   },
 });
