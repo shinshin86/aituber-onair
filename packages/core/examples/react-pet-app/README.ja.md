@@ -7,7 +7,7 @@
 
 kome-tts を選んで発話すると、jsDelivr から取得した第三者の JavaScript がページ内で実行されます。
 本番では、内容を確認したファイルを自分のサイトから配信することをおすすめします。
-[各エンジンの特徴と配信手順](../../../voice/README_ja.md#ブラウザ内で音声を合成するエンジンの選び方)をご覧ください。
+[各エンジンの特徴と配信手順](https://github.com/shinshin86/aituber-onair/blob/main/packages/voice/README_ja.md#ブラウザ内で音声を合成するエンジンの選び方)をご覧ください。
 
 ### Chat 0.83.0・Voice 0.36.0
 
