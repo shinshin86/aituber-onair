@@ -60,7 +60,9 @@ Core 0.26.42 から `MODEL_GEMINI_HELIUM`（`gemini-helium`、Gemini API）と `
 
 ### Chat 0.78.0
 
-Core 0.26.40 から、OpenRouter 用に `MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1214`（`deepseek/deepseek-v4.1-flash-1214`）と `MODEL_INCLUSIONAI_LING_3_2_FLASH`（`inclusionai/ling-3.2-flash`、有料）をインポートできます。React Basic のモデル設定でどちらも選べます。どちらもテキスト・画像入力、ストリーミング、ツール呼び出しに対応します。Flash 1214 の推論の既定値は `none` で、Ling に推論レベルの設定はありません。DeepSeek の API を直接使う場合の `deepseek-flash` は、DeepSeek V4.1 Flash 1214 を指すようになりました。
+Core 0.26.40 から、OpenRouter 用に `MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1214`（`deepseek/deepseek-v4.1-flash-1214`）と `MODEL_INCLUSIONAI_LING_3_2_FLASH`（`inclusionai/ling-3.2-flash`、有料）をインポートできます。Flash 1214 はテキスト・画像入力、ストリーミング、ツール呼び出しに対応し、推論の既定値は `none` です。DeepSeek の API を直接使う場合の `deepseek-flash` は、DeepSeek V4.1 Flash 1214 を指します。
+
+OpenRouter の有料版 Ling 3.2 Flash は [2027年1月4日に提供終了予定](https://openrouter.ai/inclusionai/ling-3.2-flash)です。互換用の定数は残しますが、React Basic の新規選択肢からは外します。設定している場合は、別のモデルを選んでください。モデル ID の自動置換は行いません。
 
 直接 Gemini API の `gemini-4-argon` と OpenRouter の `inclusionai/ling-3.0-flash-vl` は、新規の選択肢から外しました。互換用の定数は残しています。2026年12月15日以降、[Google は Argon への直接リクエストを Carbon で処理し、Carbon の料金を適用します](https://aistudio.google.com/docs/deprecations)。OpenRouter の `google/gemini-4-argon` は引き続き使えます。
 

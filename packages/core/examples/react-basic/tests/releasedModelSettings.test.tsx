@@ -165,7 +165,6 @@ describe('released model settings', () => {
     ['google/gemini-helium', ['high', 'medium', 'low'], 'low'],
     ['tencent/hy4-flash', [], undefined],
     ['tencent/hy4.1-flash', ['none', 'high'], 'none'],
-    ['inclusionai/ling-3.2-flash', [], undefined],
     [
       'deepseek/deepseek-v4.1-flash-1214',
       ['max', 'high', 'low', 'none'],
@@ -287,6 +286,7 @@ describe('released model settings', () => {
       'nex-agi/nex-n2.5-pro',
       'nex-agi/nex-n2.6',
       'inclusionai/ling-3.2-flash:free',
+      'inclusionai/ling-3.2-flash',
       'inclusionai/ling-3.0-flash-vl',
     ];
     vi.stubGlobal(

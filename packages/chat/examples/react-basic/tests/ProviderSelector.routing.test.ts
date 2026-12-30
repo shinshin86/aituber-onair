@@ -6,7 +6,6 @@ import { act, createElement } from 'react';
 import { type Root, createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  MODEL_INCLUSIONAI_LING_3_2_FLASH,
   ChatServiceFactory,
   OPENAI_DEPRECATED_MODELS,
   OPENROUTER_DEPRECATED_MODELS,
@@ -88,16 +87,6 @@ const additions = [
     vision: true,
   },
 
-  {
-    provider: 'openrouter',
-    providerLabel: 'OpenRouter',
-    model: MODEL_INCLUSIONAI_LING_3_2_FLASH,
-    label: 'Ling 3.2 Flash',
-    defaultModel: MODEL_GOOGLE_GEMMA_4_31B_IT_FREE,
-    defaultLabel: 'Gemma 4 31B IT (Free)',
-    endpoint: ENDPOINT_OPENROUTER_API,
-    vision: true,
-  },
   {
     provider: 'openrouter',
     providerLabel: 'OpenRouter',

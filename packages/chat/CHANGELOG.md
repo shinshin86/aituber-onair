@@ -1,5 +1,14 @@
 # @aituber-onair/chat
 
+## Unreleased
+
+### Deprecated
+
+- Deprecate paid Ling 3.2 Flash (`inclusionai/ling-3.2-flash`) ahead of its
+  OpenRouter retirement on January 4, 2027. Remove it from supported models
+  and the React picker. Keep the exported ID and preserve explicitly configured
+  requests without substitution.
+
 ## 0.83.0
 
 ### Added

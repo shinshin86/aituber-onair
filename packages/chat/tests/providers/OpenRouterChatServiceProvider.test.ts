@@ -287,7 +287,6 @@ describe('OpenRouterChatServiceProvider', () => {
         MODEL_MOONSHOTAI_KIMI_K3_1_PRO,
         MODEL_MINIMAX_M3_1_FLASH,
         MODEL_MINIMAX_M4,
-        MODEL_INCLUSIONAI_LING_3_2_FLASH,
         MODEL_OPENAI_GPT_6_1_TERRA,
         MODEL_OPENAI_GPT_LUNA_LATEST,
         MODEL_OPENAI_GPT_TERRA_LATEST,
@@ -323,6 +322,7 @@ describe('OpenRouterChatServiceProvider', () => {
       [MODEL_UNBIASED_PARETO_26_10, 'unbiased/pareto-26.10'],
       [MODEL_NEX_AGI_NEX_N2_6, 'nex-agi/nex-n2.6'],
       [MODEL_INCLUSIONAI_LING_3_0_FLASH_VL, 'inclusionai/ling-3.0-flash-vl'],
+      [MODEL_INCLUSIONAI_LING_3_2_FLASH, 'inclusionai/ling-3.2-flash'],
       [MODEL_NEX_AGI_NEX_N2_5_PRO, 'nex-agi/nex-n2.5-pro'],
       [
         MODEL_INCLUSIONAI_LING_3_2_FLASH_FREE,

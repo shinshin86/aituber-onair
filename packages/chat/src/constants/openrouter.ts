@@ -78,6 +78,7 @@ export const MODEL_UNBIASED_PARETO_26_10 = 'unbiased/pareto-26.10';
 /** @deprecated Expires on OpenRouter on December 15, 2026. */
 export const MODEL_INCLUSIONAI_LING_3_0_FLASH_VL =
   'inclusionai/ling-3.0-flash-vl';
+/** @deprecated Retires on OpenRouter on January 4, 2027. */
 export const MODEL_INCLUSIONAI_LING_3_2_FLASH = 'inclusionai/ling-3.2-flash';
 /** @deprecated No endpoint on OpenRouter as of December 2, 2026. */
 export const MODEL_NEX_AGI_NEX_N2_5_PRO = 'nex-agi/nex-n2.5-pro';
@@ -239,6 +240,7 @@ export const MODEL_QWEN_QWEN_3_8_FLASH = 'qwen/qwen3.8-flash';
 
 // Deprecated or removed catalog IDs remain exported for compatibility.
 export const OPENROUTER_DEPRECATED_MODELS = [
+  MODEL_INCLUSIONAI_LING_3_2_FLASH,
   MODEL_INCLUSIONAI_LING_3_0_FLASH_VL,
   MODEL_UPSTAGE_SOLAR_MINI4,
   MODEL_OPENAI_GPT_5_MINI,
@@ -751,7 +753,6 @@ export const OPENROUTER_VISION_SUPPORTED_MODELS = [
   MODEL_MINIMAX_M4,
   MODEL_UNBIASED_PARETO_26_10,
   MODEL_INCLUSIONAI_LING_3_0_FLASH_VL,
-  MODEL_INCLUSIONAI_LING_3_2_FLASH,
   MODEL_NEX_AGI_NEX_N2_5_PRO,
 
   MODEL_XIAOMI_MIMO_V2_6_FLASH,
@@ -862,8 +863,13 @@ export function isOpenRouterFreeModel(model: string): boolean {
  * @returns True if the model supports vision
  */
 export function isOpenRouterVisionModel(model: string): boolean {
-  return OPENROUTER_VISION_SUPPORTED_MODELS.some((visionModel) =>
-    model.includes(visionModel),
+  // Preserve vision routing for explicit compatibility IDs without listing
+  // them as current vision options.
+  return (
+    model.includes(MODEL_INCLUSIONAI_LING_3_2_FLASH) ||
+    OPENROUTER_VISION_SUPPORTED_MODELS.some((visionModel) =>
+      model.includes(visionModel),
+    )
   );
 }
 
