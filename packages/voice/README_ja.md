@@ -823,6 +823,8 @@ mame-tts、kome-tts、awa-tts、tsubu-tts は呼び出し元のスレッドで�
 npm install @aituber-onair/voice https://codeload.github.com/shunmoridev/mame-tts/tar.gz/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8
 ```
 
+npm 12 は、既定では URL を指定したパッケージをインストールしません。npm 12 を使う場合は、先にプロジェクトの `.npmrc` へ `allow-remote=root` を追加してください。許可されるのは、自分の `package.json` に書いた URL だけです。
+
 ```ts
 import { VoiceEngineAdapter } from '@aituber-onair/voice';
 

@@ -841,6 +841,8 @@ These engines synthesize in the browser or Node.js without an API key. Each requ
 npm install @aituber-onair/voice https://codeload.github.com/shunmoridev/mame-tts/tar.gz/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8
 ```
 
+npm 12 refuses tarball URLs by default. If you use it, add `allow-remote=root` to your project's `.npmrc` before you run the command. It allows only the URLs listed in your own `package.json`.
+
 ```ts
 import { VoiceEngineAdapter } from '@aituber-onair/voice';
 
