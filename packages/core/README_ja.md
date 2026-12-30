@@ -1,5 +1,27 @@
 # AITuber OnAir Core
 
+### Voice 0.37.0 の小型音声エンジン4種
+
+Core 0.27.1 から、API キーも音声合成サーバーも使わずに、ブラウザ内で日本語の音声を生成するエンジンを4つ追加で選べます。
+
+| エンジン | `engineType` | 初回ダウンロード | 主な用途 | 必須オプション |
+| --- | --- | --- | --- | --- |
+| mame-tts | `mameTts` | 約634 KB | 日本語と英語、声の高さの調整 | `mameTtsLoader` |
+| kome-tts | `komeTts` | 約775 KB | 日本語の会話 | `komeTtsLoader` |
+| awa-tts | `awaTts` | 約72 KB | かな中心の短いセリフ | なし |
+| tsubu-tts | `tsubuTts` | 約23 KB | ささやき声の短い演出 | なし |
+
+```typescript
+import type { TsubuTtsVoiceServiceOptions } from '@aituber-onair/core';
+
+const voiceOptions = {
+  engineType: 'tsubuTts',
+  speaker: 'sasayaki',
+} satisfies TsubuTtsVoiceServiceOptions;
+```
+
+エンジンのクラス、声の一覧、オプションの型も Core からインポートできます。mame-tts と kome-tts はランタイムをアプリ側で用意し、読み込み関数で渡します。awa-tts と tsubu-tts は漢字を読み間違えることが多いため、配信で使う前に音声を確認してください。導入方法、自己配信、制限事項は [Voice の設定手順](../voice/README_ja.md#ブラウザ内で音声を合成するエンジンの選び方)をご覧ください。
+
 ### Chat 0.83.0・Voice 0.36.0
 
 Core 0.26.46 は Chat 0.83.0 と Voice 0.36.0 を使います。

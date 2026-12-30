@@ -1,5 +1,32 @@
 # AITuber OnAir Core
 
+### Four small in-browser speech engines in Voice 0.37.0
+
+Core 0.27.1 adds four engines that generate Japanese speech in the browser with
+no API key or speech server:
+
+| Engine | `engineType` | First download | Suggested use | Required option |
+| --- | --- | --- | --- | --- |
+| mame-tts | `mameTts` | ~634 KB | Japanese and English, pitch control | `mameTtsLoader` |
+| kome-tts | `komeTts` | ~775 KB | Japanese dialogue | `komeTtsLoader` |
+| awa-tts | `awaTts` | ~72 KB | Short kana phrases | None |
+| tsubu-tts | `tsubuTts` | ~23 KB | Short whispered effects | None |
+
+```typescript
+import type { TsubuTtsVoiceServiceOptions } from '@aituber-onair/core';
+
+const voiceOptions = {
+  engineType: 'tsubuTts',
+  speaker: 'sasayaki',
+} satisfies TsubuTtsVoiceServiceOptions;
+```
+
+Core re-exports the engine classes, voice lists, and option types. mame-tts and
+kome-tts need a runtime that your app supplies through the loader. awa-tts and
+tsubu-tts misread many kanji, so listen to the result before broadcasting. See
+the [Voice setup guide](../voice/README.md#choosing-an-in-browser-speech-engine)
+for installation, self-hosting, and limits.
+
 ### Chat 0.83.0 and Voice 0.36.0
 
 Core 0.26.46 uses Chat 0.83.0 and Voice 0.36.0.

@@ -1,5 +1,14 @@
 # @aituber-onair/core
 
+## 0.27.1
+
+### Patch Changes
+
+- Update to Voice 0.37.0 and re-export its four new engines, `MameTtsEngine`,
+  `KomeTtsEngine`, `AwaTtsEngine`, and `TsubuTtsEngine`, with their voice lists
+  and option types. They generate Japanese speech in the browser with no server
+  or API key.
+
 ## 0.27.0
 
 ### Minor Changes
