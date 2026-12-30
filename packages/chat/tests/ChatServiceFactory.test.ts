@@ -238,6 +238,7 @@ describe('ChatServiceFactory', () => {
       expect(providers.has('sakana')).toBe(true);
       expect(providers.has('sarashina')).toBe(true);
       expect(providers.has('plamo')).toBe(true);
+      expect(providers.has('voight')).toBe(true);
     });
 
     it('should return mutable map that allows modifications', () => {
@@ -270,6 +271,7 @@ describe('ChatServiceFactory', () => {
       expect(availableProviders).toContain('sakana');
       expect(availableProviders).toContain('sarashina');
       expect(availableProviders).toContain('plamo');
+      expect(availableProviders).toContain('voight');
     });
 
     it('should include newly registered providers', () => {
@@ -296,6 +298,7 @@ describe('ChatServiceFactory', () => {
       expect(availableProviders).toContain('sakana');
       expect(availableProviders).toContain('sarashina');
       expect(availableProviders).toContain('plamo');
+      expect(availableProviders).toContain('voight');
     });
   });
 
@@ -595,6 +598,7 @@ describe('ChatServiceFactory', () => {
       expect(providers.has('sakana')).toBe(true);
       expect(providers.has('sarashina')).toBe(true);
       expect(providers.has('plamo')).toBe(true);
+      expect(providers.has('voight')).toBe(true);
       expect(providers.size).toBeGreaterThanOrEqual(3);
     });
   });

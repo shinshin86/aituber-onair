@@ -34,6 +34,7 @@ const routes = [
     forwardsExisting: false,
   },
   { name: 'PLaMo', provider: 'plamo', options: {}, forwardsExisting: true },
+  { name: 'Voight', provider: 'voight', options: {}, forwardsExisting: true },
   {
     name: 'DeepSeek',
     provider: 'deepseek',

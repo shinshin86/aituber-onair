@@ -22,6 +22,7 @@ const KNOWN_CHAT_PROVIDERS = new Set([
   'plamo',
   'sakana',
   'sarashina',
+  'voight',
   'xai',
   'zai',
 ]);
@@ -38,6 +39,7 @@ const TOOL_SUPPORTED_PROVIDERS = new Set([
   'plamo',
   'sakana',
   'sarashina',
+  'voight',
   'xai',
   'zai',
 ]);

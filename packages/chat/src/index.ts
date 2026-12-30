@@ -30,6 +30,7 @@ export type {
   SakanaChatServiceOptions,
   SarashinaChatServiceOptions,
   PlamoChatServiceOptions,
+  VoightChatServiceOptions,
   ChatServiceProvider,
   VisionSupportLevel,
 } from './services/providers/ChatServiceProvider.js';
@@ -86,6 +87,10 @@ export { SarashinaChatServiceProvider } from './services/providers/sarashina/Sar
 // PLaMo provider exports
 export { PlamoChatService } from './services/providers/plamo/PlamoChatService.js';
 export { PlamoChatServiceProvider } from './services/providers/plamo/PlamoChatServiceProvider.js';
+
+// Voight provider exports
+export { VoightChatService } from './services/providers/voight/VoightChatService.js';
+export { VoightChatServiceProvider } from './services/providers/voight/VoightChatServiceProvider.js';
 
 // Constants exports
 export * from './constants/index.js';

@@ -142,6 +142,7 @@ describe.skipIf(!hasUmdBundle)('UMD Bundle', () => {
         'sakana',
         'sarashina',
         'plamo',
+        'voight',
       ];
 
       for (const provider of providers) {

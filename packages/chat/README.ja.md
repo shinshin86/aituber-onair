@@ -2,11 +2,11 @@
 
 ![@aituber-onair/chat ロゴ](./images/aituber-onair-chat.png)
 
-AITuber OnAirのチャット・LLM API統合ライブラリです。このパッケージは、OpenAI、ローカルLLM含むOpenAI互換プロバイダー、Claude、Gemini、Gemini Nano（Chromeブラウザ内蔵AI）、OpenRouter、Z.ai、xAI、Kimi、DeepSeek、Mistral、Sakana AI、Sarashina、PLaMo、Agent SDKプロバイダー等の様々なAIチャットプロバイダーとやり取りするための統一されたインターフェースを提供します。
+AITuber OnAirのチャット・LLM API統合ライブラリです。このパッケージは、OpenAI、ローカルLLM含むOpenAI互換プロバイダー、Claude、Gemini、Gemini Nano（Chromeブラウザ内蔵AI）、OpenRouter、Z.ai、xAI、Kimi、DeepSeek、Mistral、Sakana AI、Sarashina、PLaMo、Voight、Agent SDKプロバイダー等の様々なAIチャットプロバイダーとやり取りするための統一されたインターフェースを提供します。
 
 ## 機能
 
-- 🤖 **複数のAIプロバイダー対応**: OpenAI、ローカルLLM含むOpenAI互換プロバイダー、Claude (Anthropic)、Google Gemini、Gemini Nano（Chromeブラウザ内蔵AI）、OpenRouter、Z.ai、xAI、Kimi、DeepSeek、Mistral、Sakana AI、Sarashina、PLaMo、Agent SDKプロバイダー
+- 🤖 **複数のAIプロバイダー対応**: OpenAI、ローカルLLM含むOpenAI互換プロバイダー、Claude (Anthropic)、Google Gemini、Gemini Nano（Chromeブラウザ内蔵AI）、OpenRouter、Z.ai、xAI、Kimi、DeepSeek、Mistral、Sakana AI、Sarashina、PLaMo、Voight、Agent SDKプロバイダー
 - 🔄 **統一されたインターフェース**: 異なるプロバイダー間での一貫したAPI
 - 🛠️ **ツール・関数呼び出し**: AI関数呼び出しの自動反復処理をサポート
 - 💬 **ストリーミングレスポンス**: リアルタイムストリーミングチャット応答
@@ -1500,6 +1500,22 @@ const plamoService = ChatServiceFactory.createChatService('plamo', {
 - このproviderではvision対応はサポート対象として扱いません。
 - PLaMoは`openai-compatible`にendpointとmodelを直接指定して使うこともできます。
 
+#### Voight
+
+```typescript
+const voightService = ChatServiceFactory.createChatService('voight', {
+  apiKey: process.env.VOIGHT_API_KEY,
+  model: 'qwen/qwen3.8-27b',
+  reasoning_effort: 'none', // 任意: Qwen モデルの応答を速くします
+});
+```
+
+注意:
+- [Voight](https://voight.xyz) は、複数の開発元のモデルを1つのキーで利用できるサービスです。`https://gateway.voight.xyz/v1/chat/completions` の OpenAI 互換 Chat Completions を利用します。
+- 定数として公開しているモデルは `qwen/qwen3.8-27b`（既定）、`qwen/qwen4-35b-a3b`、`z-ai/glm-5.4`、`z-ai/glm-5.3-flash` です。4モデルとも画像入力に対応しています。[モデル一覧](https://voight.xyz/models)にあるほかの ID も `model` に指定できます。その場合、vision 対応は `unknown` として扱います。
+- `reasoning_effort` は指定したときだけ送信します。これらのモデルは既定で推論を行い、推論も `responseLength` による出力上限に含まれるため、短い設定では返答が途中で切れることがあります。Qwen モデルでは `reasoning_effort: 'none'` で防げます。
+- API はブラウザからのリクエスト（CORS）に対応していますが、公開アプリに API キーを含めないでください。その場合はバックエンドのプロキシを使ってください。
+
 #### Gemini Nano（Chromeブラウザ内蔵AI）
 
 ```typescript
@@ -1928,6 +1944,7 @@ vision、JSON mode、reasoning 設定を使うべきかを provider 固有ロジ
 - **Sakana AI**: Fugu、Fugu Ultra、日本語特化・ビジョン対応のSakana Namazu（`sakana-namazu`）をOpenAI互換Chat Completions経由でサポート。Namazuのthinkingはデフォルト無効です
 - **Sarashina**: ベータのバックエンド専用 API。テキスト、streaming、tools、暗号化 reasoning の再送に対応します。既定モデルは Nano で、Mini と Mini Thinking は明示選択です。認証、データ利用規約、出力上限は Sarashina の節を参照してください。
 - **PLaMo**: OpenAI 互換の Chat Completions で PLaMo 3.1 Prime（`plamo-3.1-prime`、既定）と PLaMo 3.0 Prime（`plamo-3.0-prime`）を利用できます。提供終了済みの 2.2 の定数は互換性のため引き続き公開しています。
+- **Voight**: OpenAI 互換の Chat Completions で Qwen 3.8 27B（`qwen/qwen3.8-27b`、既定）、Qwen4 35B A3B（`qwen/qwen4-35b-a3b`）、GLM-5.4（`z-ai/glm-5.4`）、GLM-5.3 Flash（`z-ai/glm-5.3-flash`）を利用できます。テキストと画像入力に対応しています。
 - **Gemini Nano**: Chromeブラウザ内蔵AI（LanguageModel API）。デバイス上で動作し、APIキー不要。Webページでは対応するデスクトップ端末上のChrome 148以降が必要で、Chromeフラグの設定は不要。`promptStreaming()` が利用できる場合はストリーミングし、ビジョン非対応
 
 ## ライセンス

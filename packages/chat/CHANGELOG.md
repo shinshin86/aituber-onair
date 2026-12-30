@@ -1,5 +1,12 @@
 # @aituber-onair/chat
 
+## Unreleased
+
+### Added
+
+- Add Voight as a chat provider (`voight`) with Qwen and GLM models, image input,
+  streaming, function tools, and optional `reasoning_effort`.
+
 ## 0.83.0
 
 ### Added

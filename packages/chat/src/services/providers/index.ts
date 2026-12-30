@@ -10,6 +10,7 @@ import { OpenRouterChatServiceProvider } from './openrouter/OpenRouterChatServic
 import { PlamoChatServiceProvider } from './plamo/PlamoChatServiceProvider.js';
 import { SarashinaChatServiceProvider } from './sarashina/SarashinaChatServiceProvider.js';
 import { SakanaChatServiceProvider } from './sakana/SakanaChatServiceProvider.js';
+import { VoightChatServiceProvider } from './voight/VoightChatServiceProvider.js';
 import { XAIChatServiceProvider } from './xai/XAIChatServiceProvider.js';
 import { ZAIChatServiceProvider } from './zai/ZAIChatServiceProvider.js';
 
@@ -28,4 +29,5 @@ export const DEFAULT_CHAT_SERVICE_PROVIDERS = [
   new SakanaChatServiceProvider(),
   new PlamoChatServiceProvider(),
   new SarashinaChatServiceProvider(),
+  new VoightChatServiceProvider(),
 ];

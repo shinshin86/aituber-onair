@@ -239,6 +239,17 @@ export type PlamoChatServiceOptions = Omit<
   reasoning_effort?: PlamoReasoningEffort;
 };
 
+export type VoightChatServiceOptions = DisallowKeys<
+  BaseChatServiceOptions,
+  | 'verbosity'
+  | 'gpt5Preset'
+  | 'gpt5EndpointPreference'
+  | 'enableReasoningSummary'
+  | 'includeReasoning'
+  | 'reasoningMaxTokens'
+  | 'thinking'
+>;
+
 export type ZAIChatServiceOptions = Omit<
   DisallowKeys<
     BaseChatServiceOptions,
@@ -315,6 +326,7 @@ export type ChatServiceOptionsByProvider = {
   sakana: SakanaChatServiceOptions;
   sarashina: SarashinaChatServiceOptions;
   plamo: PlamoChatServiceOptions;
+  voight: VoightChatServiceOptions;
   'gemini-nano': GeminiNanoChatServiceOptions;
 };
 
