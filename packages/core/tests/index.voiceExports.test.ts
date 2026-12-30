@@ -23,6 +23,25 @@ import {
   type ChibiTtsModule,
   type ChibiTtsSpeaker,
   type ChibiTtsVoiceServiceOptions,
+  MameTtsEngine,
+  MAME_TTS_VOICES,
+  type MameTtsLoader,
+  type MameTtsModule,
+  type MameTtsSpeaker,
+  type MameTtsVoiceServiceOptions,
+  KomeTtsEngine,
+  KOME_TTS_VOICES,
+  type KomeTtsLoader,
+  type KomeTtsModule,
+  type KomeTtsSpeaker,
+  type KomeTtsVoiceServiceOptions,
+  AwaTtsEngine,
+  AWA_TTS_VOICES,
+  type AwaTtsVoiceServiceOptions,
+  TsubuTtsEngine,
+  TSUBU_TTS_VOICES,
+  type TsubuTtsVoiceServiceOptions,
+  VoiceEngineAdapter,
   type AniwaffleModel,
   type AniwaffleVoiceServiceOptions,
   CartesiaEngine,
@@ -100,6 +119,59 @@ describe('Core index voice re-exports', () => {
     expect(new ChibiTtsEngine().fetchAudio).toBeTypeOf('function');
     expect(options.speaker).toBe('yamato');
     expect(CHIBI_TTS_VOICES).toEqual(['yamato', 'mio']);
+  });
+
+  it('re-exports the mame, kome, awa and tsubu engines and option types', async () => {
+    const pcm = new Float32Array([0.5]);
+    const mameSpeaker: MameTtsSpeaker = {
+      speak: () => ({ audio: pcm, sampleRate: 24000 }),
+    };
+    const mameModule: MameTtsModule = { load: async () => mameSpeaker };
+    const mameTtsLoader: MameTtsLoader = async () => mameModule;
+    const komeSpeaker: KomeTtsSpeaker = {
+      sentences: (text) => [text],
+      reading: (text) => text,
+      say: () => ({ pcm }),
+    };
+    const komeModule: KomeTtsModule = { load: async () => komeSpeaker };
+    const komeTtsLoader: KomeTtsLoader = async () => komeModule;
+    const played: number[] = [];
+    const onPlay = async (audio: ArrayBuffer) => {
+      played.push(audio.byteLength);
+    };
+    const mame: MameTtsVoiceServiceOptions = {
+      engineType: 'mameTts',
+      speaker: MAME_TTS_VOICES[0],
+      mameTtsLoader,
+      onPlay,
+    };
+    const kome: KomeTtsVoiceServiceOptions = {
+      engineType: 'komeTts',
+      speaker: KOME_TTS_VOICES[0],
+      komeTtsLoader,
+      onPlay,
+    };
+    const awa: AwaTtsVoiceServiceOptions = {
+      engineType: 'awaTts',
+      speaker: AWA_TTS_VOICES[0],
+    };
+    const tsubu: TsubuTtsVoiceServiceOptions = {
+      engineType: 'tsubuTts',
+      speaker: TSUBU_TTS_VOICES[0],
+    };
+
+    for (const options of [mame, kome])
+      await new VoiceEngineAdapter(options).speak({ text: 'テスト' });
+
+    expect(played).toEqual([46, 46]);
+    expect([awa.speaker, tsubu.speaker]).toEqual(['2kb', 'sasayaki']);
+    for (const Engine of [
+      MameTtsEngine,
+      KomeTtsEngine,
+      AwaTtsEngine,
+      TsubuTtsEngine,
+    ])
+      expect(new Engine().fetchAudio).toBeTypeOf('function');
   });
 
   it('re-exports voice engine classes', () => {
