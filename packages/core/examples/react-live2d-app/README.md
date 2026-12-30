@@ -1,5 +1,14 @@
 # Live2D Chat
 
+### Voice 0.37.0
+
+The voice settings now offer mame-tts, kome-tts, awa-tts and tsubu-tts alongside
+chibi-tts. All five synthesize speech in the browser without a speech API key.
+
+Speaking with kome-tts runs third-party JavaScript from jsDelivr in the page.
+For production, review and serve the files yourself. See the
+[Voice engine comparison and setup instructions](../../../voice/README.md#choosing-an-in-browser-speech-engine).
+
 ### Chat 0.83.0 and Voice 0.36.0
 
 Core 0.26.46 uses Chat 0.83.0 and Voice 0.36.0.

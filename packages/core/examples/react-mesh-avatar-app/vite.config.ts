@@ -88,8 +88,8 @@ function transcriptionAssets(): Plugin {
 }
 
 export default defineConfig({
-  // Pre-bundling would break the .wasm URLs that chibi-runtime resolves.
-  optimizeDeps: { exclude: ['chibi-runtime'] },
+  // Keep runtime-relative model and WASM URLs intact.
+  optimizeDeps: { exclude: ['chibi-runtime', 'mame-tts'] },
   server: {
     proxy: {
       '^/api/typesafe/systemone$': typesafeProxy,

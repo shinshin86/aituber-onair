@@ -1,3 +1,4 @@
+// Generated copies: do not edit directly. Edit shared/tts-engines instead.
 import type { RegisteredEngine, RegisteredFieldKey } from './index';
 import type { EngineSettings } from './types';
 
@@ -34,6 +35,11 @@ export function TtsEngineSettings({
           ))}
         </select>
       </div>
+      {engine.note && (
+        <div className="settings-field">
+          <small>{engine.note}</small>
+        </div>
+      )}
       {engine.fields.map((field) => {
         const id = `${engine.idPrefix}-${field.id}`;
         return (

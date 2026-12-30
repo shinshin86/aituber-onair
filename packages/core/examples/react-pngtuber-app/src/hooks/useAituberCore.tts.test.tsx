@@ -3,7 +3,7 @@ import { AITuberOnAirCore } from '@aituber-onair/core';
 import { act, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
-import { fieldDefaults, normalizeSpeaker } from '../ttsEngines';
+import { fieldDefaults, normalizeSpeaker, ttsEngines } from '../ttsEngines';
 import { chibiTts } from '../ttsEngines/chibiTts';
 import { useAituberCore } from './useAituberCore';
 import { useSettings } from './useSettings';
@@ -52,7 +52,7 @@ it('refreshes voice options on field changes but not unrelated settings', async 
     .spyOn(AITuberOnAirCore.prototype, 'updateVoiceService')
     .mockImplementation(() => {});
   const root = createRoot(document.createElement('div'));
-  let controls: ReturnType<typeof useSettings>;
+  let controls!: ReturnType<typeof useSettings>;
   function Harness() {
     const state = useSettings();
     useAituberCore({
@@ -67,10 +67,30 @@ it('refreshes voice options on field changes but not unrelated settings', async 
   }
   localStorage.setItem(
     'react-pngtuber-app-settings',
-    JSON.stringify({ tts: { engine: 'none' } }),
+    JSON.stringify({
+      tts: { engine: 'chibiTts', speaker: 'mio', chibiTtsSpeed: '1.3' },
+    }),
   );
   try {
     await act(async () => root.render(<Harness />));
+    expect(update).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        engineType: 'chibiTts',
+        speaker: 'mio',
+        chibiTtsSpeed: 1.3,
+      }),
+    );
+    for (const engine of ttsEngines) {
+      await act(async () => controls.updateTTSEngine(engine.id));
+      await act(async () => {
+        controls.updateTTSSpeaker(engine.voices[engine.voices.length - 1]);
+        for (const field of engine.fields)
+          controls.updateTtsField(field.key, '1');
+      });
+      expect(update).toHaveBeenLastCalledWith(
+        engine.toVoiceOptions(controls.settings.tts, expect.any(Function)),
+      );
+    }
     await act(async () => controls.updateTTSEngine('chibiTts'));
     expect(update).toHaveBeenLastCalledWith(
       expect.objectContaining({ engineType: 'chibiTts', speaker: 'yamato' }),
@@ -93,4 +113,73 @@ it('refreshes voice options on field changes but not unrelated settings', async 
   } finally {
     await act(async () => root.unmount());
   }
+});
+
+it('keeps IDs, DOM prefixes and storage keys unique in menu order', () => {
+  expect(ttsEngines.map((engine) => engine.id)).toEqual([
+    'chibiTts',
+    'mameTts',
+    'komeTts',
+    'awaTts',
+    'tsubuTts',
+  ]);
+  for (const names of [
+    ttsEngines.map((engine) => engine.id),
+    ttsEngines.map((engine) => engine.idPrefix),
+    ttsEngines.flatMap((engine) => engine.fields.map((field) => field.key)),
+  ]) {
+    expect(new Set(names).size).toBe(names.length);
+  }
+});
+
+it('maps only finite values and preserves negative pitch and zero intonation', () => {
+  const [, mame, kome, awa, tsubu] = ttsEngines;
+  expect(
+    mame.toVoiceOptions(
+      {
+        speaker: 'heart',
+        mameTtsSpeed: ' 1.2 ',
+        mameTtsPitch: '-3',
+        mameTtsIntonation: '0',
+      },
+      onPlay,
+    ),
+  ).toEqual({
+    engineType: 'mameTts',
+    speaker: 'heart',
+    mameTtsLoader: expect.any(Function),
+    mameTtsSpeed: 1.2,
+    mameTtsPitch: -3,
+    mameTtsIntonation: 0,
+    onPlay,
+  });
+  expect(
+    kome.toVoiceOptions(
+      { speaker: 'voice-16kb', komeTtsSpeed: '1.25' },
+      onPlay,
+    ),
+  ).toEqual({
+    engineType: 'komeTts',
+    speaker: 'voice-16kb',
+    komeTtsSpeed: 1.25,
+    komeTtsLoader: expect.any(Function),
+    onPlay,
+  });
+  expect(awa.toVoiceOptions({ speaker: '500b' }, onPlay)).toEqual({
+    engineType: 'awaTts',
+    speaker: '500b',
+    onPlay,
+  });
+  expect(
+    tsubu.toVoiceOptions(
+      { speaker: 'sasayaki', tsubuTtsSpeed: '1.1', tsubuTtsPitch: '-2' },
+      onPlay,
+    ),
+  ).toEqual({
+    engineType: 'tsubuTts',
+    speaker: 'sasayaki',
+    tsubuTtsSpeed: 1.1,
+    tsubuTtsPitch: -2,
+    onPlay,
+  });
 });

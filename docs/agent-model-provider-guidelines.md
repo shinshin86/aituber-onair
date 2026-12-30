@@ -468,10 +468,18 @@ Consider core/example propagation when:
 - Voice-list fetching or custom API URL entry is needed
 - README changes imply a user-facing starter/example workflow change
 
+For Core React samples, add in-browser TTS engines to
+`packages/core/examples/shared/tts-engines` and register them in its `index.ts`.
+Run `node scripts/sync-sample-tts-engines.mjs` from the repository root, then
+verify with `node scripts/sync-sample-tts-engines.mjs --check`.
+
 When TTS settings are involved, check these core React examples as needed:
 
 - `packages/core/examples/react-basic`
 - `packages/core/examples/react-pngtuber-app`
+- `packages/core/examples/react-media-avatar-app`
+- `packages/core/examples/react-mesh-avatar-app`
+- `packages/core/examples/react-single-image-avatar-app`
 - `packages/core/examples/react-pet-app`
 - `packages/core/examples/react-vrm-app`
 - `packages/core/examples/react-live2d-app`

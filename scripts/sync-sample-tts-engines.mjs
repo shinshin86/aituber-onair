@@ -13,8 +13,24 @@ import { join, relative } from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const examples = join(root, 'packages/core/examples');
 const source = join(examples, 'shared/tts-engines');
-const targets = ['react-pngtuber-app'];
-const check = process.argv.includes('--check');
+const targets = [
+  'react-basic',
+  'react-inochi2d-app',
+  'react-live2d-app',
+  'react-media-avatar-app',
+  'react-mesh-avatar-app',
+  'react-pet-app',
+  'react-pngtuber-app',
+  'react-psd-app',
+  'react-purupuru-app',
+  'react-single-image-avatar-app',
+  'react-vrm-app',
+];
+const args = process.argv.slice(2);
+for (const arg of args) {
+  if (arg !== '--check') throw new Error(`Unknown argument: ${arg}`);
+}
+const check = args.includes('--check');
 const files = readdirSync(source).filter((name) => /\.tsx?$/.test(name));
 if (!files.length) throw new Error('No canonical TTS engine files found.');
 

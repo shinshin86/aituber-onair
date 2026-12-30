@@ -1,7 +1,18 @@
+// Generated copies: do not edit directly. Edit shared/tts-engines instead.
 import { chibiTts } from './chibiTts';
+import { mameTts } from './mameTts';
+import { komeTts } from './komeTts';
+import { awaTts } from './awaTts';
+import { tsubuTts } from './tsubuTts';
 import type { EngineSettings } from './types';
 
-export const ttsEngines = [chibiTts] as const;
+export const ttsEngines = [
+  chibiTts,
+  mameTts,
+  komeTts,
+  awaTts,
+  tsubuTts,
+] as const;
 export type RegisteredEngine = (typeof ttsEngines)[number];
 export type RegisteredEngineId = RegisteredEngine['id'];
 export type RegisteredFieldKey = RegisteredEngine['fields'][number]['key'];

@@ -118,6 +118,10 @@ Collect missing inputs before editing:
    - Add provider overview, sample options, and any constraints such as API key
      or local server requirements.
 10. Update examples according to `examples_scope`:
+    - For Core React samples, add in-browser TTS engines to
+      `packages/core/examples/shared/tts-engines` and register them in its `index.ts`.
+      Run `node scripts/sync-sample-tts-engines.mjs` from the repository root, then
+      verify with `node scripts/sync-sample-tts-engines.mjs --check`.
     - For `react-only`, update
       `packages/voice/examples/react-basic/src/App.tsx`
       and the related example README if needed.

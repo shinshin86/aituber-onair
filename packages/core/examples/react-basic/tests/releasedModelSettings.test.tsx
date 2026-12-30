@@ -5,11 +5,15 @@ import App from '../src/App';
 import { openrouterModels } from '../src/constants/openrouter';
 import { refreshCatalog } from '../src/openrouterCatalog';
 
+const voiceOptions = vi.hoisted(() => vi.fn());
 vi.mock('@aituber-onair/voice', async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   return {
     ...actual,
     VoiceEngineAdapter: class {
+      constructor(options: unknown) {
+        voiceOptions(options);
+      }
       speakText = vi.fn(async () => {});
       stop = vi.fn();
       updateOptions = vi.fn();
@@ -65,6 +69,74 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 describe('released model settings', () => {
+  it.each([
+    [
+      'chibiTts',
+      'chibi',
+      'mio',
+      { chibiTtsLoader: expect.any(Function), chibiTtsSpeed: 1.2 },
+    ],
+    [
+      'mameTts',
+      'mame',
+      'heart',
+      {
+        mameTtsLoader: expect.any(Function),
+        mameTtsSpeed: 1.2,
+        mameTtsPitch: -2,
+        mameTtsIntonation: 0,
+      },
+    ],
+    [
+      'komeTts',
+      'kome',
+      'voice-16kb',
+      { komeTtsLoader: expect.any(Function), komeTtsSpeed: 1.2 },
+    ],
+    ['awaTts', 'awa', '500b', {}],
+    [
+      'tsubuTts',
+      'tsubu',
+      'sasayaki',
+      { tsubuTtsSpeed: 1.2, tsubuTtsPitch: -2 },
+    ],
+  ] as const)(
+    'applies %s to the built-in audio player',
+    async (engine, prefix, speaker, options) => {
+      vi.stubGlobal('alert', vi.fn());
+      await act(async () => root.render(<App />));
+      await button('設定');
+      async function enter(id: string, value: string) {
+        const field = container.querySelector<HTMLInputElement>('#' + id)!;
+        await act(async () => {
+          Object.getOwnPropertyDescriptor(
+            HTMLInputElement.prototype,
+            'value',
+          )?.set?.call(field, value);
+          field.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+      }
+      await enter('apiKey', 'test-key');
+      await button('音声設定');
+      await choose('voiceEngine', engine);
+      await choose('tts-' + prefix + '-speaker', speaker);
+      for (const [key, value] of Object.entries(options)) {
+        if (typeof value === 'number')
+          await enter(
+            'tts-' + prefix + '-' + key.slice(engine.length).toLowerCase(),
+            String(value),
+          );
+      }
+      await button('設定を反映');
+      expect(voiceOptions).toHaveBeenLastCalledWith({
+        engineType: engine,
+        speaker,
+        ...options,
+        onComplete: expect.any(Function),
+      });
+    },
+  );
+
   it('offers chibi-tts voices and speed without an API key', async () => {
     await act(async () => root.render(<App />));
     await button('設定');

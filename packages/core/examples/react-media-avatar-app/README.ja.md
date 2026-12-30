@@ -1,5 +1,14 @@
 # Media Avatar Chat
 
+### Voice 0.37.0
+
+音声設定で chibi-tts に加え、mame-tts、kome-tts、awa-tts、tsubu-tts を選べます。
+いずれもブラウザ内で音声を合成し、音声用の API キーは不要です。
+
+kome-tts を選んで発話すると、jsDelivr から取得した第三者の JavaScript がページ内で実行されます。
+本番では、内容を確認したファイルを自分のサイトから配信することをおすすめします。
+[各エンジンの特徴と配信手順](../../../voice/README_ja.md#ブラウザ内で音声を合成するエンジンの選び方)をご覧ください。
+
 ### Chat 0.83.0・Voice 0.36.0
 
 Core 0.26.46 は Chat 0.83.0 と Voice 0.36.0 を使います。
