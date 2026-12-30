@@ -193,7 +193,7 @@ captured frames. `intensity` scales the subsequent animation clock from 0–3;
 
 The page loads user-supplied Core before the Cubism 4 renderer. PixiJS and the
 display plugin load only when Live2D is selected. Live2D uses PixiJS `^7.4.3` and
-`pixi-live2d-display-lipsyncpatch` at `release/v0.5.0-ls-7-noMaskFix`.
+`pixi-live2d-display-lipsyncpatch` at `0.5.0-ls-8`.
 The loopback server serves the harness, configured Core file, and files below
 the model's parent directory, rejecting traversal and symlink escapes.
 
