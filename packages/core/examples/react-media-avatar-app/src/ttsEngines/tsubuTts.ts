@@ -8,7 +8,7 @@ export const tsubuTts = defineTtsEngine({
   label: 'tsubu-tts (Browser)',
   idPrefix: 'tts-tsubu',
   voices: TSUBU_TTS_VOICES,
-  note: '短いささやき声の演出向けです。漢字の読み間違いが多いため、ひらがなで入力して試聴してください。初回に約23KBの読み変換データを取得します。',
+  note: '短いささやき声の演出向けです。漢字の読み間違いが多いため、ひらがなで入力して試聴してください。初回に約23KBの読み変換データを取得します。発話すると、jsDelivr から取得した第三者のコード（WebAssembly）をページ内で実行します。',
   fields: [
     {
       key: 'tsubuTtsSpeed',
