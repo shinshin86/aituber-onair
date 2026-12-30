@@ -121,3 +121,38 @@ jobs:
 
       - name: Build sample
         run: npm --prefix "${{ matrix.sample }}" run build
+
+  # npm 12 refuses Git and tarball URL dependencies by default. A dry run does
+  # not detect them, so install every example from its lockfile.
+  npm-12-install:
+    name: Install examples with npm 12
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Use npm 12
+        run: |
+          npm install --global npm@12
+          npm --version
+
+      - name: Install examples
+        run: |
+          failed=0
+          for lockfile in packages/*/examples/*/package-lock.json; do
+            example=$(dirname "$lockfile")
+            echo "::group::$example"
+            result=0
+            npm --prefix "$example" ci --ignore-scripts --no-audit --no-fund || result=$?
+            echo "::endgroup::"
+            if [ "$result" -ne 0 ]; then
+              echo "::error::npm 12 could not install $example"
+              failed=1
+            fi
+            rm -rf "$example/node_modules"
+          done
+          exit "$failed"

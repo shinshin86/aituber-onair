@@ -858,6 +858,18 @@ const voice = new VoiceEngineAdapter({
 await voice.speak({ text: 'こんにちは、今日はいい天気ですね。' });
 ```
 
+**To self-host the runtime instead of installing it**, review the following eight files (633,509 bytes total) from the [pinned commit](https://github.com/shunmoridev/mame-tts/tree/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8) and keep the `src` and `models` folders side by side, because the module finds its models by relative path. Include `NOTICE`, `LICENSES` and `LICENSE`.
+
+`src/index.js`, `src/mame-yomi.js`, `src/chibi-tts-looped-cnn.js`, `src/english.js`, `src/matmul.js`, `models/mame-yomi.bin`, `models/chibi-tts-looped-cnn.bin`, `models/english.bin`
+
+This example serves the folders under `/mame-tts/`. If your app is served under a sub-path, include it in the URL. This option needs neither the npm setting nor the Vite setting described in this section.
+
+```ts
+const moduleUrl = new URL('/mame-tts/src/index.js', location.href).href;
+const mameTtsLoader = () =>
+  import(/* @vite-ignore */ /* webpackIgnore: true */ moduleUrl);
+```
+
 - `MAME_TTS_VOICES` lists `yamato` and `mio` for Japanese and `heart` and `michael` for English. An unknown name selects `yamato`.
 - Speed defaults to 1 and is limited to 0.25–4. Pitch defaults to 0 semitones. This adapter limits the shift to ±12 semitones (one octave). Intonation defaults to 1 and accepts non-negative multipliers, with 0 for a flat delivery.
 - With Vite, add `optimizeDeps: { exclude: ['mame-tts'] }` so that the dev server can find the model files.

@@ -840,6 +840,18 @@ const voice = new VoiceEngineAdapter({
 await voice.speak({ text: 'こんにちは、今日はいい天気ですね。' });
 ```
 
+**インストールせずに自分のサイトから配信する場合**は、[固定したコミット](https://github.com/shunmoridev/mame-tts/tree/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8)にある次の 8 ファイル（合計 633,509 バイト）の内容を確認して配置します。モデルは相対パスで読み込まれるため、`src` と `models` は同じ階層に置いてください。`NOTICE`、`LICENSES`、`LICENSE` も一緒に配信します。
+
+`src/index.js`、`src/mame-yomi.js`、`src/chibi-tts-looped-cnn.js`、`src/english.js`、`src/matmul.js`、`models/mame-yomi.bin`、`models/chibi-tts-looped-cnn.bin`、`models/english.bin`
+
+この例では `/mame-tts/` の下に置いています。アプリをサブパスで公開している場合は、URL にそのパスも含めてください。この方法では、上記の npm の設定も、下記の Vite の設定も不要です。
+
+```ts
+const moduleUrl = new URL('/mame-tts/src/index.js', location.href).href;
+const mameTtsLoader = () =>
+  import(/* @vite-ignore */ /* webpackIgnore: true */ moduleUrl);
+```
+
 - `MAME_TTS_VOICES` のうち、日本語向けは `yamato` と `mio`、英語向けは `heart` と `michael` です。未登録の話者名は `yamato` に戻ります。
 - 話速は 0.25〜4 倍（既定は 1 倍）です。音高は 0 半音を基準に、このアダプターでは上下 12 半音（1 オクターブ）まで調整できます。抑揚は 0 以上の倍率で、既定は 1、0 で平坦になります。
 - Vite では `optimizeDeps: { exclude: ['mame-tts'] }` を設定してください。設定しないと、開発サーバーがモデルを見つけられません。
