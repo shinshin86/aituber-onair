@@ -1,5 +1,22 @@
 # create-aituber-onair
 
+## 0.3.3
+
+### Patch Changes
+
+- Updated generated starter templates to depend on
+  `@aituber-onair/core@^0.27.1` and
+  `@aituber-onair/transcription@^0.0.11`.
+- Added four in-browser Japanese voice engines to every starter: `mame-tts`,
+  `kome-tts`, `awa-tts`, and `tsubu-tts`. They need no server or API key.
+- Added five speech models to the OpenRouter voice settings: Voxtral Mini TTS
+  3.1, Inworld TTS-2, Inworld TTS-2 Flash, Chatterbox Turbo, and Chatterbox
+  Multilingual.
+- Claude now receives memory summaries and the vision system prompt, which
+  earlier versions dropped. Requests that include them use more input tokens.
+- The Live2D starter can now be installed with npm 12, which refuses Git
+  dependencies by default. Its Live2D renderer now comes from npm.
+
 ## 0.3.2
 
 ### Patch Changes
