@@ -343,11 +343,10 @@ These models omit the reasoning token budget. [Muse Ember 1.1 Free](https://open
 - `openai/gpt-6.3-astra`: GPT-6.3 Astra (OpenRouter); optional paid model with image input, streaming, and tool calls. Reasoning defaults to `low`. [OpenRouter API](https://openrouter.ai/openai/gpt-6.3-astra#api).
 - `moonshotai/kimi-k3.1-pro`: Kimi K3.1 Pro (OpenRouter); image input; none, low, high, max (default `none`).
 - `minimax/minimax-m3.1-flash`: MiniMax M3.1 Flash; image input; low, medium, high, xhigh, max (default `low`).
-- `inclusionai/ling-3.2-flash`: Ling 3.2 Flash; image input; no reasoning effort or token budget.
 
-These additions support tools and streaming. MiniMax requires reasoning. Ling 3.2 Flash uses a paid ID.
+These additions support tools and streaming. MiniMax requires reasoning.
 
-OpenRouter lists December 15, 2026 as the expiration date for `inclusionai/ling-3.0-flash-vl`. Its constant remains exported. The paid `inclusionai/ling-3.2-flash` ID is distinct from the retired `:free` variant.
+OpenRouter lists December 15, 2026 as the expiration date for `inclusionai/ling-3.0-flash-vl`. Its constant remains exported.
 
 - Models: Current text-chat candidates from the public catalog, with unverified curated fallback IDs when discovery is unavailable
 - Vision: Requires both catalog image-input metadata and exact SDK model support
@@ -646,7 +645,7 @@ and the [package limitations](../../README.md#openrouter).
 
 ### Retired OpenRouter models
 
-The picker hides retired IDs in both the fetched catalog and the offline list. OpenRouter lists December 3, 2026 as the expiration date for Solar Mini 4 and December 11, 2026 for GPT-5 Mini and Nano. To change an existing configuration, select a replacement explicitly. See the [OpenRouter model catalog](https://openrouter.ai/api/v1/models) and the [package migration table](../../README.md#retired-openrouter-models).
+The picker hides retired IDs in both the fetched catalog and the offline list. OpenRouter lists December 3, 2026 as the expiration date for Solar Mini 4 and December 11, 2026 for GPT-5 Mini and Nano. OpenRouter also lists [January 4, 2027](https://openrouter.ai/inclusionai/ling-3.2-flash) as the retirement date for the paid Ling 3.2 Flash ID. To change an existing configuration, select a replacement explicitly. See the [OpenRouter model catalog](https://openrouter.ai/api/v1/models) and the [package migration table](../../README.md#retired-openrouter-models).
 
 ### Solar Pro 4 on OpenRouter
 

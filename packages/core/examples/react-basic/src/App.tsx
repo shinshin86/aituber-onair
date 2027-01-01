@@ -12,7 +12,6 @@ import React, {
 } from 'react';
 import {
   AITuberOnAirCore,
-  OPENROUTER_DEPRECATED_MODELS,
   AITuberOnAirCoreEvent,
   AITuberOnAirCoreOptions,
   type Message as ChatMessage,
@@ -128,7 +127,10 @@ import { mistralModels } from './constants/mistral';
 import { sakanaModels } from './constants/sakana';
 import { sarashinaModels } from './constants/sarashina';
 import { plamoModels } from './constants/plamo';
-import { openrouterModels } from './constants/openrouter';
+import {
+  hiddenOpenRouterModels,
+  openrouterModels,
+} from './constants/openrouter';
 import {
   OpenRouterModelPicker,
   useOpenRouterCatalog,
@@ -3728,7 +3730,7 @@ const App: React.FC = () => {
                     />
                   ) : chatProvider === 'openrouter' ? (
                     <OpenRouterModelPicker
-                      hiddenModelIds={OPENROUTER_DEPRECATED_MODELS}
+                      hiddenModelIds={hiddenOpenRouterModels}
                       value={model}
                       onChange={setModel}
                       curatedModels={[

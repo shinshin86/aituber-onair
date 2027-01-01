@@ -115,10 +115,14 @@ defaults to `low`. Select any of these in React Basic.
 
 Core 0.26.40 exports `MODEL_OPENROUTER_DEEPSEEK_V4_1_FLASH_1214`
 (`deepseek/deepseek-v4.1-flash-1214`) and `MODEL_INCLUSIONAI_LING_3_2_FLASH`
-(`inclusionai/ling-3.2-flash`, paid) for OpenRouter. Select either in React
-Basic. Both support text and image input, streaming, and tool calls. Flash 1214
-reasoning defaults to `none`; Ling has no effort setting. The direct
-`deepseek-flash` ID now serves DeepSeek V4.1 Flash 1214.
+(`inclusionai/ling-3.2-flash`, paid) for OpenRouter. DeepSeek V4.1 Flash 1214
+supports text and image input, streaming, and tool calls, and reasoning defaults
+to `none`. The direct `deepseek-flash` ID serves DeepSeek V4.1 Flash 1214.
+
+OpenRouter [retires paid Ling 3.2 Flash on January 4, 2027](https://openrouter.ai/inclusionai/ling-3.2-flash).
+Its constant remains exported for compatibility, but React Basic does not offer
+it for new selection. Choose a replacement explicitly; the model ID is not
+rewritten.
 
 Direct `gemini-4-argon` and OpenRouter `inclusionai/ling-3.0-flash-vl` are no
 longer offered for new selection; their constants remain exported. From

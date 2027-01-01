@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   MODEL_INCLUSIONAI_LING_3_1_FLASH,
+  MODEL_INCLUSIONAI_LING_3_2_FLASH,
   OPENROUTER_FREE_MODELS,
+  OPENROUTER_VISION_SUPPORTED_MODELS,
+  isOpenRouterVisionModel,
   OPENROUTER_MODELS_WITHOUT_REASONING_BUDGET,
   MODEL_ANTHROPIC_CLAUDE_SONNET_5,
   MODEL_OPENROUTER_DEEPSEEK_V4_FLASH_VISION_EXP,
@@ -234,6 +237,15 @@ describe('New explicit OpenRouter reasoning profiles', () => {
       expect(OPENROUTER_MODELS_WITHOUT_REASONING_BUDGET).toContain(model);
     },
   );
+
+  it('keeps explicit paid Ling 3.2 vision routing without listing it', () => {
+    expect(OPENROUTER_VISION_SUPPORTED_MODELS).not.toContain(
+      MODEL_INCLUSIONAI_LING_3_2_FLASH,
+    );
+    expect(isOpenRouterVisionModel(MODEL_INCLUSIONAI_LING_3_2_FLASH)).toBe(
+      true,
+    );
+  });
 
   it('recognizes the retired free Ling 3.2 ID without listing it', () => {
     expect(MODEL_INCLUSIONAI_LING_3_2_FLASH_FREE).toBe(

@@ -874,68 +874,18 @@ describe('React sample model-to-transport flows (mock network only)', () => {
     expect(container.querySelectorAll('.message.assistant')).toHaveLength(2);
   });
 
-  it('Ling 3.2 Flash streams repeated replies and recovers from HTTP errors without unsupported settings', async () => {
-    await chooseButton('.provider-item', 'OpenRouter');
-    await chooseButton('.model-item', 'Ling 3.2 Flash');
-    await change('#api-key', FAKE_KEY);
-    expect(container.querySelector('#openrouter-reasoning-effort')).toBeNull();
-    expect(
-      container.querySelector('#openrouter-reasoning-max-tokens'),
-    ).toBeNull();
-    expect(element<HTMLInputElement>('#image-upload').disabled).toBe(false);
-    pending.push({
-      endpoint: OPENROUTER,
-      response: new Response('{"error":{"message":"Mock rate limit"}}', {
-        status: 429,
-        statusText: 'Too Many Requests',
-      }),
-    });
-    await send('Rejected prompt');
-    expect(element('.error-message').textContent).toContain('429');
-    expect(container.querySelectorAll('.message.assistant')).toHaveLength(0);
-    expect(element<HTMLInputElement>('.chat-input').disabled).toBe(false);
-
-    const stream = streamResponse(OPENROUTER);
-    await send('Retry prompt');
-    await stream.text('こんにちは ');
-    expect(element('.assistant .message-text').textContent).toBe('こんにちは ');
-    expect(container.querySelector('.streaming-indicator')).not.toBeNull();
-    await stream.text('world');
-    await stream.finish();
-    expect(container.querySelector('.error-message')).toBeNull();
-    expect(element('.assistant .message-text').textContent).toBe(
-      'こんにちは world',
-    );
-    await completeReply(OPENROUTER, 'Again', 'Second reply');
-    expect(requests).toHaveLength(3);
-    for (const { url, body } of requests) {
-      expect(url).toBe(OPENROUTER);
-      expect(body.model).toBe('inclusionai/ling-3.2-flash');
-      expect(body.stream).toBe(true);
-      expect(body.reasoning).toEqual({ exclude: true });
-      expect(body.reasoning_effort).toBeUndefined();
-    }
-    expect(requests[2].body.messages).toEqual([
-      { role: 'user', content: 'Rejected prompt' },
-      { role: 'user', content: 'Retry prompt' },
-      { role: 'assistant', content: 'こんにちは world' },
-      { role: 'user', content: 'Again' },
-    ]);
-    expect(container.querySelectorAll('.message.assistant')).toHaveLength(2);
-  });
-
-  it('restores reasoning controls after switching away from Ling 3.2 Flash', async () => {
+  it('restores reasoning controls after switching away from Ling 3.1 Flash', async () => {
     await selectModel(modelCases[2]);
     await change('#api-key', FAKE_KEY);
     await change('#openrouter-reasoning-effort', 'high');
     await change('#openrouter-reasoning-max-tokens', '1024');
-    await chooseButton('.model-item', 'Ling 3.2 Flash');
+    await chooseButton('.model-item', 'Ling 3.1 Flash');
     expect(container.querySelector('#openrouter-reasoning-effort')).toBeNull();
     expect(
       container.querySelector('#openrouter-reasoning-max-tokens'),
     ).toBeNull();
     await completeReply(OPENROUTER);
-    expect(requests.at(-1)!.body.model).toBe('inclusionai/ling-3.2-flash');
+    expect(requests.at(-1)!.body.model).toBe('inclusionai/ling-3.1-flash');
     expect(requests.at(-1)!.body.reasoning).toEqual({ exclude: true });
     await chooseButton('.model-item', 'GPT-6.1 Sol');
     expect(

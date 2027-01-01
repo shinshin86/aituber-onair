@@ -29,7 +29,6 @@ import {
   MODEL_MOONSHOTAI_KIMI_K3_1_PRO,
   MODEL_MINIMAX_M3_1_FLASH,
   MODEL_MINIMAX_M4,
-  MODEL_INCLUSIONAI_LING_3_2_FLASH,
   MODEL_KIMI_K3_1_PRO,
   MODEL_KIMI_K3_1_PRO_HIGHSPEED,
   MODEL_GPT_6_1_TERRA,
@@ -1547,12 +1546,6 @@ export const allModels: ProviderModel[] = [
   {
     id: MODEL_MINIMAX_M4,
     name: 'MiniMax M4 (OpenRouter)',
-    provider: 'openrouter',
-    default: false,
-  },
-  {
-    id: MODEL_INCLUSIONAI_LING_3_2_FLASH,
-    name: 'Ling 3.2 Flash',
     provider: 'openrouter',
     default: false,
   },

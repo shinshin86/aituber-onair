@@ -77,10 +77,13 @@ starts at `low`, with `medium` and `high`. OpenRouter also adds
 ### Chat 0.78.0
 
 Core 0.26.40 uses Chat 0.78.0 and Voice 0.34.0. OpenRouter chat supports
-`deepseek/deepseek-v4.1-flash-1214` and the paid `inclusionai/ling-3.2-flash`,
-both with text and image input, streaming, and tool calls. Flash 1214 reasoning
-defaults to `none`; Ling has no effort setting. The direct `deepseek-flash` ID
-now serves DeepSeek V4.1 Flash 1214.
+`deepseek/deepseek-v4.1-flash-1214` with text and image input, streaming, and tool
+calls. Flash 1214 reasoning defaults to `none`; the direct `deepseek-flash` ID
+serves DeepSeek V4.1 Flash 1214.
+
+OpenRouter [retires paid Ling 3.2 Flash on January 4, 2027](https://openrouter.ai/inclusionai/ling-3.2-flash).
+Its ID (`inclusionai/ling-3.2-flash`) is hidden from new selection. If it is
+already configured, select a different OpenRouter model before retirement.
 
 Direct `gemini-4-argon` and OpenRouter `inclusionai/ling-3.0-flash-vl` are no
 longer offered for new selection. From December 15, 2026,
