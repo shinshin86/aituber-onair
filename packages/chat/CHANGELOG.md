@@ -7,6 +7,15 @@
 - Add Voight as a chat provider (`voight`) with Qwen and GLM models, image input,
   streaming, function tools, and optional `reasoning_effort`.
 
+## 0.83.1
+
+### Deprecated
+
+- Deprecate paid Ling 3.2 Flash (`inclusionai/ling-3.2-flash`) ahead of its
+  OpenRouter retirement on January 4, 2027. Remove it from supported models
+  and the React picker. Keep the exported ID and preserve explicitly configured
+  requests without substitution.
+
 ## 0.83.0
 
 ### Added

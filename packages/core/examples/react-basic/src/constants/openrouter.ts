@@ -1,4 +1,5 @@
 import {
+  OPENROUTER_DEPRECATED_MODELS,
   MODEL_OPENAI_GPT_6_1_TERRA,
   MODEL_GOOGLE_GEMMA_4_31B_IT_FREE,
   MODEL_NVIDIA_NEMOTRON_3_5_SUPER_VL_FREE,
@@ -214,5 +215,11 @@ export const openrouterModels = [
   MODEL_MOONSHOTAI_KIMI_K3_1_PRO,
   MODEL_MINIMAX_M3_1_FLASH,
   MODEL_MINIMAX_M4,
+];
+
+// Hide the retiring ID even with a released Core dependency that predates
+// the SDK deprecation list update.
+export const hiddenOpenRouterModels = [
+  ...OPENROUTER_DEPRECATED_MODELS,
   MODEL_INCLUSIONAI_LING_3_2_FLASH,
 ];

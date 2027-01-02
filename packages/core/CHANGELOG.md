@@ -1,5 +1,12 @@
 # @aituber-onair/core
 
+## Unreleased
+
+### Changed
+
+- Hide the retiring OpenRouter Ling 3.2 Flash paid ID from new selection in
+  the React Basic sample without changing the default or compatibility export.
+
 ## 0.27.1
 
 ### Patch Changes
