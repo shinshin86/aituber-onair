@@ -2,11 +2,11 @@
 
 ![@aituber-onair/chat logo](https://github.com/shinshin86/aituber-onair/raw/main/packages/chat/images/aituber-onair-chat.png)
 
-Chat and LLM API integration library for AITuber OnAir. This package provides a unified interface for interacting with various AI chat providers including OpenAI, OpenAI-compatible, Claude, Gemini, Gemini Nano (Chrome built-in AI), OpenRouter, Z.ai, xAI, Kimi, DeepSeek, Mistral, Sakana AI, Sarashina, PLaMo, and Agent SDK providers.
+Chat and LLM API integration library for AITuber OnAir. This package provides a unified interface for interacting with various AI chat providers including OpenAI, OpenAI-compatible, Claude, Gemini, Gemini Nano (Chrome built-in AI), OpenRouter, Z.ai, xAI, Kimi, DeepSeek, Mistral, Sakana AI, Sarashina, PLaMo, Voight, and Agent SDK providers.
 
 ## Features
 
-- 🤖 **Multiple AI Provider Support**: OpenAI, OpenAI-compatible, Claude (Anthropic), Google Gemini, Gemini Nano (Chrome built-in AI), OpenRouter, Z.ai, xAI, Kimi, DeepSeek, Mistral, Sakana AI, Sarashina, PLaMo, and Agent SDK providers
+- 🤖 **Multiple AI Provider Support**: OpenAI, OpenAI-compatible, Claude (Anthropic), Google Gemini, Gemini Nano (Chrome built-in AI), OpenRouter, Z.ai, xAI, Kimi, DeepSeek, Mistral, Sakana AI, Sarashina, PLaMo, Voight, and Agent SDK providers
 - 🔄 **Unified Interface**: Consistent API across different providers
 - 🛠️ **Tool/Function Calling**: Support for AI function calling with automatic iteration
 - 💬 **Streaming Responses**: Real-time streaming chat responses
@@ -1559,6 +1559,22 @@ Notes:
 - Vision is not advertised as supported by this provider.
 - PLaMo can also be used through `openai-compatible` by manually providing the full endpoint and model.
 
+#### Voight
+
+```typescript
+const voightService = ChatServiceFactory.createChatService('voight', {
+  apiKey: process.env.VOIGHT_API_KEY,
+  model: 'qwen/qwen3.8-27b',
+  reasoning_effort: 'none', // Optional: faster replies on Qwen models
+});
+```
+
+Notes:
+- [Voight](https://voight.xyz) serves models from several makers with one key, through OpenAI-compatible Chat Completions at `https://gateway.voight.xyz/v1/chat/completions`.
+- Exported models: `qwen/qwen3.8-27b` (default), `qwen/qwen4-35b-a3b`, `z-ai/glm-5.4`, and `z-ai/glm-5.3-flash`. All four accept images. Any other ID from the [model catalog](https://voight.xyz/models) can be passed as `model`; its vision support is reported as `unknown`.
+- `reasoning_effort` is sent only when you set it. These models reason by default, and reasoning counts toward the output limit set by `responseLength`, so a short length can cut the reply. On Qwen models, `reasoning_effort: 'none'` avoids it.
+- The API allows browser requests (CORS), but do not ship an API key in a public app. Use a backend proxy there.
+
 #### Gemini Nano (Chrome Built-in AI)
 
 ```typescript
@@ -1993,6 +2009,7 @@ Currently, the following AI providers are built-in:
 - **Sakana AI**: Supports Fugu (`fugu`), Fugu Ultra (`fugu-ultra-v1.1`), and vision-capable Sakana Namazu (`sakana-namazu`) via OpenAI-compatible Chat Completions. Namazu thinking defaults to disabled for responsive chat.
 - **Sarashina**: Beta backend-only text, streaming, tools and encrypted reasoning replay. Nano is the lightweight chat default; Mini and Mini Thinking are explicit choices. See the Sarashina section for credentials, data-use terms and output limits.
 - **PLaMo**: Supports PLaMo 3.1 Prime (`plamo-3.1-prime`, default) and PLaMo 3.0 Prime (`plamo-3.0-prime`) via OpenAI-compatible Chat Completions. The retired 2.2 constant remains exported for compatibility.
+- **Voight**: Supports Qwen 3.8 27B (`qwen/qwen3.8-27b`, default), Qwen4 35B A3B (`qwen/qwen4-35b-a3b`), GLM-5.4 (`z-ai/glm-5.4`), and GLM-5.3 Flash (`z-ai/glm-5.3-flash`) via OpenAI-compatible Chat Completions, with text and image input.
 - **Gemini Nano**: Chrome built-in AI (LanguageModel API). Runs on-device with no API key required. Web pages require Chrome 148+ on a supported desktop device; no Chrome flags are required. Streams when Chrome exposes `promptStreaming()`; no vision support.
 
 ## License

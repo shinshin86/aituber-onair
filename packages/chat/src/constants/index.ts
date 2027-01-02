@@ -16,3 +16,4 @@ export * from './chat.js';
 export * from './prompts.js';
 export * from './geminiNano.js';
 export * from './sarashina.js';
+export * from './voight.js';

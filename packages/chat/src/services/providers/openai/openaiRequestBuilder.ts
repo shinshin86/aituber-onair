@@ -58,6 +58,7 @@ const OPENAI_COMPATIBLE_CHAT_COMPLETIONS_PROVIDERS = new Set([
   'mistral',
   'sakana',
   'plamo',
+  'voight',
 ]);
 
 type BuildOpenAIRequestBodyOptions = {
@@ -251,7 +252,9 @@ export function buildOpenAIRequestBody({
   }
 
   if (
-    (provider === 'plamo' || provider === 'openai-compatible') &&
+    (provider === 'plamo' ||
+      provider === 'openai-compatible' ||
+      provider === 'voight') &&
     reasoning_effort
   ) {
     body.reasoning_effort = reasoning_effort;
